@@ -6,6 +6,7 @@ import type { PgClientDriver } from '../types/driver';
 import { MissingRepositoryTableError } from '@ez4/pgclient';
 import { isAnyArray } from '@ez4/utils';
 
+import { logError } from '../driver/utils/logger';
 import { prepareDeleteOne, prepareInsertOne, prepareUpdateOne } from '../queries/queries';
 import { getRelationsWithSchema } from './relations';
 import { Table } from './table';
@@ -138,7 +139,11 @@ const executeInteractiveTransaction = async (context: PgClientContext, operation
 
     return result;
   } catch (error) {
-    await driver.rollbackTransaction(transactionId);
+    try {
+      await driver.rollbackTransaction(transactionId);
+    } catch (rollbackError) {
+      logError(rollbackError, transactionId);
+    }
 
     throw error;
   }
