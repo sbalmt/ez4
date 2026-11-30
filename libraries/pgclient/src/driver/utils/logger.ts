@@ -37,6 +37,19 @@ export const logQueryError = (statement: PgExecuteStatement, transactionId?: str
   });
 };
 
+export const logError = (error: unknown, transactionId?: string) => {
+  const transaction = getTransactionId(transactionId);
+
+  console.error({
+    type: 'PgSQL',
+    traceId: Runtime.getTraceId(),
+    ...(transaction && {
+      transaction
+    }),
+    error
+  });
+};
+
 const getTransactionId = (transactionId: string | undefined) => {
   return transactionId?.substring(0, 8);
 };

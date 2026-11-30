@@ -13,24 +13,38 @@ import {
 } from '@aws-sdk/client-rds-data';
 
 import { DatabaseResumingException } from '@aws-sdk/client-rds-data';
+import { logError, logQueryError, logQuerySuccess } from '@ez4/pgclient/driver';
 import { DuplicateUniqueKeyError } from '@ez4/pgclient';
 import { parseRecords } from '@ez4/pgclient/utils';
+import { Tasks, Wait } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
-import { Wait } from '@ez4/utils';
 
 import { detectFieldData, prepareFieldData, parseRecordsWithMetadata, parseRecordsWithColumns } from '../fields';
 import { isAuthenticationException, isDuplicateUniqueKeyException } from '../errors';
-import { logQueryError, logQuerySuccess } from '../logger';
 
-const client = new RDSDataClient({
+const TRANSACTIONS = new Map<string, TransactionState>();
+
+const CONNECTION = new RDSDataClient({
   retryMode: 'adaptive',
   maxAttempts: 10
 });
 
+const enum TransactionStatus {
+  Active = 'active',
+  Commit = 'commit',
+  Rollback = 'rollback',
+  Failed = 'failed'
+}
+
+type TransactionState = {
+  status: TransactionStatus;
+  queue: Tasks.Queue;
+};
+
 export type ApiClientConnection = {
-  secretArn: Arn;
-  resourceArn: Arn;
   database: string;
+  resourceArn: Arn;
+  secretArn: Arn;
 };
 
 export class ApiClientDriver implements PgClientDriver {
@@ -39,11 +53,38 @@ export class ApiClientDriver implements PgClientDriver {
   async executeStatement(statement: PgExecuteStatement, options?: PgExecuteOptions) {
     const transactionId = options?.transactionId;
 
+    if (!transactionId) {
+      return this.executeRequest(statement, options);
+    }
+
+    const transaction = getTransaction(transactionId);
+
+    if (transaction.status !== TransactionStatus.Active) {
+      throw new Error(`Transaction '${transactionId}' is not accepting queries.`);
+    }
+
+    return transaction.queue.run(async () => {
+      if (transaction.status === TransactionStatus.Rollback || transaction.status === TransactionStatus.Failed) {
+        throw new Error(`Transaction '${transactionId}' is not accepting queries.`);
+      }
+
+      try {
+        return await this.executeRequest(statement, options);
+      } catch (error) {
+        failTransaction(transaction);
+        throw error;
+      }
+    });
+  }
+
+  private async executeRequest(statement: PgExecuteStatement, options?: PgExecuteOptions) {
+    const transactionId = options?.transactionId;
+
     try {
       return await withRetryOnFailures(async () => {
         const { metadata } = statement;
 
-        const result = await client.send(
+        const result = await CONNECTION.send(
           new ExecuteStatementCommand({
             ...this.connection,
             includeResultMetadata: !metadata?.columns.length,
@@ -133,37 +174,97 @@ export class ApiClientDriver implements PgClientDriver {
       await this.commitTransaction(transactionId);
 
       return results;
-    } catch (error) {
-      await this.rollbackTransaction(transactionId);
+    } catch (transactionError) {
+      try {
+        await this.rollbackTransaction(transactionId);
+      } catch (rollbackError) {
+        logError(rollbackError, transactionId);
+      }
 
-      throw error;
+      throw transactionError;
     }
   }
 
   async beginTransaction() {
-    return withRetryOnFailures(async () => {
-      const { transactionId } = await client.send(new BeginTransactionCommand(this.connection));
+    const transactionId = await withRetryOnFailures(async () => {
+      const { transactionId } = await CONNECTION.send(new BeginTransactionCommand(this.connection));
 
-      return transactionId!;
+      if (!transactionId) {
+        throw new Error('Data API did not return a transaction ID.');
+      }
+
+      return transactionId;
     });
+
+    TRANSACTIONS.set(transactionId, {
+      status: TransactionStatus.Active,
+      queue: new Tasks.Queue({
+        concurrency: 1
+      })
+    });
+
+    return transactionId;
   }
 
   async commitTransaction(transactionId: string) {
-    await client.send(
-      new CommitTransactionCommand({
-        ...this.connection,
-        transactionId
-      })
-    );
+    const transaction = getTransaction(transactionId);
+
+    if (transaction.status === TransactionStatus.Failed) {
+      throw new Error(`Transaction '${transactionId}' cannot be committed after a query failed.`);
+    }
+
+    if (transaction.status !== TransactionStatus.Active) {
+      throw new Error(`Transaction '${transactionId}' is already closing.`);
+    }
+
+    try {
+      transaction.status = TransactionStatus.Commit;
+
+      await transaction.queue.run(async () => {
+        if (transaction.status === TransactionStatus.Failed) {
+          throw new Error(`Transaction '${transactionId}' cannot be committed after a query failed.`);
+        }
+
+        if (transaction.status !== TransactionStatus.Commit) {
+          throw new Error(`Transaction '${transactionId}' is already closing.`);
+        }
+
+        await CONNECTION.send(
+          new CommitTransactionCommand({
+            ...this.connection,
+            transactionId
+          })
+        );
+      });
+
+      TRANSACTIONS.delete(transactionId);
+    } catch (error) {
+      failTransaction(transaction);
+      throw error;
+    }
   }
 
   async rollbackTransaction(transactionId: string) {
-    await client.send(
-      new RollbackTransactionCommand({
-        ...this.connection,
-        transactionId
-      })
-    );
+    const transaction = getTransaction(transactionId);
+
+    if (transaction.status !== TransactionStatus.Active && transaction.status !== TransactionStatus.Failed) {
+      throw new Error(`Transaction '${transactionId}' is already closing.`);
+    }
+
+    try {
+      transaction.status = TransactionStatus.Rollback;
+
+      await transaction.queue.run(() => {
+        return CONNECTION.send(
+          new RollbackTransactionCommand({
+            ...this.connection,
+            transactionId
+          })
+        );
+      });
+    } finally {
+      TRANSACTIONS.delete(transactionId);
+    }
   }
 
   prepareVariable(name: string, value: unknown, schema?: AnySchema) {
@@ -174,6 +275,22 @@ export class ApiClientDriver implements PgClientDriver {
     return detectFieldData(name, value);
   }
 }
+
+const getTransaction = (transactionId: string) => {
+  const transaction = TRANSACTIONS.get(transactionId);
+
+  if (!transaction) {
+    throw new Error(`Transaction '${transactionId}' wasn't found.`);
+  }
+
+  return transaction;
+};
+
+const failTransaction = (transaction: TransactionState) => {
+  if (transaction.status !== TransactionStatus.Rollback) {
+    transaction.status = TransactionStatus.Failed;
+  }
+};
 
 const withRetryOnFailures = async <T>(callback: () => Promise<T>) => {
   return Wait.until(

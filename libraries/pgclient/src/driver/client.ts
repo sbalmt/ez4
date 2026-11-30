@@ -8,8 +8,8 @@ import { Runtime } from '@ez4/runtime';
 import { randomUUID } from 'crypto';
 import { DatabaseError } from 'pg';
 
-import { logQueryError, logQuerySuccess } from './utils/logger';
 import { detectFieldData, prepareFieldData } from './utils/fields';
+import { logError, logQueryError, logQuerySuccess } from './utils/logger';
 import { prepareStatement } from './utils/prepare';
 import { parseRecords } from '../utils/records';
 
@@ -106,8 +106,12 @@ export class ClientDriver implements PgClientDriver {
 
       return results;
     } catch (error) {
-      //
-      await this.rollbackTransaction(transactionId);
+      try {
+        await this.rollbackTransaction(transactionId);
+      } catch (rollbackError) {
+        logError(rollbackError, transactionId);
+      }
+
       throw error;
     }
   }
