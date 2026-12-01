@@ -126,13 +126,17 @@ export type ProjectBundleOptions = {
    * Custom file to use as the wrapper of bundled function entrypoints.
    * The generated provider entrypoint is available through `ez4:entrypoint`.
    *
+   * Import it dynamically after initialization to defer loading the application.
+   * Dependencies statically imported by the wrapper may initialize earlier.
+   *
    * @example
    * ```ts
    * export const providerEntrypoint = async (...args: unknown[]) => {
-   *   // @ts-expect-error EZ4 provides this virtual module during deployment bundling.
-   *   const { providerEntrypoint } = await import('ez4:entrypoint');
    *
    *   // Custom code ...
+   *
+   *   // @ts-expect-error EZ4 provides this virtual module during deployment bundling.
+   *   const { providerEntrypoint } = await import('ez4:entrypoint');
    *
    *   return providerEntrypoint(...args);
    * };

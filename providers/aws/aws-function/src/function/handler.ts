@@ -4,7 +4,7 @@ import type { LinkedVariables } from '@ez4/project/library';
 import type { FunctionState, FunctionResult, FunctionParameters } from './types';
 
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
-import { deepCompare, deepEqual, hashFile } from '@ez4/utils';
+import { deepCompare, deepEqual } from '@ez4/utils';
 import { getLogGroupName } from '@ez4/aws-logs';
 import { getRoleArn } from '@ez4/aws-identity';
 
@@ -21,7 +21,7 @@ import {
   tagFunction
 } from './client';
 
-import { getExtraFilesHash, getSourceCodeHash } from '../utils/hash';
+import { getBundlePackHash, getExtraFilesHash, getSourceCodeHash } from '../utils/hash';
 import { protectVariables } from './helpers/variables';
 import { FunctionServiceName } from './types';
 
@@ -104,7 +104,7 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
     const logGroup = getLogGroupName(FunctionServiceName, functionName, context);
     const roleArn = getRoleArn(FunctionServiceName, functionName, context);
 
-    const [sourceHash, filesHash, sourceFile, valuesHash, variables] = await Promise.all([
+    const [sourceHash, filesHash, sourceFiles, valuesHash, variables] = await Promise.all([
       getSourceCodeHash(functionName, parameters.getFunctionFiles(), workspacePath),
       parameters.files && getExtraFilesHash(functionName, parameters.files, workspacePath),
       parameters.getFunctionBundle(context),
@@ -113,13 +113,13 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
     ]);
 
     const importedFunction = await importFunction(logger, functionName);
-    const bundleHash = await hashFile(sourceFile);
+    const bundleHash = await getBundlePackHash(functionName, sourceFiles, workspacePath);
 
     if (importedFunction) {
       await updateSourceCode(logger, functionName, {
         architecture: parameters.architecture,
         files: parameters.files,
-        sourceFile
+        sourceFiles
       });
 
       await updateConfiguration(logger, functionName, {
@@ -161,7 +161,7 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
     const { functionArn, functionVersion } = await createFunction(logger, {
       ...parameters,
       functionName,
-      sourceFile,
+      sourceFiles,
       logGroup,
       roleArn,
       variables: {
@@ -354,7 +354,7 @@ const checkSourceCodeUpdates = async (
   if (newSourceHash !== oldSourceHash || newValuesHash !== oldValuesHash || newFilesHash !== oldFilesHash || context.force) {
     const newSourceFile = await candidate.getFunctionBundle(context);
 
-    const newBundleHash = await hashFile(newSourceFile);
+    const newBundleHash = await getBundlePackHash(functionName, newSourceFile, candidate.workspacePath);
     const oldBundleHash = current?.bundleHash;
 
     if (newBundleHash === oldBundleHash && newFilesHash === oldFilesHash && newValuesHash === oldValuesHash) {
@@ -368,7 +368,7 @@ const checkSourceCodeUpdates = async (
 
     await updateSourceCode(logger, functionName, {
       architecture: candidate.architecture,
-      sourceFile: newSourceFile,
+      sourceFiles: newSourceFile,
       files: candidate.files
     });
 

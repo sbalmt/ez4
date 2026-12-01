@@ -1,5 +1,7 @@
 import type { LinkedContext } from '@ez4/project/library';
 
+export type BundleFiles = [string, ...string[]];
+
 export type BundlerEntrypoint = {
   functionName: string;
   sourceFile: string;

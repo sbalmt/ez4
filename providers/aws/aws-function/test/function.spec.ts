@@ -87,7 +87,7 @@ describe('function', { timeout: 60000 }, () => {
         return [sourceFile];
       },
       getFunctionBundle: () => {
-        return resolve(workspacePath, sourceFile);
+        return [resolve(workspacePath, sourceFile)];
       },
       getFunctionHash: () => {
         return undefined;
@@ -140,7 +140,7 @@ describe('function', { timeout: 60000 }, () => {
     resource.parameters.sourceFile = sourceFile;
 
     resource.parameters.getFunctionBundle = () => {
-      return resolve(workspacePath, sourceFile);
+      return [resolve(workspacePath, sourceFile)];
     };
 
     resource.parameters.getFunctionFiles = () => {

@@ -1,5 +1,6 @@
 import type { EntryState, StepContext } from '@ez4/state';
 import type { LinkedVariables } from '@ez4/project/library';
+import type { BundleFiles } from '@ez4/bundler';
 import type { Arn } from '@ez4/aws-common';
 import type { CreateRequest, CreateResponse } from './client';
 
@@ -9,7 +10,7 @@ export const FunctionServiceType = 'aws:lambda.function';
 
 export type GetFunctionFiles = () => string[];
 export type GetFunctionVariables = () => Promise<LinkedVariables> | LinkedVariables;
-export type GetFunctionBundle = (context: StepContext) => Promise<string> | string;
+export type GetFunctionBundle = (context: StepContext) => Promise<BundleFiles> | BundleFiles;
 export type GetFunctionHash = () => Promise<string | undefined> | string | undefined;
 
 export type FunctionRelease = {
@@ -18,13 +19,14 @@ export type FunctionRelease = {
   version: string;
 };
 
-export type FunctionParameters = Omit<CreateRequest, 'logGroup' | 'roleArn' | 'publish' | 'variables'> & {
+export type FunctionParameters = Omit<CreateRequest, 'logGroup' | 'roleArn' | 'publish' | 'variables' | 'sourceFiles'> & {
   getFunctionFiles: GetFunctionFiles;
   getFunctionVariables: GetFunctionVariables;
   getFunctionBundle: GetFunctionBundle;
   getFunctionHash: GetFunctionHash;
   workspacePath?: string;
   entrypointFile?: string;
+  sourceFile: string;
   projectPrefix: string;
   projectBranch: string;
   projectName: string;

@@ -1,3 +1,4 @@
+import type { BundleFiles } from '@ez4/bundler';
 import type { EntryState } from '@ez4/state';
 import type { IntegrationFunctionParameters } from './types';
 
@@ -23,7 +24,11 @@ export const getBundleTemplateFile = (type: IntegrationFunctionType) => {
   return join(__MODULE_PATH, '../lib', bundleTemplateFiles[type]);
 };
 
-export type BundleFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => Promise<string>;
+export type BundleFunction = (
+  exportName: string,
+  parameters: IntegrationFunctionParameters,
+  connections: EntryState[]
+) => Promise<BundleFiles>;
 
 export const bundleRequestFunction = async (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
