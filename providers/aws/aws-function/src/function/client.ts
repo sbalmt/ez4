@@ -43,6 +43,7 @@ export type CreateRequest = {
   files?: string[];
   functionName: string;
   handlerName: string;
+  workspacePath?: string;
   sourceFiles: BundleFiles;
   description?: string;
   logGroup?: string;
@@ -80,6 +81,7 @@ export type UpdateConfigurationRequest = {
 
 export type UpdateSourceCodeRequest = {
   sourceFiles: BundleFiles;
+  workspacePath?: string;
   architecture?: ArchitectureType;
   files?: string[];
 };
@@ -123,7 +125,7 @@ export const createFunction = async (logger: OperationLogLine, request: CreateRe
 
   const vpcConfig = request.vpc ? await getDefaultVpcConfig() : undefined;
 
-  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files);
+  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files, request.workspacePath);
   const handlerName = getSourceHandlerName(request.handlerName);
 
   const { description, memory, timeout, architecture, runtime, roleArn, logGroup, logLevel } = request;
@@ -220,7 +222,7 @@ export const updateAlias = async (logger: OperationLogLine, functionName: string
 export const updateSourceCode = async (logger: OperationLogLine, functionName: string, request: UpdateSourceCodeRequest) => {
   logger.update(`Updating source code`);
 
-  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files);
+  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files, request.workspacePath);
 
   const { architecture } = request;
 
@@ -385,8 +387,8 @@ export const untagFunction = async (logger: OperationLogLine, functionArn: Arn, 
   );
 };
 
-const getSourceZipFile = (sourceFiles: BundleFiles, additionalFiles?: string[]) => {
-  return getZipBuffer(sourceFiles, additionalFiles);
+const getSourceZipFile = (sourceFiles: BundleFiles, additionalFiles?: string[], workspacePath?: string) => {
+  return getZipBuffer(sourceFiles, additionalFiles, workspacePath);
 };
 
 const getSourceHandlerName = (handlerName: string) => {

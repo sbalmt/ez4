@@ -119,6 +119,7 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
       await updateSourceCode(logger, functionName, {
         architecture: parameters.architecture,
         files: parameters.files,
+        workspacePath,
         sourceFiles
       });
 
@@ -162,6 +163,7 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
       ...parameters,
       functionName,
       sourceFiles,
+      workspacePath,
       logGroup,
       roleArn,
       variables: {
@@ -369,7 +371,8 @@ const checkSourceCodeUpdates = async (
     await updateSourceCode(logger, functionName, {
       architecture: candidate.architecture,
       sourceFiles: newSourceFile,
-      files: candidate.files
+      files: candidate.files,
+      workspacePath: candidate.workspacePath
     });
 
     return {

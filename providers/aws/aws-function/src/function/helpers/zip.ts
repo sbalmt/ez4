@@ -1,23 +1,28 @@
-import { dirname, normalize, relative } from 'node:path';
+import { dirname, normalize, relative, resolve } from 'node:path';
 
 import AdminZip from 'adm-zip';
 
-export const getZipBuffer = async ([mainFile, ...chunkFiles]: string[], additionalFiles?: string[]) => {
-  if (!mainFile) {
+export const getZipBuffer = async (sourceFiles: string[], additionalFiles?: string[], workspacePath?: string) => {
+  if (!sourceFiles.length) {
     throw new Error('Function bundle entrypoint file is missing.');
   }
+
+  const currentDirectory = resolve(workspacePath ?? process.cwd());
+  const entrypointFile = resolve(currentDirectory, sourceFiles[0]);
 
   const zip = new AdminZip();
 
   additionalFiles?.forEach((localFile) => {
-    zip.addLocalFile(localFile, dirname(normalize(localFile)));
+    const absoluteFile = resolve(currentDirectory, localFile);
+
+    zip.addLocalFile(absoluteFile, dirname(normalize(localFile)));
   });
 
-  chunkFiles.forEach((chunkFile) => {
-    zip.addLocalFile(chunkFile, relative(dirname(mainFile), dirname(chunkFile)));
-  });
+  sourceFiles.forEach((sourceFile) => {
+    const absoluteFile = resolve(currentDirectory, sourceFile);
 
-  zip.addLocalFile(mainFile);
+    zip.addLocalFile(absoluteFile, relative(dirname(entrypointFile), dirname(absoluteFile)));
+  });
 
   return zip.toBufferPromise();
 };
