@@ -4,8 +4,8 @@ import type { IntegrationFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
+import { getFunctionBundle } from '@ez4/aws-function';
 import { getDefinitionsObject } from '@ez4/project/library';
-import { getFunctionBundle } from '@ez4/bundler';
 import { pickObject } from '@ez4/utils';
 
 import { IntegrationServiceName } from '../types';
@@ -30,7 +30,7 @@ export type BundleFunction = (
   connections: EntryState[]
 ) => Promise<BundleFiles>;
 
-export const bundleRequestFunction = async (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
+export const bundleRequestFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
     handler,
     middlewares,
@@ -85,11 +85,7 @@ export const bundleRequestFunction = async (exportName: string, parameters: Inte
   });
 };
 
-export const bundleConnectionFunction = async (
-  exportName: string,
-  parameters: IntegrationFunctionParameters,
-  connections: EntryState[]
-) => {
+export const bundleConnectionFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
     handler,
     middlewares,
@@ -136,7 +132,7 @@ export const bundleConnectionFunction = async (
   });
 };
 
-export const bundleMessageFunction = async (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
+export const bundleMessageFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
     handler,
     middlewares,

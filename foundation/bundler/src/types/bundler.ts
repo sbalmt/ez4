@@ -23,6 +23,7 @@ export type BundlerOptions = {
   handler: BundlerEntrypoint;
   context?: Record<string, LinkedContext>;
   define?: Record<string, string>;
-  debug?: boolean;
+  external?: string[];
   target?: string;
+  debug?: boolean;
 };

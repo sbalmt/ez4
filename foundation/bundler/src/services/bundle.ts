@@ -40,7 +40,7 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
     return cacheFiles;
   }
 
-  const { handler, filePrefix, target, debug } = options;
+  const { handler, filePrefix, target, external, debug } = options;
   const { sourceFile, functionName } = handler;
 
   const { dir: targetPath, name: targetName } = parse(sourceFile);
@@ -66,11 +66,11 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
     metafile: true,
     platform: 'node',
     packages: 'bundle',
-    external: ['@aws-sdk/*'],
-    format: 'esm',
     outdir: outputPath,
     chunkNames: 'chunks/[name]-[hash]',
     entryNames: 'main',
+    format: 'esm',
+    external,
     target,
     banner: {
       js: getCompatibilityCode()

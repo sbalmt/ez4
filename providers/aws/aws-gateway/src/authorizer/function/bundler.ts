@@ -3,8 +3,8 @@ import type { AuthorizerFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
+import { getFunctionBundle } from '@ez4/aws-function';
 import { getDefinitionsObject } from '@ez4/project/library';
-import { getFunctionBundle } from '@ez4/bundler';
 import { pickObject } from '@ez4/utils';
 
 import { AuthorizerServiceName } from '../types';
@@ -16,7 +16,7 @@ export const getBundleTemplateFile = () => {
   return join(__MODULE_PATH, '../lib/authorizer.ts');
 };
 
-export const bundleApiFunction = async (exportName: string, parameters: AuthorizerFunctionParameters, connections: EntryState[]) => {
+export const bundleApiFunction = (exportName: string, parameters: AuthorizerFunctionParameters, connections: EntryState[]) => {
   const {
     authorizer,
     listener,
