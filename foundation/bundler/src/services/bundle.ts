@@ -58,34 +58,34 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
 
   const result = await build({
     treeShaking: !debug,
+    keepNames: true,
     minifyWhitespace: true,
     minifySyntax: true,
-    keepNames: true,
-    metafile: true,
     bundle: true,
+    splitting: true,
+    metafile: true,
     platform: 'node',
     packages: 'bundle',
     external: ['@aws-sdk/*'],
     format: 'esm',
+    outdir: outputPath,
+    chunkNames: 'chunks/[name]-[hash]',
+    entryNames: 'main',
     target,
     banner: {
       js: getCompatibilityCode()
     },
+    outExtension: {
+      '.js': '.mjs'
+    },
     ...(wrapperFile
       ? {
-          splitting: true,
           plugins: [await getEntrypointPlugin(options, workspacePath)],
-          chunkNames: 'chunks/[name]-[hash]',
-          outdir: outputPath,
           entryPoints: {
             main: wrapperFile
-          },
-          outExtension: {
-            '.js': '.mjs'
           }
         }
       : {
-          outfile: outputFile,
           stdin: {
             resolveDir: workspacePath,
             contents: await getEntrypointCode(options),
