@@ -221,10 +221,14 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
 
     const hasConfigurationUpdated = await checkConfigurationUpdates(logger, functionName, newConfig, oldConfig, hasSourceUpdated, context);
 
-    await checkTagUpdates(logger, result.functionArn, parameters, current.parameters, hasSourceUpdated);
+    const hasTagUpdates = await checkTagUpdates(logger, result.functionArn, parameters, current.parameters, hasSourceUpdated);
 
     const shouldPublish = hasSourceUpdated || hasConfigurationUpdated;
     const functionVersion = shouldPublish ? await publishFunction(logger, functionName) : result.functionVersion;
+
+    if (!hasSourceUpdated && !hasConfigurationUpdated && !hasTagUpdates && !current.partial) {
+      logger.markSkipped();
+    }
 
     if (shouldPublish || current.partial || context.force) {
       context.postAction(() =>
@@ -328,7 +332,7 @@ const checkTagUpdates = async (
     })
   };
 
-  await applyTagUpdates(
+  return applyTagUpdates(
     candidateTags,
     current.tags,
     (tags) => tagFunction(logger, functionArn, tags),

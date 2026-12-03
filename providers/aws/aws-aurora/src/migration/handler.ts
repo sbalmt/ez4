@@ -116,7 +116,9 @@ const updateResource = async (candidate: MigrationState, current: MigrationState
       ...connectionData
     };
 
-    if (databaseChanges.counts) {
+    if (!databaseChanges.counts) {
+      logger.markSkipped();
+    } else {
       newResult.oldRepository = sourceRepository;
 
       const steps = getUpdateStepQueries(targetRepository, sourceRepository);

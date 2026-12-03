@@ -73,7 +73,13 @@ const updateResource = (candidate: ResponseState, current: ResponseState) => {
       throw new CorruptedResourceError(ResponseServiceName, responseKey);
     }
 
-    await checkGeneralUpdates(logger, result.apiId, result.routeId, result.responseId, candidate.parameters, current.parameters);
+    const { apiId, routeId, responseId } = result;
+
+    const hasUpdates = await checkGeneralUpdates(logger, apiId, routeId, responseId, candidate.parameters, current.parameters);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
   });
 };
 
@@ -100,4 +106,6 @@ const checkGeneralUpdates = async <T extends ResponseParameters>(
   if (hasChanges) {
     await updateResponse(logger, apiId, routeId, responseId, candidate);
   }
+
+  return hasChanges;
 };

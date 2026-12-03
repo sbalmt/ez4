@@ -85,7 +85,7 @@ const updateResource = (candidate: IntegrityState, current: IntegrityState, cont
 
   const database = parameters.getDatabase();
 
-  return OperationLogger.logExecution(IntegrityServiceName, database, 'updates', () => {
+  return OperationLogger.logExecution(IntegrityServiceName, database, 'updates', (logger) => {
     if (!result) {
       throw new CorruptedResourceError(IntegrityServiceName, database);
     }
@@ -100,6 +100,7 @@ const updateResource = (candidate: IntegrityState, current: IntegrityState, cont
     const forceApply = current.partial || context.force;
 
     if (newIntegrityHash === oldIntegrityHash && !forceApply) {
+      logger.markSkipped();
       return result;
     }
 

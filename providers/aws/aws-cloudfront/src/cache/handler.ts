@@ -78,7 +78,11 @@ const updateResource = async (candidate: CacheState, current: CacheState) => {
       throw new CorruptedResourceError(CacheServiceName, policyName);
     }
 
-    await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
+    const hasUpdates = await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
   });
 };
 
@@ -99,4 +103,6 @@ const checkGeneralUpdates = async (logger: OperationLogLine, policyId: string, c
   if (hasChanges) {
     await updateCachePolicy(logger, policyId, candidate);
   }
+
+  return hasChanges;
 };

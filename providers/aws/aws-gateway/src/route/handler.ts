@@ -101,7 +101,11 @@ const updateResource = (candidate: RouteState, current: RouteState, context: Ste
       authorizerId: oldAuthorizerId
     };
 
-    await checkGeneralUpdates(logger, result.apiId, result.routeId, newRequest, oldRequest);
+    const hasUpdates = await checkGeneralUpdates(logger, result.apiId, result.routeId, newRequest, oldRequest);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
 
     return {
       ...result,
@@ -134,4 +138,6 @@ const checkGeneralUpdates = async <T extends RouteParameters>(
   if (hasChanges) {
     await updateRoute(logger, apiId, routeId, candidate);
   }
+
+  return hasChanges;
 };

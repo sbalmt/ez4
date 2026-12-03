@@ -84,7 +84,11 @@ const updateResource = (candidate: IntegrationState, current: IntegrationState, 
 
     const protocol = getGatewayProtocol(IntegrationServiceName, 'integration', context);
 
-    await checkGeneralUpdates(logger, result.apiId, integrationId, protocol, newRequest, oldRequest, context);
+    const hasUpdates = await checkGeneralUpdates(logger, result.apiId, integrationId, protocol, newRequest, oldRequest, context);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
 
     return {
       ...result,
@@ -119,7 +123,9 @@ const checkGeneralUpdates = async (
     }
   });
 
-  if (hasChanges || context.force) {
+  const hasUpdates = hasChanges || context.force;
+
+  if (hasUpdates) {
     const http = protocol === GatewayProtocol.Http;
 
     await updateIntegration(logger, apiId, integrationId, {
@@ -127,4 +133,6 @@ const checkGeneralUpdates = async (
       http
     });
   }
+
+  return hasUpdates;
 };

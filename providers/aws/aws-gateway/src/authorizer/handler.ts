@@ -84,7 +84,11 @@ const updateResource = (candidate: AuthorizerState, current: AuthorizerState, co
 
     const protocol = getGatewayProtocol(AuthorizerServiceName, 'authorizer', context);
 
-    await checkGeneralUpdates(logger, result.apiId, authorizerId, protocol, newRequest, oldRequest, context);
+    const hasUpdates = await checkGeneralUpdates(logger, result.apiId, authorizerId, protocol, newRequest, oldRequest, context);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
 
     return {
       ...result,
@@ -114,7 +118,9 @@ const checkGeneralUpdates = async (
 ) => {
   const hasChanges = !deepEqual(candidate, current);
 
-  if (hasChanges || context.force) {
+  const hasUpdates = hasChanges || context.force;
+
+  if (hasUpdates) {
     const http = protocol === GatewayProtocol.Http;
 
     await updateAuthorizer(logger, apiId, authorizerId, {
@@ -122,4 +128,6 @@ const checkGeneralUpdates = async (
       http
     });
   }
+
+  return hasUpdates;
 };

@@ -78,7 +78,11 @@ const updateResource = async (candidate: AccessState, current: AccessState) => {
       throw new CorruptedResourceError(AccessServiceName, accessName);
     }
 
-    await checkGeneralUpdates(logger, result.accessId, parameters, current.parameters);
+    const hasUpdates = await checkGeneralUpdates(logger, result.accessId, parameters, current.parameters);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
   });
 };
 
@@ -99,4 +103,6 @@ const checkGeneralUpdates = async (logger: OperationLogLine, accessId: string, c
   if (hasChanges) {
     await updateOriginAccess(logger, accessId, candidate);
   }
+
+  return hasChanges;
 };

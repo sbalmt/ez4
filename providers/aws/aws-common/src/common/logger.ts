@@ -4,6 +4,7 @@ import { DynamicLogger, LogFormat, LogColor, Logger as ProjectLogger } from '@ez
 
 export type OperationLogLine = {
   update: (message: string) => void;
+  markSkipped: () => void;
 };
 
 export namespace OperationLogger {
@@ -53,7 +54,12 @@ export namespace OperationLogger {
       `▶️  Starting ${LogFormat.toBold(resource)} ${operation} ${LogFormat.toColor(LogColor.BrightBlack, `[${serviceName}]`)}`
     );
 
+    let skipped = false;
+
     const logger: OperationLogLine = {
+      markSkipped: () => {
+        skipped = true;
+      },
       update: (message: string) => {
         updateLogLine(
           token,
@@ -67,7 +73,7 @@ export namespace OperationLogger {
 
       finishLogLine(
         token,
-        `✅ Finished ${LogFormat.toBold(resource)} ${operation} ${LogFormat.toColor(LogColor.BrightBlack, `[${serviceName}]`)}`
+        `${skipped ? '🟨 Skipped' : '✅ Finished'} ${LogFormat.toBold(resource)} ${operation} ${LogFormat.toColor(LogColor.BrightBlack, `[${serviceName}]`)}`
       );
 
       return result;

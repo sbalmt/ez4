@@ -103,7 +103,11 @@ const updateResource = (candidate: MappingState, current: MappingState, context:
       sourceArn
     };
 
-    await checkGeneralUpdates(logger, result.eventId, newRequest, oldRequest);
+    const hasUpdates = await checkGeneralUpdates(logger, result.eventId, newRequest, oldRequest);
+
+    if (!hasUpdates) {
+      logger.markSkipped();
+    }
 
     return {
       ...result,
@@ -140,4 +144,6 @@ const checkGeneralUpdates = async (
   if (hasChanges) {
     await updateMapping(logger, eventId, candidate);
   }
+
+  return hasChanges;
 };
