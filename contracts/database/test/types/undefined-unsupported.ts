@@ -31,7 +31,7 @@ declare class UnsupportedDatabase extends Database.Service<TestEngineUndefined<U
 }
 
 export const testHandler = async ({ selfClient }: Service.Context<UnsupportedDatabase>) => {
-  const result = await selfClient.table.findOne({
+  const resultA = await selfClient.table.findOne({
     select: {
       optional: true,
       undefined: true,
@@ -43,12 +43,21 @@ export const testHandler = async ({ selfClient }: Service.Context<UnsupportedDat
     }
   });
 
-  if (result) {
-    result;
-  }
-
   assertType<
     { optional: string | null; undefined: number | null; required: boolean; json: { nested?: string } | null } | undefined,
-    typeof result
+    typeof resultA
   >(true);
+
+  const resultB = await selfClient.table.findOne({
+    select: {
+      json: {
+        nested: true
+      }
+    },
+    where: {
+      id: 'abc'
+    }
+  });
+
+  assertType<{ json: { nested: string | null } } | undefined, typeof resultB>(true);
 };
