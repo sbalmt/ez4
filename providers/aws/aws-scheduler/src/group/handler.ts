@@ -14,6 +14,8 @@ export const getGroupHandler = (): StepHandler<GroupState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -68,6 +70,14 @@ const updateResource = async (candidate: GroupState, current: GroupState) => {
 
     await checkTagUpdates(logger, result.groupArn, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: GroupState) => {

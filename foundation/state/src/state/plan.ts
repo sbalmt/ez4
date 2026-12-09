@@ -19,6 +19,9 @@ export const planSteps = async <E extends EntryState>(
   const creationSteps: StepState[] = [];
   const deletionSteps: StepState[] = [];
 
+  const rolloutSteps: StepState[] = [];
+  const cleanupSteps: StepState[] = [];
+
   const newEntrySet = new Set<string>();
 
   let actionOrder = 0;
@@ -50,6 +53,18 @@ export const planSteps = async <E extends EntryState>(
     if (newEntryList.length !== newEntrySet.size) {
       throw new CorruptedStateReferences(newEntryList.length, newEntrySet.size);
     }
+
+    const updateSteps = creationSteps.filter(({ action }) => action === StepAction.Update);
+
+    if (updateSteps.length) {
+      const rolloutPlan = planPostActions(updateSteps, StepAction.Rollout, actionOrder);
+      const cleanupPlan = planPostActions(updateSteps, StepAction.Cleanup, rolloutPlan.nextOrder);
+
+      rolloutSteps.push(...rolloutPlan.postSteps);
+      cleanupSteps.push(...cleanupPlan.postSteps);
+
+      actionOrder = cleanupPlan.nextOrder;
+    }
   }
 
   if (oldEntries) {
@@ -79,7 +94,7 @@ export const planSteps = async <E extends EntryState>(
     }
   }
 
-  return [...creationSteps, ...deletionSteps];
+  return [...creationSteps, ...rolloutSteps, ...cleanupSteps, ...deletionSteps];
 };
 
 const findPendingChanges = <E extends EntryState>(entryList: E[], visitSet: Set<string>) => {
@@ -92,6 +107,27 @@ const findPendingRemoval = <E extends EntryState>(entryList: HydratedEntryState<
   return entryList.filter(({ entryId, dependents }) => {
     return !visitSet.has(entryId) && dependents.every((identifier) => visitSet.has(identifier));
   });
+};
+
+const planPostActions = (steps: StepState[], action: StepAction.Rollout | StepAction.Cleanup, actionOrder: number) => {
+  const orderMap: Record<number, number> = {};
+
+  let nextOrder = actionOrder;
+
+  for (const { order } of steps) {
+    if (!(order in orderMap)) {
+      orderMap[order] = nextOrder++;
+    }
+  }
+
+  return {
+    nextOrder,
+    postSteps: steps.map(({ entryId, order }) => ({
+      order: orderMap[order],
+      entryId,
+      action
+    }))
+  };
 };
 
 const planPendingChanges = async <E extends EntryState<T>, T extends string>(

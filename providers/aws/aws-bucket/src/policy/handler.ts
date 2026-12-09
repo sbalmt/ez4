@@ -14,6 +14,8 @@ export const getPolicyHandler = (): StepHandler<PolicyState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -69,6 +71,14 @@ const createResource = (candidate: PolicyState, context: StepContext): Promise<P
 };
 
 const updateResource = async () => {};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
 
 const deleteResource = async (current: PolicyState) => {
   const result = current.result;

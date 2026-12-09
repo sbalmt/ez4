@@ -13,6 +13,8 @@ export const getLogPolicyHandler = (): StepHandler<LogPolicyState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -50,6 +52,14 @@ const createResource = (candidate: LogPolicyState, context: StepContext): Promis
 };
 
 const updateResource = async () => {};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
 
 const deleteResource = async (current: LogPolicyState) => {
   const { result, parameters } = current;

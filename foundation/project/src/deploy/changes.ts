@@ -39,6 +39,10 @@ export const reportResourceChanges = async (newState: EntryStates, oldState: Ent
       case StepAction.Delete:
         changes += reportResourceDelete(step.entryId, oldState);
         break;
+
+      case StepAction.Rollout:
+      case StepAction.Cleanup:
+        break;
     }
   }
 

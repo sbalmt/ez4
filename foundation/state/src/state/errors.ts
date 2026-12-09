@@ -70,9 +70,9 @@ export class CorruptedStateReferences extends Error {
   }
 }
 
-export class SkipFailedEntryError extends Error {
+export class SkipEntryDeletionError extends Error {
   constructor(public entryId: string) {
-    super(`Skipping failed entry (${entryId}).`);
+    super(`Skipping deletion of entry (${entryId}) due to previous failures or warnings.`);
   }
 }
 

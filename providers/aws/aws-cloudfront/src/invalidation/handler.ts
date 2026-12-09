@@ -14,6 +14,8 @@ export const getInvalidationHandler = (): StepHandler<InvalidationState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -67,6 +69,14 @@ const updateResource = (candidate: InvalidationState, current: InvalidationState
       distributionId
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async () => {

@@ -16,6 +16,8 @@ export const getTopicHandler = (): StepHandler<TopicState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -80,6 +82,14 @@ const updateResource = async (candidate: TopicState, current: TopicState) => {
       await checkTagUpdates(logger, result.topicArn, parameters, current.parameters);
     });
   }
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: TopicState) => {

@@ -17,6 +17,8 @@ export const getAuthorizerHandler = (): StepHandler<AuthorizerState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -95,6 +97,14 @@ const updateResource = (candidate: AuthorizerState, current: AuthorizerState, co
       functionArn: newFunctionArn
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: AuthorizerState) => {

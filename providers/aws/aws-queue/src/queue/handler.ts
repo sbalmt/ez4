@@ -18,6 +18,8 @@ export const getQueueHandler = (): StepHandler<QueueState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -128,6 +130,14 @@ const updateResource = (candidate: QueueState, current: QueueState, context: Ste
       deadLetterArn: newDeadLetterArn
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: QueueState) => {

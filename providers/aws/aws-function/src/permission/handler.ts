@@ -14,6 +14,8 @@ export const getPermissionHandler = (): StepHandler<PermissionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -103,6 +105,14 @@ const updateResource = async (candidate: PermissionState, current: PermissionSta
       functionName: newFunctionName
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: PermissionState) => {

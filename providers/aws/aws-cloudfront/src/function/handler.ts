@@ -14,6 +14,8 @@ export const getFunctionHandler = (): StepHandler<FunctionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -117,6 +119,14 @@ const updateResource = (candidate: FunctionState, _current: FunctionState, conte
       valuesHash
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: FunctionState) => {

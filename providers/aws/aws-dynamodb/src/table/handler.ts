@@ -29,6 +29,8 @@ export const getTableHandler = (): StepHandler<TableState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -105,6 +107,14 @@ const updateResource = (candidate: TableState, current: TableState): Promise<Tab
       ...newResult
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: TableState, context: StepContext) => {

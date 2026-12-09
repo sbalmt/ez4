@@ -16,6 +16,8 @@ export const getMigrationHandler = (): StepHandler<MigrationState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -95,7 +97,7 @@ const createResource = (candidate: MigrationState, context: StepContext): Promis
   });
 };
 
-const updateResource = async (candidate: MigrationState, current: MigrationState, context: StepContext) => {
+const updateResource = async (candidate: MigrationState, current: MigrationState) => {
   const { result, parameters } = candidate;
   const { database, repository: targetRepository } = parameters;
 
@@ -128,31 +130,70 @@ const updateResource = async (candidate: MigrationState, current: MigrationState
         queries: steps.prepare,
         database
       });
-
-      context.postAction(() =>
-        OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async (logger) => {
-          await modifyDatabase(logger, {
-            ...connectionData,
-            queries: steps.rollout,
-            database
-          });
-
-          context.postAction(() =>
-            OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async (logger) => {
-              await modifyDatabase(logger, {
-                ...connectionData,
-                queries: steps.cleanup,
-                database
-              });
-
-              delete newResult.oldRepository;
-            })
-          );
-        })
-      );
     }
 
     return newResult;
+  });
+};
+
+const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
+  const { database, repository } = candidate.parameters;
+  const { result } = candidate;
+
+  const oldRepository = result?.oldRepository;
+
+  return OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(MigrationServiceName, database);
+    }
+
+    if (!oldRepository) {
+      logger.markSkipped();
+      return undefined;
+    }
+
+    const steps = getUpdateStepQueries(repository, oldRepository);
+
+    await modifyDatabase(logger, {
+      clusterArn: result.clusterArn,
+      secretArn: result.secretArn,
+      queries: steps.rollout,
+      database
+    });
+
+    return result;
+  });
+};
+
+const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
+  const { database, repository } = candidate.parameters;
+  const { result } = candidate;
+
+  return OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(MigrationServiceName, database);
+    }
+
+    const oldRepository = result.oldRepository;
+
+    if (!oldRepository) {
+      logger.markSkipped();
+      return undefined;
+    }
+
+    const steps = getUpdateStepQueries(repository, oldRepository);
+
+    await modifyDatabase(logger, {
+      clusterArn: result.clusterArn,
+      secretArn: result.secretArn,
+      queries: steps.cleanup,
+      database
+    });
+
+    return {
+      ...result,
+      oldRepository: undefined
+    };
   });
 };
 

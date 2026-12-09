@@ -17,6 +17,8 @@ export const getRouteHandler = (): StepHandler<RouteState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -113,6 +115,14 @@ const updateResource = (candidate: RouteState, current: RouteState, context: Ste
       authorizerId: newAuthorizerId
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: RouteState) => {

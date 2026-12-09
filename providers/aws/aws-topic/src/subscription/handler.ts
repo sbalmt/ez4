@@ -14,6 +14,8 @@ export const getSubscriptionHandler = (): StepHandler<SubscriptionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -71,6 +73,14 @@ const createResource = (candidate: SubscriptionState, context: StepContext): Pro
 };
 
 const updateResource = async () => {};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
 
 const deleteResource = async (current: SubscriptionState) => {
   const { result, parameters } = current;

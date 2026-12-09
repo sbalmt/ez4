@@ -18,6 +18,8 @@ export const getObjectHandler = (): StepHandler<ObjectState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -95,6 +97,14 @@ const updateResource = (candidate: ObjectState, current: ObjectState): Promise<O
 
     return checkObjectUpdates(logger, result, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: ObjectState) => {

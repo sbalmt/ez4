@@ -14,6 +14,8 @@ export const getCacheHandler = (): StepHandler<CacheState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -71,6 +73,14 @@ const updateResource = async (candidate: CacheState, current: CacheState) => {
 
     await checkTagUpdates(logger, result.cacheArn, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: CacheState, context: StepContext) => {

@@ -14,6 +14,8 @@ export const getLogGroupHandler = (): StepHandler<LogGroupState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -71,6 +73,14 @@ const updateResource = async (candidate: LogGroupState, current: LogGroupState) 
     await checkTagUpdates(logger, result.groupArn, parameters, current.parameters);
     await checkGeneralUpdates(logger, groupName, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: LogGroupState, context: StepContext) => {

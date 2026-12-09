@@ -14,6 +14,8 @@ export const getQueuePolicyHandler = (): StepHandler<QueuePolicyState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -86,6 +88,14 @@ const updateResource = (candidate: QueuePolicyState, _current: QueuePolicyState,
       queueUrl
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: QueuePolicyState) => {

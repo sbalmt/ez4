@@ -14,6 +14,8 @@ export const getClusterHandler = (): StepHandler<ClusterState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -76,6 +78,14 @@ const updateResource = (candidate: ClusterState, current: ClusterState): Promise
 
     return checkGeneralUpdates(logger, clusterName, result, parameters, current.parameters);
   });
+};
+
+const rolloutResource = (_candidate: ClusterState, _current: ClusterState, _context: StepContext) => {
+  return undefined;
+};
+
+const cleanupResource = (_candidate: ClusterState, _current: ClusterState, _context: StepContext) => {
+  return undefined;
 };
 
 const deleteResource = async (current: ClusterState, context: StepContext) => {

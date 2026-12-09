@@ -18,6 +18,8 @@ export const getMappingHandler = (): StepHandler<MappingState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -114,6 +116,14 @@ const updateResource = (candidate: MappingState, current: MappingState, context:
       functionName: newFunctionName
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: MappingState) => {

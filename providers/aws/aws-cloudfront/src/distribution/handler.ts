@@ -29,6 +29,8 @@ export const getDistributionHandler = (): StepHandler<DistributionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -172,6 +174,14 @@ const updateResource = (
       origins
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: DistributionState) => {

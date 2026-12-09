@@ -24,6 +24,8 @@ export const getBucketHandler = (): StepHandler<BucketState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -84,6 +86,14 @@ const updateResource = async (candidate: BucketState, current: BucketState) => {
     await checkLifecycleUpdates(logger, bucketName, parameters, current.parameters);
     await checkTagUpdates(logger, bucketName, parameters.tags, current.parameters.tags);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: BucketState) => {

@@ -14,6 +14,8 @@ export const getIdentityHandler = (): StepHandler<IdentityState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -68,6 +70,14 @@ const updateResource = async (candidate: IdentityState, current: IdentityState) 
 
     await checkTagUpdates(logger, result.identityArn, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: IdentityState, context: StepContext) => {

@@ -17,6 +17,8 @@ export const getInstanceHandler = (): StepHandler<InstanceState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -80,6 +82,14 @@ const updateResource = async (candidate: InstanceState, current: InstanceState) 
 
     await checkTagUpdates(logger, result.instanceArn, parameters, current.parameters);
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: InstanceState, context: StepContext) => {

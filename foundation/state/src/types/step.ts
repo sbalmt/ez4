@@ -19,11 +19,6 @@ export type StepState = {
 export type StepResult = Record<string, any> | undefined;
 
 /**
- * A step post-action callback.
- */
-export type StepPostAction = () => void | Promise<void>;
-
-/**
  * Options containing flags for the step.
  */
 export type StepOptions = {
@@ -68,14 +63,6 @@ export type StepContext = {
    * @returns Returns a list containing all matching entry connections.
    */
   getConnections: <E extends EntryState>(type?: E['type']) => E[];
-
-  /**
-   * Register a post action callback to be invoked after finishing all steps.
-   *
-   * @param callback Post action callback.
-   * @returns Must return the resulting state of the post action.
-   */
-  postAction: (callback: StepPostAction) => void;
 
   /**
    * Add a warning message to the current step.
@@ -135,6 +122,24 @@ export type StepHandler<E extends EntryState = EntryState> = {
    * @returns Must returns the resulting state of the update action.
    */
   update: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
+
+  /**
+   * Handle an update rollout after all regular steps have completed.
+   * @param candidate Candidate entry.
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns the resulting state and runs cleanup when defined.
+   */
+  rollout: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
+
+  /**
+   * Handle cleanup after a successful rollout.
+   * @param candidate Candidate entry.
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns the resulting state when cleanup updates it.
+   */
+  cleanup: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
 
   /**
    * Handle entry deletion.

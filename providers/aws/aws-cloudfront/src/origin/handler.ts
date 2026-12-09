@@ -14,6 +14,8 @@ export const getPolicyHandler = (): StepHandler<OriginState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -84,6 +86,14 @@ const updateResource = async (candidate: OriginState, current: OriginState) => {
       logger.markSkipped();
     }
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: OriginState) => {

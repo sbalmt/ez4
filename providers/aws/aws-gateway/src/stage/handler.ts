@@ -17,6 +17,8 @@ export const getStageHandler = (): StepHandler<StageState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -101,6 +103,14 @@ const updateResource = (candidate: StageState, current: StageState, context: Ste
       logGroupArn: newLogGroupArn
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: StageState) => {

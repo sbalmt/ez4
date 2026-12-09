@@ -16,6 +16,8 @@ export const getRoleHandler = (): StepHandler<RoleState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -90,6 +92,14 @@ const updateResource = (candidate: RoleState, current: RoleState, context: StepC
       policyArns
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: RoleState) => {

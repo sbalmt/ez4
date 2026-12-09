@@ -35,6 +35,8 @@ export const getFunctionHandler = (): StepHandler<FunctionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -230,20 +232,6 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
       logger.markSkipped();
     }
 
-    if (shouldPublish || current.partial || context.force) {
-      context.postAction(() =>
-        OperationLogger.logExecution(FunctionServiceName, functionName, 'rollout', async (logger) => {
-          await updateAlias(logger, functionName, functionVersion);
-
-          context.postAction(() =>
-            OperationLogger.logExecution(FunctionServiceName, functionName, 'cleanup', async (logger) => {
-              await unpublishFunctions(logger, functionName, functionVersion);
-            })
-          );
-        })
-      );
-    }
-
     return {
       ...result,
       ...newResult,
@@ -252,6 +240,38 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
       roleArn: newRoleArn,
       functionVersion
     };
+  });
+};
+
+const rolloutResource = (candidate: FunctionState, current: FunctionState, context: StepContext): Promise<FunctionResult | undefined> => {
+  const { functionName } = candidate.parameters;
+  const { result } = candidate;
+
+  if (!result) {
+    throw new CorruptedResourceError(FunctionServiceName, functionName);
+  }
+
+  return OperationLogger.logExecution(FunctionServiceName, functionName, 'rollout', async (logger) => {
+    if (result.functionVersion === current.result?.functionVersion && !current.partial && !context.force) {
+      logger.markSkipped();
+      return undefined;
+    }
+
+    await updateAlias(logger, functionName, result.functionVersion);
+    return result;
+  });
+};
+
+const cleanupResource = (candidate: FunctionState): Promise<void> => {
+  const { functionName } = candidate.parameters;
+  const { result } = candidate;
+
+  if (!result) {
+    throw new CorruptedResourceError(FunctionServiceName, functionName);
+  }
+
+  return OperationLogger.logExecution(FunctionServiceName, functionName, 'cleanup', async (logger) => {
+    await unpublishFunctions(logger, functionName, result.functionVersion);
   });
 };
 

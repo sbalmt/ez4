@@ -15,6 +15,8 @@ export const getBucketEventHandler = (): StepHandler<BucketEventState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -86,6 +88,14 @@ const updateResource = (candidate: BucketEventState, _current: BucketEventState,
       bucketName
     };
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: BucketEventState) => {

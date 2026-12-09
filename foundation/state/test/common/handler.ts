@@ -5,10 +5,12 @@ import { TestEntryType } from './entry';
 
 export const commonStepHandler: StepHandler<TestEntryState> = {
   equals: (_candidate, _current) => true,
+  preview: (_candidate, _current) => ({ counts: 1 }),
   create: (_candidate) => ({ type: 'created' }),
   replace: (_candidate, _current) => ({ type: 'replaced' }),
-  preview: (_candidate, _current) => ({ counts: 1 }),
   update: (_candidate, _current) => ({ type: 'updated' }),
+  rollout: (_candidate, _current) => ({ type: 'rolled-out' }),
+  cleanup: (_candidate, _current) => ({ type: 'cleaned' }),
   delete: (_candidate) => {}
 };
 

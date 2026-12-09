@@ -15,6 +15,8 @@ export const getMigrationHandler = (): StepHandler<MigrationState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -73,11 +75,11 @@ const createResource = (candidate: MigrationState, _context: StepContext): Promi
   });
 };
 
-const updateResource = (candidate: MigrationState, current: MigrationState, context: StepContext): Promise<MigrationResult> => {
+const updateResource = (candidate: MigrationState, current: MigrationState): Promise<MigrationResult> => {
   const { result, parameters } = candidate;
   const { database, envName, repository: targetRepository } = parameters;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'updates', async () => {
+  return OperationLogger.logExecution(MigrationServiceName, database, 'updates', async (logger) => {
     if (!result) {
       throw new CorruptedResourceError(MigrationServiceName, database);
     }
@@ -99,25 +101,76 @@ const updateResource = (candidate: MigrationState, current: MigrationState, cont
       };
 
       await updateTables(connectionData, steps.prepare);
-
-      context.postAction(() =>
-        OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async () => {
-          await updateTables(connectionData, steps.rollout);
-          await validateTables(connectionData, [...steps.prepare.validations, ...steps.rollout.validations]);
-
-          context.postAction(() =>
-            OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async () => {
-              await updateTables(connectionData, steps.cleanup);
-              await validateTables(connectionData, steps.cleanup.validations);
-
-              delete newResult.oldRepository;
-            })
-          );
-        })
-      );
+    } else {
+      logger.markSkipped();
     }
 
     return newResult;
+  });
+};
+
+const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
+  const { database, envName, repository } = candidate.parameters;
+  const { result } = candidate;
+
+  const connectionData = {
+    database,
+    repository,
+    envName
+  };
+
+  return OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(MigrationServiceName, database);
+    }
+
+    const oldRepository = result.oldRepository;
+
+    if (!oldRepository) {
+      logger.markSkipped();
+      return undefined;
+    }
+
+    const steps = getUpdateStepQueries(repository, oldRepository);
+
+    await updateTables(connectionData, steps.rollout);
+    await validateTables(connectionData, [...steps.prepare.validations, ...steps.rollout.validations]);
+
+    return result;
+  });
+};
+
+const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
+  const { database, envName, repository } = candidate.parameters;
+  const { result } = candidate;
+
+  const connectionData = {
+    database,
+    repository,
+    envName
+  };
+
+  return OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(MigrationServiceName, database);
+    }
+
+    const oldRepository = result.oldRepository;
+
+    if (!oldRepository) {
+      logger.markSkipped();
+      return undefined;
+    }
+
+    const steps = getUpdateStepQueries(repository, oldRepository);
+
+    await updateTables(connectionData, steps.cleanup);
+    await validateTables(connectionData, steps.cleanup.validations);
+
+    return {
+      ...result,
+      oldRepository: undefined
+    };
   });
 };
 

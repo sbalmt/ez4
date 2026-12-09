@@ -14,6 +14,8 @@ export const getGatewayHandler = (): StepHandler<GatewayState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -95,6 +97,14 @@ const updateResource = async (candidate: GatewayState, current: GatewayState): P
 
     return result;
   });
+};
+
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
 };
 
 const deleteResource = async (current: GatewayState) => {
