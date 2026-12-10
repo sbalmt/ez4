@@ -6,7 +6,7 @@ import type { UpdateRequest } from './client';
 import { CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
 import { deepCompare, deepEqual } from '@ez4/utils';
 
-import { getFunctionAliasName } from '../function/utils';
+import { getFunctionAliasName, getFunctionName } from '../function/utils';
 import { importMapping, createMapping, deleteMapping, updateMapping } from './client';
 import { MappingServiceName } from './types';
 
@@ -57,11 +57,12 @@ const replaceResource = async (candidate: MappingState, current: MappingState, c
 };
 
 const createResource = (candidate: MappingState, context: StepContext): Promise<MappingResult> => {
-  const parameters = candidate.parameters;
-
   const functionName = getFunctionAliasName(MappingServiceName, 'mapping', context);
+  const displayName = getFunctionName(MappingServiceName, 'mapping', context);
 
-  return OperationLogger.logExecution(MappingServiceName, functionName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(MappingServiceName, displayName, 'creation', async (logger) => {
+    const { parameters } = candidate;
+
     const sourceArn = await parameters.getSourceArn(context);
 
     const response =
@@ -81,10 +82,11 @@ const createResource = (candidate: MappingState, context: StepContext): Promise<
 };
 
 const updateResource = (candidate: MappingState, current: MappingState, context: StepContext): Promise<MappingResult> => {
-  const { result, parameters } = candidate;
-  const { fromService } = parameters;
+  const displayName = getFunctionName(MappingServiceName, 'mapping', context);
 
-  return OperationLogger.logExecution(MappingServiceName, fromService, 'updates', async (logger) => {
+  return OperationLogger.logExecution(MappingServiceName, displayName, 'updates', async (logger) => {
+    const { result } = candidate;
+
     if (!result) {
       throw new CorruptedResourceError(MappingServiceName, 'mapping');
     }
@@ -131,9 +133,11 @@ const deleteResource = async (current: MappingState, context: StepContext) => {
   const result = current.result;
 
   if (result) {
-    const { functionName } = result;
+    const displayName = getFunctionName(MappingServiceName, 'mapping', context);
 
-    return OperationLogger.logExecution(MappingServiceName, functionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(MappingServiceName, displayName, 'deletion', async (logger) => {
+      const { functionName } = result;
+
       if (!context.force && current.parameters.canDeleteSource && !(await current.parameters.canDeleteSource(context))) {
         context.addWarning(`Event mapping '${functionName}' is waiting for its source to become deletable; deletion may occur next time`);
         return;

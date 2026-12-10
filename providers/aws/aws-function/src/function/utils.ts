@@ -37,13 +37,7 @@ export const getFunctionState = (context: EventContext, functionName: string, op
 };
 
 export const getFunctionAliasName = (serviceName: string, resourceId: string, context: StepContext) => {
-  const entry = context.getDependencies<FunctionState>(FunctionServiceType).at(0);
-
-  const functionName = entry?.parameters.functionName;
-
-  if (!functionName) {
-    throw new IncompleteResourceError(serviceName, resourceId, 'functionName');
-  }
+  const functionName = getFunctionName(serviceName, resourceId, context);
 
   return `${functionName}:${FunctionDefaults.AliasName}`;
 };
