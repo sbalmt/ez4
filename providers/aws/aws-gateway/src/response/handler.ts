@@ -80,7 +80,7 @@ const updateResource = (candidate: ResponseState, current: ResponseState) => {
     const hasUpdates = await checkGeneralUpdates(logger, apiId, routeId, responseId, candidate.parameters, current.parameters);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
   });
 };

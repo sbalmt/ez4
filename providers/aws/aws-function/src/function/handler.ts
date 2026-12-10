@@ -229,7 +229,7 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
     const functionVersion = shouldPublish ? await publishFunction(logger, functionName) : result.functionVersion;
 
     if (!hasSourceUpdated && !hasConfigurationUpdated && !hasTagUpdates && !current.partial) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
 
     return {
@@ -253,7 +253,7 @@ const rolloutResource = (candidate: FunctionState, current: FunctionState, conte
 
   return OperationLogger.logExecution(FunctionServiceName, functionName, 'rollout', async (logger) => {
     if (result.functionVersion === current.result?.functionVersion && !current.partial && !context.force) {
-      logger.markSkipped();
+      logger.markSkipped('Version unchanged');
       return undefined;
     }
 

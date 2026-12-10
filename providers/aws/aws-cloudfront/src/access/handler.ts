@@ -83,7 +83,7 @@ const updateResource = async (candidate: AccessState, current: AccessState) => {
     const hasUpdates = await checkGeneralUpdates(logger, result.accessId, parameters, current.parameters);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
   });
 };

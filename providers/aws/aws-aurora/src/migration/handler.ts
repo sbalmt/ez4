@@ -119,7 +119,7 @@ const updateResource = async (candidate: MigrationState, current: MigrationState
     };
 
     if (!databaseChanges.counts) {
-      logger.markSkipped();
+      logger.markSkipped('No schema changes');
     } else {
       newResult.oldRepository = sourceRepository;
 
@@ -148,7 +148,7 @@ const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | u
     }
 
     if (!oldRepository) {
-      logger.markSkipped();
+      logger.markSkipped('No pending rollout');
       return undefined;
     }
 
@@ -177,7 +177,7 @@ const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | u
     const oldRepository = result.oldRepository;
 
     if (!oldRepository) {
-      logger.markSkipped();
+      logger.markSkipped('No pending cleanup');
       return undefined;
     }
 

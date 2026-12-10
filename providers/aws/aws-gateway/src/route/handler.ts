@@ -106,7 +106,7 @@ const updateResource = (candidate: RouteState, current: RouteState, context: Ste
     const hasUpdates = await checkGeneralUpdates(logger, result.apiId, result.routeId, newRequest, oldRequest);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
 
     return {

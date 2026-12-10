@@ -89,7 +89,7 @@ const updateResource = (candidate: AuthorizerState, current: AuthorizerState, co
     const hasUpdates = await checkGeneralUpdates(logger, result.apiId, authorizerId, protocol, newRequest, oldRequest, context);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
 
     return {

@@ -100,7 +100,7 @@ const updateResource = (candidate: IntegrityState, current: IntegrityState, cont
     const forceApply = current.partial || context.force;
 
     if (newIntegrityHash === oldIntegrityHash && !forceApply) {
-      logger.markSkipped();
+      logger.markSkipped('Integrity unchanged');
       return result;
     }
 
@@ -126,7 +126,7 @@ const rolloutResource = (
 
   return OperationLogger.logExecution(IntegrityServiceName, database, 'rollout', async (logger) => {
     if (result.integrityHash === current.result?.integrityHash && !current.partial && !context.force) {
-      logger.markSkipped();
+      logger.markSkipped('Integrity unchanged');
       return undefined;
     }
 

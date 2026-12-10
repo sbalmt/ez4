@@ -83,7 +83,7 @@ const updateResource = async (candidate: CacheState, current: CacheState) => {
     const hasUpdates = await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
   });
 };

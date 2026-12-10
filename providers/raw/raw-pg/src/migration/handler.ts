@@ -102,7 +102,7 @@ const updateResource = (candidate: MigrationState, current: MigrationState): Pro
 
       await updateTables(connectionData, steps.prepare);
     } else {
-      logger.markSkipped();
+      logger.markSkipped('No schema changes');
     }
 
     return newResult;
@@ -127,7 +127,7 @@ const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | u
     const oldRepository = result.oldRepository;
 
     if (!oldRepository) {
-      logger.markSkipped();
+      logger.markSkipped('No pending rollout');
       return undefined;
     }
 
@@ -158,7 +158,7 @@ const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | u
     const oldRepository = result.oldRepository;
 
     if (!oldRepository) {
-      logger.markSkipped();
+      logger.markSkipped('No pending cleanup');
       return undefined;
     }
 

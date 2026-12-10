@@ -89,7 +89,7 @@ const updateResource = (candidate: IntegrationState, current: IntegrationState, 
     const hasUpdates = await checkGeneralUpdates(logger, result.apiId, integrationId, protocol, newRequest, oldRequest, context);
 
     if (!hasUpdates) {
-      logger.markSkipped();
+      logger.markSkipped('No changes');
     }
 
     return {
