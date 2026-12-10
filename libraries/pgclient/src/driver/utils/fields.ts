@@ -12,13 +12,13 @@ export type FieldParameter = {
   value: unknown;
 };
 
-export const prepareFieldData = (name: string, value: unknown, schema: AnySchema): FieldParameter => {
-  if (isJsonLikeField(schema)) {
-    return getJsonFieldData(name, value as object);
+export const prepareFieldData = (name: string, value: unknown, schema: AnySchema, nested?: boolean): FieldParameter => {
+  if (!nested && value === null) {
+    return getNullFieldData(name);
   }
 
-  if (value === null) {
-    return getNullFieldData(name);
+  if (nested || isJsonLikeField(schema)) {
+    return getJsonFieldData(name, value);
   }
 
   switch (schema.type) {
@@ -36,7 +36,11 @@ export const prepareFieldData = (name: string, value: unknown, schema: AnySchema
   }
 };
 
-export const detectFieldData = (name: string, value: unknown): FieldParameter => {
+export const detectFieldData = (name: string, value: unknown, nested?: boolean): FieldParameter => {
+  if (nested) {
+    return getJsonFieldData(name, value);
+  }
+
   switch (typeof value) {
     case 'boolean': {
       return getBooleanFieldData(name, value);

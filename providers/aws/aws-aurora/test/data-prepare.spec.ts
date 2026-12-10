@@ -171,6 +171,25 @@ describe('aurora data prepare', () => {
 
     deepEqual(data, {
       name: 'field',
+      value: {
+        isNull: true
+      }
+    });
+  });
+
+  it('assert :: prepare nested json null data', () => {
+    const data = prepareFieldData(
+      'field',
+      null,
+      {
+        type: SchemaType.Object,
+        properties: {}
+      },
+      true
+    );
+
+    deepEqual(data, {
+      name: 'field',
       typeHint: 'JSON',
       value: {
         stringValue: 'null'

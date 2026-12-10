@@ -15,6 +15,18 @@ describe('aurora data detect', { timeout: 180000 }, () => {
     });
   });
 
+  it('assert :: detect nested null data', () => {
+    const data = detectFieldData('field', null, true);
+
+    deepEqual(data, {
+      name: 'field',
+      typeHint: 'JSON',
+      value: {
+        stringValue: 'null'
+      }
+    });
+  });
+
   it('assert :: detect text data', () => {
     const data = detectFieldData('field', 'foo');
 

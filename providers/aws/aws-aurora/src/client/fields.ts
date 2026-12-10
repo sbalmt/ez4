@@ -10,13 +10,13 @@ import { SchemaType } from '@ez4/schema';
 
 const TIME_PATTERN = /^\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?/;
 
-export const prepareFieldData = (name: string, value: unknown, schema: AnySchema): SqlParameter => {
-  if (isJsonLikeField(schema)) {
-    return getJsonFieldData(name, value as object);
+export const prepareFieldData = (name: string, value: unknown, schema: AnySchema, nested?: boolean): SqlParameter => {
+  if (!nested && value === null) {
+    return getNullFieldData(name);
   }
 
-  if (value === null) {
-    return getNullFieldData(name);
+  if (nested || isJsonLikeField(schema)) {
+    return getJsonFieldData(name, value);
   }
 
   switch (schema.type) {
@@ -34,7 +34,11 @@ export const prepareFieldData = (name: string, value: unknown, schema: AnySchema
   }
 };
 
-export const detectFieldData = (name: string, value: unknown): SqlParameter => {
+export const detectFieldData = (name: string, value: unknown, nested?: boolean): SqlParameter => {
+  if (nested) {
+    return getJsonFieldData(name, value);
+  }
+
   switch (typeof value) {
     case 'boolean': {
       return getBooleanFieldData(name, value);

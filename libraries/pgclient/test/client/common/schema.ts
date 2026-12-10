@@ -39,7 +39,7 @@ export type TestSchemaType = {
     date?: String.Date;
     time?: String.Time;
     array?: (number | string)[];
-    object?: {
+    object?: null | {
       foo: string;
       bar?: number;
       baz: boolean;
@@ -178,7 +178,7 @@ export const TestSchema: ObjectSchema = {
         object: {
           type: SchemaType.Object,
           optional: true,
-
+          nullable: true,
           properties: {
             foo: {
               type: SchemaType.String
