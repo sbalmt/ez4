@@ -6,7 +6,7 @@ import type { CreateRequest, DeadLetter, UpdateRequest } from './client';
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
 import { deepCompare, deepEqual } from '@ez4/utils';
 
-import { fetchQueue, createQueue, deleteQueue, tagQueue, untagQueue, updateQueue } from './client';
+import { fetchQueue, createQueue, deleteQueue, isQueueEmpty, tagQueue, untagQueue, updateQueue } from './client';
 import { QueueServiceName } from './types';
 import { getQueueArn } from './utils';
 
@@ -17,6 +17,7 @@ export const getQueueHandler = (): StepHandler<QueueState> => ({
   create: createResource,
   replace: replaceResource,
   preview: previewResource,
+  deletable: deletableResource,
   update: updateResource,
   rollout: rolloutResource,
   cleanup: cleanupResource,
@@ -140,12 +141,25 @@ const cleanupResource = () => {
   return undefined;
 };
 
-const deleteResource = async (current: QueueState) => {
+const deletableResource = async (current: QueueState, context: StepContext) => {
+  const { result, parameters } = current;
+
+  return context.force || !!parameters.import || !result || (await isQueueEmpty(result.queueUrl));
+};
+
+const deleteResource = async (current: QueueState, context: StepContext) => {
   const { result, parameters } = current;
   const { queueName } = parameters;
 
   if (result && !parameters.import) {
     return OperationLogger.logExecution(QueueServiceName, queueName, 'deletion', async (logger) => {
+      const deletable = await context.canDelete(current);
+
+      if (!deletable) {
+        context.addWarning(`Queue '${queueName}' still has messages; deletion may occur next time`);
+        return;
+      }
+
       await deleteQueue(logger, result.queueUrl);
     });
   }

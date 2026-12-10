@@ -7,9 +7,11 @@ export const MappingServiceName = 'AWS:Lambda/Mapping';
 export const MappingServiceType = 'aws:lambda.mapping';
 
 export type GetMappingSourceArn = (context: StepContext) => Promise<Arn> | Arn;
+export type CanDeleteMappingSource = (context: StepContext) => Promise<boolean> | boolean;
 
 export type MappingParameters = Omit<CreateRequest, 'functionName' | 'sourceArn'> & {
   getSourceArn: GetMappingSourceArn;
+  canDeleteSource?: CanDeleteMappingSource;
   fromService: string;
 };
 

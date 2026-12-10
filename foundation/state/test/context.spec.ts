@@ -255,4 +255,41 @@ describe('context tests', () => {
     equal(deleteHandler.mock.callCount(), 1);
     equal(errors.length, 0);
   });
+
+  it('assert :: can delete context', async () => {
+    const deletableHandler = mock.fn((_candidate: TestEntryState, context: StepContext) => {
+      checkDependencies(context);
+      return false;
+    });
+
+    const deleteHandler = mock.fn(async (_candidate: TestEntryState, context: StepContext) => {
+      const [dependency] = context.getDependencies();
+
+      const [firstResult, secondResult] = await Promise.all([context.canDelete(dependency), context.canDelete(dependency)]);
+
+      equal(firstResult, false);
+      equal(secondResult, false);
+    });
+
+    const handlers: StepHandlers<TestEntryState> = {
+      ...commonStepHandlers,
+      [TestEntryType.A]: {
+        ...commonStepHandler,
+        deletable: deletableHandler
+      },
+      [TestEntryType.D]: {
+        ...commonStepHandler,
+        delete: deleteHandler
+      }
+    };
+
+    const steps = await planSteps(undefined, baseState, { handlers });
+
+    const { errors } = await applySteps(steps, undefined, baseState, { handlers });
+
+    equal(deletableHandler.mock.callCount(), 1);
+    equal(deleteHandler.mock.callCount(), 1);
+
+    equal(errors.length, 0);
+  });
 });

@@ -5,6 +5,7 @@ import type { MappingParameters } from './types';
 
 import { createMapping as createFunctionMapping, MappingServiceName } from '@ez4/aws-function';
 
+import { QueueServiceType } from '../queue/types';
 import { getQueueArn } from '../queue/utils';
 
 export const createMapping = <E extends EntryState>(
@@ -17,6 +18,11 @@ export const createMapping = <E extends EntryState>(
     ...parameters,
     getSourceArn: (context: StepContext) => {
       return getQueueArn(MappingServiceName, 'queue', context);
+    },
+    canDeleteSource: (context: StepContext) => {
+      const [queue] = context.getDependencies<QueueState>(QueueServiceType);
+
+      return !queue || context.canDelete(queue);
     }
   });
 };

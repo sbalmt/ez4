@@ -52,7 +52,8 @@ export const applySteps = async <E extends EntryState>(
   const allNewEntries = { ...newEntries };
   const allOldEntries = { ...oldEntries };
 
-  const performedActions = new Map<string, StepAction>();
+  const deletableCache: Record<string, Promise<boolean> | undefined> = {};
+  const performedActions: Record<string, StepAction | undefined> = {};
 
   const succeededEntries: EntryStates<E> = {};
   const failedEntries: EntryStates<E> = {};
@@ -74,7 +75,17 @@ export const applySteps = async <E extends EntryState>(
     }
 
     const stepTasks = nextSteps.map((entry) => () => {
-      return applyPendingStep(entry, allNewEntries, allOldEntries, succeededEntries, failedEntries, performedActions, handlers, force);
+      return applyPendingStep(
+        entry,
+        allNewEntries,
+        allOldEntries,
+        succeededEntries,
+        failedEntries,
+        performedActions,
+        deletableCache,
+        handlers,
+        force
+      );
     });
 
     const stepResults = await Tasks.run(stepTasks, {
@@ -120,7 +131,8 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
   oldEntries: EntryStates<E>,
   succeededEntries: EntryStates<E>,
   failedEntries: EntryStates<E>,
-  performedActions: Map<string, StepAction>,
+  performedActions: Record<string, StepAction | undefined>,
+  deletableCache: Record<string, Promise<boolean> | undefined>,
   handlers: StepHandlers<E>,
   force: boolean
 ): Promise<[E | undefined] | [E | undefined, Error] | [E | undefined, Warning[]]> => {
@@ -144,12 +156,11 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           throw new SkipFailedEntryDependencyError(entryId);
         }
 
-        const context = getStepContext(force, succeededEntries, newEntries, entry, warnings);
-
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
         const result = await handler.create(entry, context);
 
         if (result) {
-          performedActions.set(entryId, action);
+          performedActions[entryId] = action;
           entry.result = result;
         }
 
@@ -167,11 +178,11 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           throw new SkipFailedEntryDependencyError(entryId);
         }
 
-        const context = getStepContext(force, succeededEntries, newEntries, entry, warnings);
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
         const result = await handler.replace(entry, getEntry(oldEntries, entryId), context);
 
         if (result) {
-          performedActions.set(entryId, action);
+          performedActions[entryId] = action;
           entry.result = result;
         }
 
@@ -194,7 +205,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         }
 
         const current = getEntry(oldEntries, entryId);
-        const context = getStepContext(force, succeededEntries, newEntries, entry, warnings);
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
         const result = await handler.update(entry, current, context);
 
         if (warnings.length) {
@@ -204,7 +215,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         }
 
         if (result) {
-          performedActions.set(entryId, action);
+          performedActions[entryId] = action;
           entry.result = result;
         }
 
@@ -212,7 +223,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
       }
 
       case StepAction.Rollout: {
-        const lastAction = performedActions.get(entryId);
+        const lastAction = performedActions[entryId];
         const entry = succeededEntries[entryId];
 
         if (!entry || lastAction !== StepAction.Update) {
@@ -225,7 +236,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           }
 
           const current = getEntry(oldEntries, entryId);
-          const context = getStepContext(force, succeededEntries, newEntries, entry, warnings);
+          const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
           const result = await handler.rollout(entry, current, context);
 
           if (warnings.length) {
@@ -235,7 +246,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           }
 
           if (result) {
-            performedActions.set(entryId, action);
+            performedActions[entryId] = action;
             entry.result = result;
           }
 
@@ -249,7 +260,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
       }
 
       case StepAction.Cleanup: {
-        const lastAction = performedActions.get(entryId);
+        const lastAction = performedActions[entryId];
         const entry = succeededEntries[entryId];
 
         if (!entry || lastAction !== StepAction.Rollout) {
@@ -262,7 +273,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           }
 
           const current = getEntry(oldEntries, entryId);
-          const context = getStepContext(force, succeededEntries, newEntries, entry, warnings);
+          const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
           const result = await handler.cleanup(entry, current, context);
 
           if (warnings.length) {
@@ -272,7 +283,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           }
 
           if (result) {
-            performedActions.set(entryId, action);
+            performedActions[entryId] = action;
             entry.result = result;
           }
 
@@ -292,11 +303,11 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           throw new SkipEntryDeletionError(entryId);
         }
 
-        const context = getStepContext(force, oldEntries, oldEntries, entry, warnings);
+        const context = getStepContext(force, handlers, deletableCache, oldEntries, oldEntries, warnings, entry);
 
         await handler.delete(entry, context);
 
-        performedActions.set(entryId, action);
+        performedActions[entryId] = action;
 
         if (warnings.length > 0) {
           entry.connections = undefined;
@@ -349,24 +360,45 @@ const getEntryHandler = <E extends EntryState<T>, T extends string>(handlers: St
 
 const getStepContext = <E extends EntryState<T>, T extends string>(
   force: boolean,
-  processedEntryMap: EntryStates<E>,
-  completedEntryMap: EntryStates<E>,
-  entry: E,
-  warnings: Warning[]
+  handlers: StepHandlers<E>,
+  deletableCache: Record<string, Promise<boolean> | undefined>,
+  processedEntries: EntryStates<E>,
+  completedEntries: EntryStates<E>,
+  warnings: Warning[],
+  entry: E
 ): StepContext => {
-  return {
+  const context: StepContext = {
     force,
-    getDependencies: <T extends EntryState>(type?: EntryTypes<T>) => {
-      return getEntryDependencies<T>(processedEntryMap, entry, type);
-    },
-    getConnections: <T extends EntryState>(type?: EntryTypes<T>) => {
-      return getEntryConnections<T>(completedEntryMap, entry, type);
-    },
-    getDependents: <T extends EntryState>(type?: EntryTypes<T>) => {
-      return getEntryDependents<T>(completedEntryMap, entry, type);
-    },
     addWarning: (message: string) => {
       warnings.push({ message });
+    },
+    getDependencies: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryDependencies<T>(processedEntries, entry, type);
+    },
+    getConnections: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryConnections<T>(completedEntries, entry, type);
+    },
+    getDependents: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryDependents<T>(completedEntries, entry, type);
+    },
+    canDelete: (entry) => {
+      const result = deletableCache[entry.entryId];
+
+      if (result) {
+        return result;
+      }
+
+      const current = entry as unknown as E;
+
+      const entryContext = getStepContext(force, handlers, deletableCache, processedEntries, completedEntries, warnings, current);
+      const entryHandler = getEntryHandler(handlers, current);
+      const entryResult = Promise.resolve(entryHandler.deletable?.(current, entryContext) ?? true);
+
+      deletableCache[entry.entryId] = entryResult;
+
+      return entryResult;
     }
   };
+
+  return context;
 };

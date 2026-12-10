@@ -65,6 +65,14 @@ export type StepContext = {
   getConnections: <E extends EntryState>(type?: E['type']) => E[];
 
   /**
+   * Determine whether the given entry can currently be deleted.
+   *
+   * @param entry Entry to validate.
+   * @returns Returns `true` when deletion is allowed or `false` otherwise.
+   */
+  canDelete: <E extends EntryState>(entry: E) => boolean | Promise<boolean>;
+
+  /**
    * Add a warning message to the current step.
    *
    * @param message Warning message.
@@ -113,6 +121,15 @@ export type StepHandler<E extends EntryState = EntryState> = {
     current: Readonly<E>,
     options: StepOptions
   ) => ObjectComparison | undefined | Promise<ObjectComparison | undefined>;
+
+  /**
+   * Validate whether the entry can currently be deleted.
+   *
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns `true` when deletion is allowed or `false` otherwise.
+   */
+  deletable?: (current: Readonly<E>, context: StepContext) => boolean | Promise<boolean>;
 
   /**
    * Handle entry updates.

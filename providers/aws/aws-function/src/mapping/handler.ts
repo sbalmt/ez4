@@ -33,7 +33,8 @@ const previewResource = (candidate: MappingState, current: MappingState) => {
 
   const changes = deepCompare(target, source, {
     exclude: {
-      getSourceArn: true
+      getSourceArn: true,
+      canDeleteSource: true
     }
   });
 
@@ -126,13 +127,18 @@ const cleanupResource = () => {
   return undefined;
 };
 
-const deleteResource = async (current: MappingState) => {
+const deleteResource = async (current: MappingState, context: StepContext) => {
   const result = current.result;
 
   if (result) {
     const { functionName } = result;
 
     return OperationLogger.logExecution(MappingServiceName, functionName, 'deletion', async (logger) => {
+      if (!context.force && current.parameters.canDeleteSource && !(await current.parameters.canDeleteSource(context))) {
+        context.addWarning(`Event mapping '${functionName}' is waiting for its source to become deletable; deletion may occur next time`);
+        return;
+      }
+
       await deleteMapping(logger, result.eventId);
     });
   }
@@ -147,6 +153,7 @@ const checkGeneralUpdates = async (
   const hasChanges = !deepEqual(candidate, current, {
     exclude: {
       getSourceArn: true,
+      canDeleteSource: true,
       fromService: true
     }
   });
