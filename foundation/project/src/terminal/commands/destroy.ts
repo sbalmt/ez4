@@ -61,7 +61,7 @@ export const destroyCommand = async (input: InputOptions) => {
     }
   }
 
-  const deployState = await performDeploy(options, async () => {
+  const deployState = await performDeploy([options.scopeId], async () => {
     const { result, errors, warnings } = await applyDeploy(newState, oldState, options);
 
     await DynamicLogger.logExecution('✅ Saving state', () => {

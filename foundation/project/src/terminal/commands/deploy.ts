@@ -6,13 +6,14 @@ import type { DeployOptions } from '../../types/options';
 
 import { Logger, DynamicLogger, LogLevel } from '@ez4/logger';
 
-import { applyDeploy } from '../../deploy/apply';
+import { applyDeploy, getApplyOptions } from '../../deploy/apply';
 import { performDeploy } from '../../deploy/perform';
 import { getEventContext } from '../../deploy/context';
 import { prepareExecutionRole } from '../../deploy/identity';
 import { prepareLinkedServices } from '../../deploy/services';
 import { mergeState, loadState, saveState } from '../../utils/state';
 import { connectDeployResources, prepareDeployResources } from '../../deploy/resources';
+import { combineScopedStates, restoreScopedState } from '../../deploy/scope';
 import { reportResourceChanges } from '../../deploy/changes';
 import { reportResourcesOutput } from '../../deploy/output';
 import { getDeployOptions } from '../../deploy/options';
@@ -91,6 +92,8 @@ export const deployCommand = async (input: InputOptions) => {
     plans.push(plan);
   }
 
+  assertUniqueDeploymentScopes(plans);
+
   const plansWithChanges = plans.filter((plan) => plan.hasChanges || plan.options.force);
 
   if (!plansWithChanges.length) {
@@ -107,24 +110,56 @@ export const deployCommand = async (input: InputOptions) => {
     }
   }
 
-  for (const plan of plansWithChanges) {
-    const deployState = await performDeploy(plan.options, async () => {
-      const { result, errors, warnings } = await applyDeploy(plan.newState, plan.oldState, plan.options);
+  const deploymentStates = plansWithChanges.map((plan) => ({
+    references: Object.values(plan.options.imports ?? {}).map(({ scopeId }) => scopeId),
+    scope: plan.options.scopeId,
+    newState: plan.newState,
+    oldState: plan.oldState
+  }));
 
-      await DynamicLogger.logExecution(`✅ Saving state`, () => {
-        return saveState(plan.project.stateFile, plan.options, result);
-      });
+  const { newState, oldState } = combineScopedStates(deploymentStates);
+
+  const deploymentOptions = getApplyOptions(plansWithChanges.map(({ options }) => options));
+
+  const deployState = await performDeploy(
+    plansWithChanges.map(({ options }) => options.scopeId),
+    async () => {
+      const { result, errors, warnings } = await applyDeploy(newState, oldState, deploymentOptions);
+
+      for (const [index, { project, options }] of plansWithChanges.entries()) {
+        const { newState, oldState } = deploymentStates[index];
+
+        const state = restoreScopedState(result, options.scopeId, newState, oldState);
+
+        await DynamicLogger.logExecution(`✅ [${project.projectName}] Saving state`, () => {
+          return saveState(project.stateFile, options, state);
+        });
+      }
 
       return {
         result,
         warnings,
         errors
       };
-    });
+    }
+  );
 
-    reportResourcesOutput(deployState.result);
-    exposeAllWarnings(deployState.warnings);
-    assertNoErrors(deployState.errors);
+  reportResourcesOutput(deployState.result);
+  exposeAllWarnings(deployState.warnings);
+  assertNoErrors(deployState.errors);
+};
+
+const assertUniqueDeploymentScopes = (plans: DeploymentPlan[]) => {
+  const lockOwners: Record<string, string | undefined> = {};
+
+  for (const { options, project } of plans) {
+    const owner = lockOwners[options.scopeId];
+
+    if (owner) {
+      throw new Error(`Projects '${owner}' and '${project.projectName}' resolve to the same deployment scope '${options.scopeId}'.`);
+    }
+
+    lockOwners[options.scopeId] = project.projectName;
   }
 };
 
