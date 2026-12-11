@@ -1,4 +1,4 @@
-import type { EntryStates } from '@ez4/state';
+import type { EntryState, EntryStates } from '@ez4/state';
 
 import { deepEqual, equal } from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { planSteps } from '@ez4/state';
 
 import { combineScopedStates, restoreScopedState } from '../src/deploy/scope';
+import { getDefinitionsObject } from '../src/utils/definitions';
 
 const makeEntry = (entryId: string, dependencies: string[] = [], connections?: string[]) => ({
   type: 'test',
@@ -17,6 +18,24 @@ const makeEntry = (entryId: string, dependencies: string[] = [], connections?: s
 });
 
 describe('deploy scope', () => {
+  it('assert :: normalizes scoped definition identifiers', () => {
+    const entryId = '585e8eaac4e3458346f85dc56a864656';
+    const scopedEntryId = `project-a:${entryId}`;
+
+    const entry: EntryState = {
+      ...makeEntry(scopedEntryId),
+      result: {
+        secretArn: 'arn:secret'
+      }
+    };
+
+    const definitions = getDefinitionsObject([entry]);
+
+    deepEqual(definitions, {
+      [`__EZ4_${entryId.toUpperCase()}_SECRET_ARN`]: '"arn:secret"'
+    });
+  });
+
   it('assert :: orders matching entries across deployments', async () => {
     const projectA: EntryStates = {
       resourceA: makeEntry('resourceA')

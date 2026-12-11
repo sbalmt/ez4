@@ -11,8 +11,9 @@ import { getTemporaryPath } from '@ez4/project/library';
 import { hashObject, Tasks, toKebabCase } from '@ez4/utils';
 import { Logger } from '@ez4/logger';
 
+import { SourceFileError } from '../errors/bundler';
+import { assertEntrypointExport, assertNoUnresolvedDefinitions } from '../utils/assertion';
 import { getCompatibilityCode, getEntrypointCode, getEntrypointPlugin } from '../utils/entrypoint';
-import { MissingEntrypointError, SourceFileError } from '../errors/bundler';
 
 const FILES_CACHE = new Map<string, BundleFiles>();
 
@@ -123,13 +124,6 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
   }
 
   const outputs = result.metafile?.outputs ?? {};
-  const entrypoint = Object.entries(outputs).find(([file]) => resolve(file) === outputFile);
-
-  if (!entrypoint?.[1].exports.includes(options.exportName)) {
-    const entrypointFile = options.entrypointFile ?? options.templateFile;
-
-    throw new MissingEntrypointError(entrypointFile, options.exportName);
-  }
 
   const bundleFiles: BundleFiles = [
     outputFile,
@@ -137,6 +131,10 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
       .map((file) => resolve(file))
       .filter((file) => file !== outputFile)
   ];
+
+  await assertNoUnresolvedDefinitions(sourceFile, bundleFiles);
+
+  assertEntrypointExport(options.entrypointFile ?? options.templateFile, outputFile, outputs, options.exportName);
 
   FILES_CACHE.set(cacheEntry, bundleFiles);
 

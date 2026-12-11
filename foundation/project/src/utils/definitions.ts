@@ -17,9 +17,12 @@ export const getDefinitionsObject = (entries: EntryState[]) => {
     }
 
     for (const property in result) {
-      const name = getDefinitionName(entryId, property as EntryProperties<EntryState>);
+      const [candidateEntryId, targetEntryId = candidateEntryId] = entryId.split(':');
+      const entryProperty = property as EntryProperties<EntryState>;
 
-      definitions[name] = `"${result[property]}"`;
+      const definitionName = getDefinitionName(targetEntryId, entryProperty);
+
+      definitions[definitionName] = `"${result[property]}"`;
     }
   }
 
