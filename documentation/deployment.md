@@ -34,7 +34,7 @@ EZ4 follows this deployment lifecycle:
 4. Ask for confirmation if at least one project with changes has confirmation enabled.
 5. Combine the affected project states into a scoped dependency graph and acquire all required deployment locks.
 6. Execute the approved steps in dependency order.
-7. Save each affected project's resulting state, print resource outputs, and report warnings or errors.
+7. Save each affected project's resulting state, print resource outputs, and report any warnings or errors.
 
 This keeps deployments explicit and reviewable before any infrastructure is modified.
 
@@ -64,11 +64,19 @@ Once the deployment is confirmed, EZ4 combines all affected projects into one sc
 The state engine applies steps in this order:
 
 1. **Create, replace, and update:** Resources are processed in dependency levels. Independent steps in the same level can run concurrently, up to the lowest `deployOptions.maxConcurrency` configured among the affected projects (25 by default).
-2. **Rollout:** Updated resources that completed successfully run their provider-specific rollout handler.
-3. **Cleanup:** After a successful rollout, the provider can remove temporary or superseded artifacts.
+2. **Rollout:** Updated resources that completed run their provider-specific rollout handler.
+3. **Cleanup:** After rollout completes, the provider can remove temporary or superseded artifacts.
 4. **Delete:** Resources no longer present in the desired state are removed in reverse dependency order.
 
 Rollout and cleanup are post-update hooks, so they run only when a resource was actually updated. For example, an AWS function update can publish and promote a new version during rollout, then remove older versions during cleanup. Providers that do not need those operations can make the hooks no-ops.
+
+### Warnings during execution
+
+Providers can report warnings when an operation is incomplete or cannot finish immediately. A warning is not treated as a deployment error: eligible dependent steps and subsequent rollout, cleanup, or deletion steps can continue. A warning during update, rollout, or cleanup marks the saved entry as partial, allowing a later deployment to recognize that its state is not final.
+
+A deletion warning keeps the resource in the saved state so the deletion can be retried on a later deployment. This does not prevent other eligible deletion steps from running.
+
+EZ4 saves the resulting state and prints resource outputs before reporting the accumulated warnings. If the deployment has no errors, it completes successfully after those warnings are shown. Errors have different behavior: they block dependent steps and cause the deployment command to fail after the resulting state is saved.
 
 The deployment locks are released when execution finishes, including when an interrupt or error occurs.
 
@@ -82,8 +90,9 @@ EZ4 includes safeguards to keep deploys controlled:
 - It can force a deploy when needed with the `--force` flag.
 - It preserves each project's state separately, in local files or remote provider storage.
 - It stops dependent steps after a failed step and does not perform an automatic rollback.
+- It reports warnings without stopping otherwise eligible steps.
 
-Deployments can have side effects before a failure is reported. EZ4 saves the resulting state, including partial resource results, before surfacing accumulated operation errors so a later deploy can continue from the last known state. Removing a resource after a partial failure is skipped when a dependent operation failed.
+Deployments can have side effects before a failure is reported. EZ4 saves the resulting state, including partial resource results, before surfacing accumulated warnings and operation errors so a later deploy can continue from the last known state. Removing a resource after a partial failure is skipped when a dependent operation failed.
 
 ## Useful deployment flags
 
