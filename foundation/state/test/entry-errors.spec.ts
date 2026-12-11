@@ -28,6 +28,7 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         parameters: {}
       }
@@ -44,12 +45,14 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: ['entryC'],
         parameters: {}
       },
       entryC: {
         type: TestEntryType.C,
         entryId: 'entryC',
+        entryName: 'entryC',
         dependencies: [],
         parameters: {}
       }
@@ -69,6 +72,7 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: ['entryB'],
         parameters: {}
       }
@@ -86,6 +90,7 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         connections: ['entryC'],
         parameters: {}
@@ -93,6 +98,7 @@ describe('entry errors tests', () => {
       entryC: {
         type: TestEntryType.C,
         entryId: 'entryC',
+        entryName: 'entryC',
         dependencies: [],
         parameters: {}
       }
@@ -108,6 +114,7 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         connections: ['entryB'],
         parameters: {}
@@ -126,6 +133,7 @@ describe('entry errors tests', () => {
       entryDummy: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         parameters: {}
       }
@@ -140,6 +148,7 @@ describe('entry errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: ['entryB'],
         parameters: {}
       }

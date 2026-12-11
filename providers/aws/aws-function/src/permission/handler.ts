@@ -45,17 +45,16 @@ const previewResource = (candidate: PermissionState, current: PermissionState) =
 
 const replaceResource = async (candidate: PermissionState, current: PermissionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(PermissionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(PermissionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: PermissionState, context: StepContext): Promise<PermissionResult> => {
-  const { parameters } = candidate;
-  const { fromService } = parameters;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(PermissionServiceName, fromService, 'creation', async (logger) => {
+  return OperationLogger.logExecution(PermissionServiceName, entryName, 'creation', async (logger) => {
     const functionName = getFunctionAliasName(PermissionServiceName, 'permission', context);
     const permission = await parameters.getPermission(context);
 
@@ -73,12 +72,11 @@ const createResource = (candidate: PermissionState, context: StepContext): Promi
 };
 
 const updateResource = async (candidate: PermissionState, current: PermissionState, context: StepContext) => {
-  const { result, parameters } = candidate;
-  const { fromService } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(PermissionServiceName, fromService, 'updates', async (logger) => {
+  return OperationLogger.logExecution(PermissionServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(PermissionServiceName, 'permission');
+      throw new CorruptedResourceError(PermissionServiceName, entryName);
     }
 
     const newFunctionName = getFunctionAliasName(PermissionServiceName, 'permission', context);
@@ -121,7 +119,7 @@ const deleteResource = async (current: PermissionState) => {
   if (result) {
     const { functionName, statementId } = result;
 
-    return OperationLogger.logExecution(PermissionServiceName, functionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(PermissionServiceName, current.entryName, 'deletion', async (logger) => {
       await deletePermission(logger, functionName, statementId);
     });
   }

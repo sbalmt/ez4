@@ -35,7 +35,7 @@ const previewResource = (candidate: InvalidationState, current: InvalidationStat
 
 const replaceResource = (candidate: InvalidationState, current: InvalidationState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(InvalidationServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(InvalidationServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -50,13 +50,13 @@ const createResource = (_candidate: InvalidationState, context: StepContext): In
 };
 
 const updateResource = (candidate: InvalidationState, current: InvalidationState, context: StepContext): Promise<InvalidationResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
 
   const distributionId = getDistributionId(InvalidationServiceName, 'invalidation', context);
 
-  return OperationLogger.logExecution(InvalidationServiceName, distributionId, 'invalidation', async (logger) => {
+  return OperationLogger.logExecution(InvalidationServiceName, entryName, 'invalidation', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(InvalidationServiceName, 'invalidation');
+      throw new CorruptedResourceError(InvalidationServiceName, entryName);
     }
 
     const { contentVersion, invalidations = ['/*'] } = parameters;

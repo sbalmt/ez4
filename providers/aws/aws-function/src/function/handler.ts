@@ -93,7 +93,7 @@ const previewResource = async (candidate: FunctionState, current: FunctionState)
 
 const replaceResource = async (candidate: FunctionState, current: FunctionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(FunctionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(FunctionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -102,7 +102,7 @@ const replaceResource = async (candidate: FunctionState, current: FunctionState,
 const createResource = (candidate: FunctionState, context: StepContext): Promise<FunctionResult> => {
   const { functionName, release, workspacePath, ...parameters } = candidate.parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, candidate.entryName, 'creation', async (logger) => {
     const logGroup = getLogGroupName(FunctionServiceName, functionName, context);
     const roleArn = getRoleArn(FunctionServiceName, functionName, context);
 
@@ -199,12 +199,12 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
 };
 
 const updateResource = (candidate: FunctionState, current: FunctionState, context: StepContext): Promise<FunctionResult> => {
-  const { parameters, result } = candidate;
+  const { entryName, parameters, result } = candidate;
   const { functionName } = parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(FunctionServiceName, functionName);
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
     }
 
     const newVariables = await parameters.getFunctionVariables();
@@ -245,13 +245,13 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
 
 const rolloutResource = (candidate: FunctionState, current: FunctionState, context: StepContext): Promise<FunctionResult | undefined> => {
   const { functionName } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
-  if (!result) {
-    throw new CorruptedResourceError(FunctionServiceName, functionName);
-  }
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
+    }
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'rollout', async (logger) => {
     if (result.functionVersion === current.result?.functionVersion && !current.partial && !context.force) {
       logger.markSkipped('Version unchanged');
       return undefined;
@@ -264,23 +264,23 @@ const rolloutResource = (candidate: FunctionState, current: FunctionState, conte
 
 const cleanupResource = (candidate: FunctionState): Promise<void> => {
   const { functionName } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
-  if (!result) {
-    throw new CorruptedResourceError(FunctionServiceName, functionName);
-  }
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
+    }
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'cleanup', async (logger) => {
     await unpublishFunctions(logger, functionName, result.functionVersion);
   });
 };
 
 const deleteResource = async (current: FunctionState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { functionName } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(FunctionServiceName, functionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(FunctionServiceName, entryName, 'deletion', async (logger) => {
       await deleteFunction(logger, functionName);
     });
   }

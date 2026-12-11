@@ -13,6 +13,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     dependencies: [],
     parameters: {}
   }

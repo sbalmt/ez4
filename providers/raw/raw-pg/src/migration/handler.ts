@@ -65,10 +65,10 @@ const replaceResource = async (candidate: MigrationState, _current: MigrationSta
 };
 
 const createResource = (candidate: MigrationState, _context: StepContext): Promise<MigrationResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
   const { database, envName, repository } = parameters;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'creation', async () => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'creation', async () => {
     await createTables({ database, envName, repository });
 
     return { database };
@@ -76,12 +76,12 @@ const createResource = (candidate: MigrationState, _context: StepContext): Promi
 };
 
 const updateResource = (candidate: MigrationState, current: MigrationState): Promise<MigrationResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { database, envName, repository: targetRepository } = parameters;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'updates', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     const sourceRepository = (current.partial ? current.result?.oldRepository : undefined) ?? current.parameters.repository;
@@ -111,7 +111,7 @@ const updateResource = (candidate: MigrationState, current: MigrationState): Pro
 
 const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
   const { database, envName, repository } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
   const connectionData = {
     database,
@@ -119,9 +119,9 @@ const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | u
     envName
   };
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'rollout', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     const oldRepository = result.oldRepository;
@@ -142,7 +142,7 @@ const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | u
 
 const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
   const { database, envName, repository } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
   const connectionData = {
     database,
@@ -150,9 +150,9 @@ const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | u
     envName
   };
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'cleanup', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     const oldRepository = result.oldRepository;
@@ -175,12 +175,12 @@ const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | u
 };
 
 const deleteResource = async (current: MigrationState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result) {
     const { database, envName, repository, allowDeletion } = parameters;
 
-    return OperationLogger.logExecution(MigrationServiceName, database, 'deletion', async () => {
+    return OperationLogger.logExecution(MigrationServiceName, entryName, 'deletion', async () => {
       if (!allowDeletion && !context.force) {
         context.addWarning(`Deletion of database '${database}' is denied`);
         return;

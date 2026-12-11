@@ -43,16 +43,16 @@ const previewResource = (candidate: TopicState, current: TopicState) => {
 
 const replaceResource = async (candidate: TopicState, current: TopicState) => {
   if (current.result) {
-    throw new ReplaceResourceError(TopicServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(TopicServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: TopicState): Promise<TopicResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(TopicServiceName, parameters.topicName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(TopicServiceName, entryName, 'creation', async (logger) => {
     if (parameters.import) {
       const [region, accountId] = await Promise.all([getRegion(), getAccountId()]);
 
@@ -70,13 +70,12 @@ const createResource = (candidate: TopicState): Promise<TopicResult> => {
 };
 
 const updateResource = async (candidate: TopicState, current: TopicState) => {
-  const { result, parameters } = candidate;
-  const { topicName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
   if (!parameters.import) {
-    return OperationLogger.logExecution(TopicServiceName, topicName, 'updates', async (logger) => {
+    return OperationLogger.logExecution(TopicServiceName, entryName, 'updates', async (logger) => {
       if (!result) {
-        throw new CorruptedResourceError(TopicServiceName, topicName);
+        throw new CorruptedResourceError(TopicServiceName, entryName);
       }
 
       await checkTagUpdates(logger, result.topicArn, parameters, current.parameters);
@@ -93,10 +92,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: TopicState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result && !parameters.import) {
-    return OperationLogger.logExecution(TopicServiceName, parameters.topicName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(TopicServiceName, entryName, 'deletion', async (logger) => {
       await deleteTopic(logger, result.topicArn);
     });
   }

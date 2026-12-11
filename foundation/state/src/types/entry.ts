@@ -13,6 +13,11 @@ export type EntryState<T extends string = string> = {
   entryId: string;
 
   /**
+   * Human-readable entry name.
+   */
+  entryName: string;
+
+  /**
    * List of identifiers for all dependent entries.
    */
   dependencies: string[];

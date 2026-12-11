@@ -13,6 +13,7 @@ export const createTable = <E extends EntryState>(state: EntryStates<E>, paramet
   return attachEntry<E | TableState, TableState>(state, {
     type: TableServiceType,
     entryId: tableId,
+    entryName: tableName,
     dependencies: [],
     parameters: {
       ...parameters,

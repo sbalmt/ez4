@@ -29,16 +29,16 @@ const previewResource = (_candidate: LogPolicyState, _current: LogPolicyState) =
 
 const replaceResource = async (candidate: LogPolicyState, current: LogPolicyState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(LogPolicyServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(LogPolicyServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: LogPolicyState, context: StepContext): Promise<LogPolicyResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(LogPolicyServiceName, parameters.fromService, 'creation', async (logger) => {
+  return OperationLogger.logExecution(LogPolicyServiceName, entryName, 'creation', async (logger) => {
     const groupArn = getLogGroupArn(LogPolicyServiceName, 'policy', context);
     const permissions = await parameters.policyGetter(context);
 
@@ -62,11 +62,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: LogPolicyState) => {
-  const { result, parameters } = current;
-  const { fromService } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(LogPolicyServiceName, fromService, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(LogPolicyServiceName, entryName, 'deletion', async (logger) => {
       await detachPolicy(logger, result.groupArn, result.revisionId);
     });
   }

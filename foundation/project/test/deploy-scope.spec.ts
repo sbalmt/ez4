@@ -10,6 +10,7 @@ import { combineScopedStates, restoreScopedState } from '../src/deploy/scope';
 const makeEntry = (entryId: string, dependencies: string[] = [], connections?: string[]) => ({
   type: 'test',
   parameters: {},
+  entryName: entryId,
   dependencies,
   connections,
   entryId

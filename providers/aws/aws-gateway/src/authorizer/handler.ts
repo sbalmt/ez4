@@ -37,16 +37,16 @@ const previewResource = (candidate: AuthorizerState, current: AuthorizerState) =
 
 const replaceResource = async (candidate: AuthorizerState, current: AuthorizerState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(AuthorizerServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(AuthorizerServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: AuthorizerState, context: StepContext): Promise<AuthorizerResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(AuthorizerServiceName, parameters.name, 'creation', async (logger) => {
+  return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'creation', async (logger) => {
     const apiId = getGatewayId(AuthorizerServiceName, 'authorizer', context);
     const functionArn = getFunctionAliasArn(AuthorizerServiceName, 'authorizer', context);
     const protocol = getGatewayProtocol(AuthorizerServiceName, 'authorizer', context);
@@ -68,12 +68,11 @@ const createResource = (candidate: AuthorizerState, context: StepContext): Promi
 };
 
 const updateResource = (candidate: AuthorizerState, current: AuthorizerState, context: StepContext): Promise<AuthorizerResult> => {
-  const { result, parameters } = candidate;
-  const { name } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(AuthorizerServiceName, name, 'updates', async (logger) => {
+  return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(AuthorizerServiceName, name);
+      throw new CorruptedResourceError(AuthorizerServiceName, entryName);
     }
 
     const authorizerId = result.authorizerId;
@@ -108,10 +107,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: AuthorizerState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(AuthorizerServiceName, parameters.name, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'deletion', async (logger) => {
       await deleteAuthorizer(logger, result.apiId, result.authorizerId);
     });
   }

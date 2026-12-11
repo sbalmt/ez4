@@ -46,16 +46,16 @@ const previewResource = (candidate: SubscriptionState, current: SubscriptionStat
 
 const replaceResource = async (candidate: SubscriptionState, current: SubscriptionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(SubscriptionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(SubscriptionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: SubscriptionState, context: StepContext): Promise<SubscriptionResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(SubscriptionServiceName, parameters.fromService, 'creation', async (logger) => {
+  return OperationLogger.logExecution(SubscriptionServiceName, entryName, 'creation', async (logger) => {
     const [topicArn, endpoint] = await Promise.all([parameters.getTopicArn(context), parameters.getEndpoint(context)]);
 
     const { subscriptionArn } = await createSubscription(logger, {
@@ -83,10 +83,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: SubscriptionState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(SubscriptionServiceName, parameters.fromService, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(SubscriptionServiceName, entryName, 'deletion', async (logger) => {
       await deleteSubscription(logger, result.subscriptionArn);
     });
   }

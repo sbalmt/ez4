@@ -147,7 +147,7 @@ const planPendingChanges = async <E extends EntryState<T>, T extends string>(
     const handler = handlers[type];
 
     if (!handler) {
-      throw new HandlerNotFoundError(type, entryId);
+      throw new HandlerNotFoundError(type, candidate.entryName);
     }
 
     visitSet.add(entryId);

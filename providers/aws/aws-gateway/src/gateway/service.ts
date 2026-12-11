@@ -14,6 +14,7 @@ export const createGateway = <E extends EntryState>(state: EntryStates<E>, param
   return attachEntry<E | GatewayState, GatewayState>(state, {
     type: GatewayServiceType,
     entryId,
+    entryName: gatewayId,
     dependencies: [],
     parameters: {
       ...parameters,

@@ -21,7 +21,7 @@ export const getEntry = <E extends EntryState>(entryMap: EntryStates<E>, entryId
 
 export const attachEntry = <E extends EntryState, T extends E>(entryMap: EntryStates<E>, entry: T) => {
   if (entryMap[entry.entryId]) {
-    throw new DuplicateEntryError(entry.entryId);
+    throw new DuplicateEntryError(entry.entryName);
   }
 
   entryMap[entry.entryId] = entry;
@@ -40,12 +40,12 @@ export const validateEntries = <E extends EntryState>(entryMap: EntryStates<E>) 
     }
 
     if (entryId !== entry.entryId) {
-      throw new CorruptedEntryMapError(entry.entryId, entryId);
+      throw new CorruptedEntryMapError(entry.entryName, entryId);
     }
 
     for (const dependencyId of entry.dependencies) {
       if (!entryMap[dependencyId]) {
-        throw new DependencyNotFoundError(entryId, dependencyId);
+        throw new DependencyNotFoundError(entry.entryName, dependencyId);
       }
     }
   }
@@ -74,13 +74,13 @@ export const linkEntryDependency = <E extends EntryState>(entryMap: EntryStates<
   }
 
   if (sourceEntry.dependencies.includes(targetEntryId)) {
-    throw new CircularDependencyError(targetEntryId, sourceEntryId);
+    throw new CircularDependencyError(targetEntry.entryName, sourceEntry.entryName);
   }
 
   const dependencies = targetEntry.dependencies;
 
   if (dependencies.includes(sourceEntryId)) {
-    throw new DuplicateEntryError(sourceEntryId);
+    throw new DuplicateEntryError(sourceEntry.entryName);
   }
 
   dependencies.push(sourceEntryId);
@@ -120,7 +120,7 @@ export const getEntryDependencies = <E extends EntryState>(entryMap: EntryStates
     const dependency = entryMap[dependencyId];
 
     if (!dependency) {
-      throw new DependencyNotFoundError(entry.entryId, dependencyId);
+      throw new DependencyNotFoundError(entry.entryName, dependencyId);
     }
 
     if (isEntryType(dependency, type)) {
@@ -140,7 +140,9 @@ export const getEntryConnections = <E extends EntryState>(entryMap: EntryStates,
       const connectionEntry = entryMap[connectionId];
 
       if (!connectionEntry) {
-        throw new ConnectionNotFoundError(entryId, connectionId);
+        const entryName = entryMap[entryId]?.entryName ?? entryId;
+
+        throw new ConnectionNotFoundError(entryName, connectionId);
       }
 
       if (isEntryType(connectionEntry, type) && !connectionCache.has(connectionEntry)) {

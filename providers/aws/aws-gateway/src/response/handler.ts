@@ -43,16 +43,16 @@ const previewResource = (candidate: ResponseState, current: ResponseState) => {
 
 const replaceResource = async (candidate: ResponseState, current: ResponseState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(ResponseServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(ResponseServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: ResponseState, context: StepContext): Promise<ResponseResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(ResponseServiceName, parameters.responseKey, 'creation', async (logger) => {
+  return OperationLogger.logExecution(ResponseServiceName, entryName, 'creation', async (logger) => {
     const routeId = getRouteId(ResponseServiceName, 'response', context);
     const apiId = getGatewayId(ResponseServiceName, 'response', context);
 
@@ -67,12 +67,11 @@ const createResource = (candidate: ResponseState, context: StepContext): Promise
 };
 
 const updateResource = (candidate: ResponseState, current: ResponseState) => {
-  const { result, parameters } = candidate;
-  const { responseKey } = parameters;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(ResponseServiceName, responseKey, 'updates', async (logger) => {
+  return OperationLogger.logExecution(ResponseServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(ResponseServiceName, responseKey);
+      throw new CorruptedResourceError(ResponseServiceName, entryName);
     }
 
     const { apiId, routeId, responseId } = result;
@@ -94,10 +93,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: ResponseState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(ResponseServiceName, parameters.responseKey, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(ResponseServiceName, entryName, 'deletion', async (logger) => {
       await deleteResponse(logger, result.apiId, result.routeId, result.responseId);
     });
   }

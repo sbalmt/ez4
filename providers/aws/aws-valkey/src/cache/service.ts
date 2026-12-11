@@ -12,6 +12,7 @@ export const createCache = <E extends EntryState>(state: EntryStates<E>, paramet
   return attachEntry<E | CacheState, CacheState>(state, {
     type: CacheServiceType,
     entryId: cacheId,
+    entryName: parameters.name,
     dependencies: [],
     parameters
   });

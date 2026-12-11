@@ -9,7 +9,6 @@ import { deepCompare, deepEqual } from '@ez4/utils';
 
 import { getBucketName } from '../bucket/utils';
 import { putObject, deleteObject, updateTags } from './client';
-import { getBucketObjectPath } from './utils';
 import { ObjectServiceName } from './types';
 
 export const getObjectHandler = (): StepHandler<ObjectState> => ({
@@ -56,7 +55,7 @@ const previewResource = async (candidate: ObjectState, current: ObjectState) => 
 
 const replaceResource = async (candidate: ObjectState, current: ObjectState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(ObjectServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(ObjectServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -66,9 +65,8 @@ const createResource = (candidate: ObjectState, context: StepContext): Promise<O
   const parameters = candidate.parameters;
 
   const bucketName = getBucketName(ObjectServiceName, 'bucket', context);
-  const objectName = getBucketObjectPath(bucketName, parameters.objectKey);
 
-  return OperationLogger.logExecution(ObjectServiceName, objectName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(ObjectServiceName, candidate.entryName, 'creation', async (logger) => {
     const lastModified = await getLastModifiedTime(parameters.filePath);
 
     const { objectKey } = await putObject(logger, bucketName, parameters);
@@ -83,16 +81,14 @@ const createResource = (candidate: ObjectState, context: StepContext): Promise<O
 };
 
 const updateResource = (candidate: ObjectState, current: ObjectState): Promise<ObjectResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { objectKey, tags } = parameters;
 
-  if (!result) {
-    throw new CorruptedResourceError(ObjectServiceName, objectKey);
-  }
+  return OperationLogger.logExecution(ObjectServiceName, entryName, 'updates', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(ObjectServiceName, entryName);
+    }
 
-  const objectName = getBucketObjectPath(result.bucketName, objectKey);
-
-  return OperationLogger.logExecution(ObjectServiceName, objectName, 'updates', async (logger) => {
     await checkTagUpdates(logger, result.bucketName, objectKey, tags, current.parameters.tags);
 
     return checkObjectUpdates(logger, result, parameters, current.parameters);
@@ -108,12 +104,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: ObjectState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result) {
-    const objectName = getBucketObjectPath(result.bucketName, parameters.objectKey);
-
-    return OperationLogger.logExecution(ObjectServiceName, objectName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(ObjectServiceName, entryName, 'deletion', async (logger) => {
       await deleteObject(logger, result.bucketName, parameters.objectKey);
     });
   }

@@ -19,6 +19,7 @@ describe('plan errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         parameters: {}
       }
@@ -33,6 +34,7 @@ describe('plan errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: ['entryC'],
         parameters: {}
       }

@@ -55,7 +55,7 @@ const previewResource = (candidate: FunctionState, current: FunctionState) => {
 
 const replaceResource = (candidate: FunctionState, current: FunctionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(FunctionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(FunctionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -64,7 +64,7 @@ const replaceResource = (candidate: FunctionState, current: FunctionState, conte
 const createResource = (candidate: FunctionState, context: StepContext): Promise<FunctionResult> => {
   const { functionName, ...parameters } = candidate.parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, candidate.entryName, 'creation', async (logger) => {
     const importedFunction = await importFunction(logger, functionName);
 
     const [sourceFile, valuesHash] = await Promise.all([parameters.getFunctionBundle(context), parameters.getFunctionHash()]);
@@ -97,12 +97,12 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
 };
 
 const updateResource = (candidate: FunctionState, _current: FunctionState, context: StepContext): Promise<FunctionResult> => {
-  const { parameters, result } = candidate;
+  const { entryName, parameters, result } = candidate;
   const { functionName } = parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(FunctionServiceName, functionName);
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
     }
 
     const [sourceFile, valuesHash] = await Promise.all([parameters.getFunctionBundle(context), parameters.getFunctionHash()]);
@@ -130,12 +130,12 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: FunctionState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result) {
     const { functionName } = parameters;
 
-    return OperationLogger.logExecution(FunctionServiceName, functionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(FunctionServiceName, entryName, 'deletion', async (logger) => {
       await deleteFunction(logger, functionName);
     });
   }

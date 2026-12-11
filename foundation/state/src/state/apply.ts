@@ -153,7 +153,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+          throw new SkipFailedEntryDependencyError(entry.entryName);
         }
 
         const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
@@ -175,7 +175,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+          throw new SkipFailedEntryDependencyError(entry.entryName);
         }
 
         const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
@@ -201,7 +201,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+          throw new SkipFailedEntryDependencyError(entry.entryName);
         }
 
         const current = getEntry(oldEntries, entryId);
@@ -232,7 +232,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
 
         try {
           if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-            throw new SkipFailedEntryDependencyError(entryId);
+            throw new SkipFailedEntryDependencyError(entry.entryName);
           }
 
           const current = getEntry(oldEntries, entryId);
@@ -269,7 +269,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
 
         try {
           if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-            throw new SkipFailedEntryDependencyError(entryId);
+            throw new SkipFailedEntryDependencyError(entry.entryName);
           }
 
           const current = getEntry(oldEntries, entryId);
@@ -300,7 +300,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (checkAnyFailed(entry, oldEntries, failedEntries)) {
-          throw new SkipEntryDeletionError(entryId);
+          throw new SkipEntryDeletionError(entry.entryName);
         }
 
         const context = getStepContext(force, handlers, deletableCache, oldEntries, oldEntries, warnings, entry);
@@ -352,7 +352,7 @@ const getEntryHandler = <E extends EntryState<T>, T extends string>(handlers: St
   const handler = handlers[entry.type];
 
   if (!handler) {
-    throw new HandlerNotFoundError(entry.type, entry.entryId);
+    throw new HandlerNotFoundError(entry.type, entry.entryName);
   }
 
   return handler;

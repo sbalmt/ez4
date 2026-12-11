@@ -14,6 +14,7 @@ export const createBucketObject = <E extends EntryState>(state: EntryStates<E>, 
   return attachEntry<E | ObjectState, ObjectState>(state, {
     type: ObjectServiceType,
     entryId: objectId,
+    entryName: `${bucketState.parameters.bucketName}/${objectKey}`,
     dependencies: [bucketState.entryId],
     parameters
   });

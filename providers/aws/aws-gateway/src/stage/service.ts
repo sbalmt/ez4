@@ -27,6 +27,7 @@ export const createStage = <E extends EntryState>(
   return attachEntry<E | StageState, StageState>(state, {
     type: StageServiceType,
     entryId: stageId,
+    entryName: `${gatewayState.entryName}/${stageName}`,
     dependencies,
     parameters
   });

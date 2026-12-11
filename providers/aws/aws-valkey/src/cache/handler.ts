@@ -41,16 +41,16 @@ const previewResource = (candidate: CacheState, current: CacheState) => {
 
 const replaceResource = async (candidate: CacheState, current: CacheState) => {
   if (current.result) {
-    throw new ReplaceResourceError(CacheServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(CacheServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: CacheState): Promise<CacheResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(CacheServiceName, parameters.name, 'creation', async (logger) => {
+  return OperationLogger.logExecution(CacheServiceName, entryName, 'creation', async (logger) => {
     const { cacheArn, readerEndpoint, writerEndpoint } =
       (await importCache(logger, parameters.name)) ?? (await createCache(logger, parameters));
 
@@ -63,12 +63,11 @@ const createResource = (candidate: CacheState): Promise<CacheResult> => {
 };
 
 const updateResource = async (candidate: CacheState, current: CacheState) => {
-  const { result, parameters } = candidate;
-  const { name } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(CacheServiceName, name, 'updates', async (logger) => {
+  return OperationLogger.logExecution(CacheServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(CacheServiceName, name);
+      throw new CorruptedResourceError(CacheServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.cacheArn, parameters, current.parameters);
@@ -84,11 +83,11 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: CacheState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { name, allowDeletion } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(CacheServiceName, name, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(CacheServiceName, entryName, 'deletion', async (logger) => {
       if (!allowDeletion && !context.force) {
         context.addWarning(`Deletion of cache '${name}' is denied`);
         return;

@@ -6,7 +6,7 @@ import type { UpdateRequest } from './client';
 import { CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
 import { deepCompare, deepEqual } from '@ez4/utils';
 
-import { getFunctionAliasName, getFunctionName } from '../function/utils';
+import { getFunctionAliasName } from '../function/utils';
 import { importMapping, createMapping, deleteMapping, updateMapping } from './client';
 import { MappingServiceName } from './types';
 
@@ -50,7 +50,7 @@ const previewResource = (candidate: MappingState, current: MappingState) => {
 
 const replaceResource = async (candidate: MappingState, current: MappingState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(MappingServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(MappingServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -58,9 +58,7 @@ const replaceResource = async (candidate: MappingState, current: MappingState, c
 
 const createResource = (candidate: MappingState, context: StepContext): Promise<MappingResult> => {
   const functionName = getFunctionAliasName(MappingServiceName, 'mapping', context);
-  const displayName = getFunctionName(MappingServiceName, 'mapping', context);
-
-  return OperationLogger.logExecution(MappingServiceName, displayName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(MappingServiceName, candidate.entryName, 'creation', async (logger) => {
     const { parameters } = candidate;
 
     const sourceArn = await parameters.getSourceArn(context);
@@ -82,13 +80,13 @@ const createResource = (candidate: MappingState, context: StepContext): Promise<
 };
 
 const updateResource = (candidate: MappingState, current: MappingState, context: StepContext): Promise<MappingResult> => {
-  const displayName = getFunctionName(MappingServiceName, 'mapping', context);
+  const { entryName } = candidate;
 
-  return OperationLogger.logExecution(MappingServiceName, displayName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(MappingServiceName, entryName, 'updates', async (logger) => {
     const { result } = candidate;
 
     if (!result) {
-      throw new CorruptedResourceError(MappingServiceName, 'mapping');
+      throw new CorruptedResourceError(MappingServiceName, entryName);
     }
 
     const newFunctionName = getFunctionAliasName(MappingServiceName, 'mapping', context);
@@ -133,9 +131,7 @@ const deleteResource = async (current: MappingState, context: StepContext) => {
   const result = current.result;
 
   if (result) {
-    const displayName = getFunctionName(MappingServiceName, 'mapping', context);
-
-    return OperationLogger.logExecution(MappingServiceName, displayName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(MappingServiceName, current.entryName, 'deletion', async (logger) => {
       const { functionName } = result;
 
       if (!context.force && current.parameters.canDeleteSource && !(await current.parameters.canDeleteSource(context))) {

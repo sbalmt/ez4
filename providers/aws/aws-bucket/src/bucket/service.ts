@@ -8,11 +8,11 @@ import { BucketServiceType } from './types';
 
 export const createBucket = <E extends EntryState>(state: EntryStates<E>, parameters: BucketParameters) => {
   const bucketName = parameters.bucketName;
-  const entryId = createBucketStateId(bucketName);
 
   return attachEntry<E | BucketState, BucketState>(state, {
     type: BucketServiceType,
-    entryId,
+    entryId: createBucketStateId(bucketName),
+    entryName: bucketName,
     dependencies: [],
     parameters
   });

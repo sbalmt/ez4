@@ -22,6 +22,7 @@ export const createFunction = <E extends EntryState>(
   const functionState = attachEntry<E | FunctionState, FunctionState>(state, {
     type: FunctionServiceType,
     entryId: functionId,
+    entryName: functionName,
     dependencies,
     parameters: {
       ...inputParameters,

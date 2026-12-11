@@ -44,16 +44,16 @@ const previewResource = (candidate: ScheduleState, current: ScheduleState) => {
 
 const replaceResource = async (candidate: ScheduleState, current: ScheduleState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(ScheduleServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(ScheduleServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: ScheduleState, context: StepContext): Promise<ScheduleResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(ScheduleServiceName, parameters.scheduleName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(ScheduleServiceName, entryName, 'creation', async (logger) => {
     const roleArn = getRoleArn(ScheduleServiceName, 'schedule', context);
     const functionArn = getFunctionAliasArn(ScheduleServiceName, 'schedule', context);
     const groupName = tryGetGroupName(context);
@@ -81,12 +81,12 @@ const createResource = (candidate: ScheduleState, context: StepContext): Promise
 };
 
 const updateResource = (candidate: ScheduleState, current: ScheduleState, context: StepContext) => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { scheduleName } = parameters;
 
-  return OperationLogger.logExecution(ScheduleServiceName, scheduleName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(ScheduleServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(ScheduleServiceName, scheduleName);
+      throw new CorruptedResourceError(ScheduleServiceName, entryName);
     }
 
     const newRoleArn = getRoleArn(ScheduleServiceName, scheduleName, context);
@@ -133,11 +133,11 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: ScheduleState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { scheduleName } = parameters;
 
   if (result && !parameters.dynamic) {
-    return OperationLogger.logExecution(ScheduleServiceName, scheduleName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(ScheduleServiceName, entryName, 'deletion', async (logger) => {
       await deleteSchedule(logger, scheduleName);
     });
   }

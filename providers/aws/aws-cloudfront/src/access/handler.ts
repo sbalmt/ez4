@@ -41,7 +41,7 @@ const previewResource = (candidate: AccessState, current: AccessState) => {
 
 const replaceResource = async (candidate: AccessState, current: AccessState) => {
   if (current.result) {
-    throw new ReplaceResourceError(AccessServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(AccessServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -50,7 +50,7 @@ const replaceResource = async (candidate: AccessState, current: AccessState) => 
 const createResource = (candidate: AccessState): Promise<AccessResult> => {
   const { accessName } = candidate.parameters;
 
-  return OperationLogger.logExecution(AccessServiceName, accessName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(AccessServiceName, candidate.entryName, 'creation', async (logger) => {
     const importedOriginAccess = await importOriginAccess(logger, accessName);
 
     if (importedOriginAccess) {
@@ -72,12 +72,11 @@ const createResource = (candidate: AccessState): Promise<AccessResult> => {
 };
 
 const updateResource = async (candidate: AccessState, current: AccessState) => {
-  const { result, parameters } = candidate;
-  const { accessName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(AccessServiceName, accessName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(AccessServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(AccessServiceName, accessName);
+      throw new CorruptedResourceError(AccessServiceName, entryName);
     }
 
     const hasUpdates = await checkGeneralUpdates(logger, result.accessId, parameters, current.parameters);
@@ -97,11 +96,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: AccessState) => {
-  const { parameters, result } = current;
-  const { accessName } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(AccessServiceName, accessName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(AccessServiceName, entryName, 'deletion', async (logger) => {
       await deleteOriginAccess(logger, result.accessId);
     });
   }

@@ -12,6 +12,7 @@ export const createMigration = <E extends EntryState>(state: EntryStates<E>, par
   return attachEntry<E | MigrationState, MigrationState>(state, {
     type: MigrationServiceType,
     entryId: migrationId,
+    entryName: parameters.database,
     dependencies: [],
     parameters
   });

@@ -12,6 +12,7 @@ export const createIdentity = <E extends EntryState>(state: EntryStates<E>, para
   return attachEntry<E | IdentityState, IdentityState>(state, {
     type: IdentityServiceType,
     entryId: identityId,
+    entryName: parameters.identity,
     dependencies: [],
     parameters
   });

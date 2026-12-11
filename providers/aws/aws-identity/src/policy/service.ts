@@ -13,6 +13,7 @@ export const createPolicy = <E extends EntryState>(state: EntryStates<E>, parame
   return attachEntry<E | PolicyState, PolicyState>(state, {
     type: PolicyServiceType,
     entryId: policyId,
+    entryName: policyName,
     dependencies: [],
     parameters: {
       ...parameters,

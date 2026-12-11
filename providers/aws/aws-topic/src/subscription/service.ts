@@ -67,6 +67,7 @@ export const createSubscription = <E extends EntryState>(
   return attachEntry<E | SubscriptionState, SubscriptionState>(state, {
     type: SubscriptionServiceType,
     entryId: subscriptionId,
+    entryName: parameters.fromService,
     dependencies,
     parameters: {
       ...parameters,

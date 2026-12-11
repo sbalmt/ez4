@@ -56,7 +56,7 @@ const previewResource = (candidate: TableState, current: TableState) => {
 
 const replaceResource = async (candidate: TableState, current: TableState) => {
   if (current.result) {
-    throw new ReplaceResourceError(TableServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(TableServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -65,9 +65,9 @@ const replaceResource = async (candidate: TableState, current: TableState) => {
 const createResource = (candidate: TableState): Promise<TableResult> => {
   const parameters = candidate.parameters;
 
-  const { tableName, ttlAttribute } = parameters;
+  const { ttlAttribute } = parameters;
 
-  return OperationLogger.logExecution(TableServiceName, tableName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(TableServiceName, candidate.entryName, 'creation', async (logger) => {
     const response = await createTable(logger, parameters);
 
     if (ttlAttribute) {
@@ -86,12 +86,12 @@ const createResource = (candidate: TableState): Promise<TableResult> => {
 };
 
 const updateResource = (candidate: TableState, current: TableState): Promise<TableResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { tableName } = parameters;
 
-  return OperationLogger.logExecution(TableServiceName, tableName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(TableServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(TableServiceName, tableName);
+      throw new CorruptedResourceError(TableServiceName, entryName);
     }
 
     const newResult = await checkStreamsUpdates(logger, tableName, parameters, current.parameters);
@@ -118,12 +118,12 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: TableState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result) {
     const { tableName } = result;
 
-    return OperationLogger.logExecution(TableServiceName, tableName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(TableServiceName, entryName, 'deletion', async (logger) => {
       const { allowDeletion } = parameters;
 
       if (!allowDeletion && !context.force) {

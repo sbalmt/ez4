@@ -23,10 +23,14 @@ export const createRoute = <E extends EntryState>(
   }
 
   const routeId = hashData(RouteServiceType, gatewayState.entryId, parameters.routePath);
+  const routeName = parameters.routePath.startsWith('/')
+    ? `${gatewayState.entryName}${parameters.routePath}`
+    : `${gatewayState.entryName}/${parameters.routePath}`;
 
   return attachEntry<E | RouteState, RouteState>(state, {
     type: RouteServiceType,
     entryId: routeId,
+    entryName: routeName,
     dependencies,
     parameters
   });

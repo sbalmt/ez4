@@ -19,6 +19,7 @@ export const createQueuePolicy = <E extends EntryState>(
   return attachEntry<E | QueuePolicyState, QueuePolicyState>(state, {
     type: QueuePolicyServiceType,
     entryId: policyId,
+    entryName: parameters.fromService,
     dependencies: [sourceState.entryId, queueState.entryId],
     parameters
   });

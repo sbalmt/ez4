@@ -41,7 +41,7 @@ const previewResource = (candidate: OriginState, current: OriginState) => {
 
 const replaceResource = async (candidate: OriginState, current: OriginState) => {
   if (current.result) {
-    throw new ReplaceResourceError(OriginServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(OriginServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -50,7 +50,7 @@ const replaceResource = async (candidate: OriginState, current: OriginState) => 
 const createResource = (candidate: OriginState): Promise<OriginResult> => {
   const { policyName } = candidate.parameters;
 
-  return OperationLogger.logExecution(OriginServiceName, policyName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(OriginServiceName, candidate.entryName, 'creation', async (logger) => {
     const importedOriginPolicy = await importOriginPolicy(logger, policyName);
 
     if (importedOriginPolicy) {
@@ -72,12 +72,11 @@ const createResource = (candidate: OriginState): Promise<OriginResult> => {
 };
 
 const updateResource = async (candidate: OriginState, current: OriginState) => {
-  const { result, parameters } = candidate;
-  const { policyName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(OriginServiceName, policyName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(OriginServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(OriginServiceName, policyName);
+      throw new CorruptedResourceError(OriginServiceName, entryName);
     }
 
     const hasUpdates = await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
@@ -97,11 +96,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: OriginState) => {
-  const { parameters, result } = current;
-  const { policyName } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(OriginServiceName, policyName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(OriginServiceName, entryName, 'deletion', async (logger) => {
       await deleteOriginPolicy(logger, result.policyId);
     });
   }

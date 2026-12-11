@@ -13,6 +13,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     dependencies: [],
     parameters: {}
   }
@@ -67,6 +68,7 @@ describe('apply failures tests', () => {
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'resource-b',
         dependencies: ['entryA'],
         parameters: {}
       }
@@ -85,6 +87,7 @@ describe('apply failures tests', () => {
 
     ok(errors[0] instanceof TestError);
     ok(errors[1] instanceof SkipFailedEntryDependencyError);
+    ok(errors[1].message.includes('resource-b'));
   });
 
   it('assert :: rollout failure', async () => {
@@ -136,12 +139,14 @@ describe('apply failures tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: ['entryB'],
         parameters: {}
       },
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'entryB',
         dependencies: [],
         parameters: {}
       }
@@ -183,6 +188,7 @@ describe('apply failures tests', () => {
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'entryB',
         dependencies: [],
         parameters: {}
       }
@@ -231,12 +237,14 @@ describe('apply failures tests', () => {
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'entryB',
         dependencies: ['entryA'],
         parameters: {}
       },
       entryC: {
         type: TestEntryType.C,
         entryId: 'entryC',
+        entryName: 'entryC',
         dependencies: ['entryB'],
         parameters: {}
       }

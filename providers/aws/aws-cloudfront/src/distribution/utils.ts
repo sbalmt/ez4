@@ -19,7 +19,7 @@ export const getDistributionState = (state: EntryStates, distributionName: strin
   const resource = getEntry(state, createDistributionStateId(distributionName));
 
   if (!isDistributionState(resource)) {
-    throw new EntryNotFoundError(resource.entryId);
+    throw new EntryNotFoundError(resource.entryName);
   }
 
   return resource;

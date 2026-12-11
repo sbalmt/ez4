@@ -12,6 +12,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     connections: ['entryA', 'entryB', 'entryC'],
     dependencies: ['entryC', 'entryB'],
     parameters: {}
@@ -19,12 +20,14 @@ const baseState: EntryStates<TestEntryState> = {
   entryB: {
     type: TestEntryType.B,
     entryId: 'entryB',
+    entryName: 'entryB',
     dependencies: [],
     parameters: {}
   },
   entryC: {
     type: TestEntryType.C,
     entryId: 'entryC',
+    entryName: 'entryC',
     connections: ['entryD'],
     dependencies: [],
     parameters: {}
@@ -32,6 +35,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryD: {
     type: TestEntryType.D,
     entryId: 'entryD',
+    entryName: 'entryD',
     dependencies: ['entryA'],
     parameters: {}
   }

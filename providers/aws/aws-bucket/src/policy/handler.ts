@@ -45,7 +45,7 @@ const previewResource = (candidate: PolicyState, current: PolicyState) => {
 
 const replaceResource = async (candidate: PolicyState, current: PolicyState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(PolicyServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(PolicyServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -56,7 +56,7 @@ const createResource = (candidate: PolicyState, context: StepContext): Promise<P
 
   const bucketName = getBucketName(PolicyServiceName, 'policy', context);
 
-  return OperationLogger.logExecution(PolicyServiceName, bucketName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(PolicyServiceName, candidate.entryName, 'creation', async (logger) => {
     const role = await parameters.getRole(context);
 
     await createPolicy(logger, {
@@ -86,7 +86,7 @@ const deleteResource = async (current: PolicyState) => {
   if (result) {
     const { bucketName } = result;
 
-    return OperationLogger.logExecution(PolicyServiceName, bucketName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(PolicyServiceName, current.entryName, 'deletion', async (logger) => {
       await deletePolicy(logger, bucketName);
     });
   }

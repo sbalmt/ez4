@@ -41,16 +41,16 @@ const previewResource = (candidate: LogGroupState, current: LogGroupState) => {
 
 const replaceResource = async (candidate: LogGroupState, current: LogGroupState) => {
   if (current.result) {
-    throw new ReplaceResourceError(LogGroupServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(LogGroupServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: LogGroupState): Promise<LogGroupResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(LogGroupServiceName, parameters.groupName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(LogGroupServiceName, entryName, 'creation', async (logger) => {
     const { groupArn } = await createGroup(logger, parameters);
 
     await checkGeneralUpdates(logger, parameters.groupName, parameters);
@@ -62,12 +62,12 @@ const createResource = (candidate: LogGroupState): Promise<LogGroupResult> => {
 };
 
 const updateResource = async (candidate: LogGroupState, current: LogGroupState) => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { groupName } = parameters;
 
-  return OperationLogger.logExecution(LogGroupServiceName, groupName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(LogGroupServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(LogGroupServiceName, groupName);
+      throw new CorruptedResourceError(LogGroupServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.groupArn, parameters, current.parameters);
@@ -84,11 +84,11 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: LogGroupState, context: StepContext) => {
-  const { parameters, result } = current;
+  const { entryName, parameters, result } = current;
   const { groupName } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(LogGroupServiceName, groupName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(LogGroupServiceName, entryName, 'deletion', async (logger) => {
       if (!context.force) {
         const canDelete = await canDeleteGroup(logger, groupName, parameters.retention);
 

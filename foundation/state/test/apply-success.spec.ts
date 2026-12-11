@@ -12,6 +12,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     dependencies: [],
     parameters: {}
   }
@@ -168,6 +169,7 @@ describe('apply tests', () => {
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'entryB',
         dependencies: [],
         parameters: {}
       }
@@ -279,6 +281,7 @@ describe('apply tests', () => {
       entryB: {
         type: TestEntryType.B,
         entryId: 'entryB',
+        entryName: 'entryB',
         dependencies: [],
         parameters: {}
       }

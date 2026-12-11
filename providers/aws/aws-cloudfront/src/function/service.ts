@@ -12,6 +12,7 @@ export const createViewerFunction = <E extends EntryState>(state: EntryStates<E>
   return attachEntry<E | FunctionState, FunctionState>(state, {
     type: FunctionServiceType,
     entryId: functionId,
+    entryName: parameters.functionName,
     dependencies: [],
     parameters
   });

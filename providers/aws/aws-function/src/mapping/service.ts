@@ -18,6 +18,7 @@ export const createMapping = <E extends EntryState>(
   return attachEntry<E | MappingState, MappingState>(state, {
     type: MappingServiceType,
     entryId: mappingId,
+    entryName: functionState.parameters.functionName,
     dependencies: [sourceState.entryId, functionState.entryId],
     parameters
   });

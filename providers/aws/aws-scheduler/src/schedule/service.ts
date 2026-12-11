@@ -28,6 +28,7 @@ export const createSchedule = <E extends EntryState>(
   return attachEntry<E | ScheduleState, ScheduleState>(state, {
     type: ScheduleServiceType,
     entryId: scheduleId,
+    entryName: scheduleName,
     dependencies,
     parameters: {
       ...parameters,

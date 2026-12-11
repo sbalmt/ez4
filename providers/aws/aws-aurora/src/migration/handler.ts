@@ -53,7 +53,7 @@ const previewResource = (candidate: MigrationState, current: MigrationState) => 
   return {
     ...resourceChanges,
     counts: resourceChanges.counts + (databaseChanges.counts && 1),
-    name: target.database,
+    name: candidate.entryName,
     nested: {
       ...resourceChanges.nested,
       repository: databaseChanges
@@ -63,7 +63,7 @@ const previewResource = (candidate: MigrationState, current: MigrationState) => 
 
 const replaceResource = async (candidate: MigrationState, current: MigrationState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(MigrationServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(MigrationServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -72,7 +72,7 @@ const replaceResource = async (candidate: MigrationState, current: MigrationStat
 const createResource = (candidate: MigrationState, context: StepContext): Promise<MigrationResult> => {
   const { database, repository } = candidate.parameters;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'creation', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, candidate.entryName, 'creation', async (logger) => {
     const { clusterArn, secretArn } = getClusterResult(MigrationServiceName, 'migration', context);
 
     const queries = getCreateQueries(repository);
@@ -98,12 +98,12 @@ const createResource = (candidate: MigrationState, context: StepContext): Promis
 };
 
 const updateResource = async (candidate: MigrationState, current: MigrationState) => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { database, repository: targetRepository } = parameters;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'updates', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     const sourceRepository = (current.partial ? current.result?.oldRepository : undefined) ?? current.parameters.repository;
@@ -138,13 +138,13 @@ const updateResource = async (candidate: MigrationState, current: MigrationState
 
 const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
   const { database, repository } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
   const oldRepository = result?.oldRepository;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'rollout', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'rollout', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     if (!oldRepository) {
@@ -167,11 +167,11 @@ const rolloutResource = (candidate: MigrationState): Promise<MigrationResult | u
 
 const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | undefined> => {
   const { database, repository } = candidate.parameters;
-  const { result } = candidate;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(MigrationServiceName, database, 'cleanup', async (logger) => {
+  return OperationLogger.logExecution(MigrationServiceName, entryName, 'cleanup', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(MigrationServiceName, database);
+      throw new CorruptedResourceError(MigrationServiceName, entryName);
     }
 
     const oldRepository = result.oldRepository;
@@ -198,11 +198,11 @@ const cleanupResource = (candidate: MigrationState): Promise<MigrationResult | u
 };
 
 const deleteResource = async (current: MigrationState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { database, allowDeletion } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(MigrationServiceName, database, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(MigrationServiceName, entryName, 'deletion', async (logger) => {
       if (!allowDeletion && !context.force) {
         context.addWarning(`Deletion of database '${database}' is denied`);
         return;

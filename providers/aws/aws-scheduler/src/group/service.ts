@@ -13,6 +13,7 @@ export const createGroup = <E extends EntryState>(state: EntryStates<E>, paramet
   return attachEntry<E | GroupState, GroupState>(state, {
     type: GroupServiceType,
     entryId: groupId,
+    entryName: groupName,
     dependencies: [],
     parameters: {
       ...parameters,

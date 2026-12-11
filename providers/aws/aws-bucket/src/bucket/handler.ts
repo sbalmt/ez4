@@ -51,7 +51,7 @@ const previewResource = (candidate: BucketState, current: BucketState) => {
 
 const replaceResource = async (candidate: BucketState, current: BucketState) => {
   if (current.result) {
-    throw new ReplaceResourceError(BucketServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(BucketServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -60,7 +60,7 @@ const replaceResource = async (candidate: BucketState, current: BucketState) => 
 const createResource = (candidate: BucketState): Promise<BucketResult> => {
   const parameters = candidate.parameters;
 
-  return OperationLogger.logExecution(BucketServiceName, parameters.bucketName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(BucketServiceName, candidate.entryName, 'creation', async (logger) => {
     const { bucketName } = await createBucket(logger, parameters);
 
     await checkCorsUpdates(logger, bucketName, parameters, undefined);
@@ -74,12 +74,12 @@ const createResource = (candidate: BucketState): Promise<BucketResult> => {
 };
 
 const updateResource = async (candidate: BucketState, current: BucketState) => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { bucketName } = parameters;
 
-  return OperationLogger.logExecution(BucketServiceName, bucketName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(BucketServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(BucketServiceName, bucketName);
+      throw new CorruptedResourceError(BucketServiceName, entryName);
     }
 
     await checkCorsUpdates(logger, bucketName, parameters, current.parameters);
@@ -97,12 +97,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: BucketState) => {
-  const { result } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    const { bucketName } = result;
-
-    return OperationLogger.logExecution(BucketServiceName, bucketName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(BucketServiceName, entryName, 'deletion', async (logger) => {
       const isEmpty = await isBucketEmpty(logger, result.bucketName);
 
       if (isEmpty) {

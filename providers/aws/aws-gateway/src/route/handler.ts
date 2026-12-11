@@ -44,16 +44,16 @@ const previewResource = (candidate: RouteState, current: RouteState) => {
 
 const replaceResource = async (candidate: RouteState, current: RouteState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(RouteServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(RouteServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: RouteState, context: StepContext): Promise<RouteResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(RouteServiceName, parameters.routePath, 'creation', async (logger) => {
+  return OperationLogger.logExecution(RouteServiceName, entryName, 'creation', async (logger) => {
     const apiId = getGatewayId(RouteServiceName, 'route', context);
     const integrationId = getIntegrationId(RouteServiceName, 'route', context);
     const authorizerId = tryGetAuthorizerId(context);
@@ -77,12 +77,11 @@ const createResource = (candidate: RouteState, context: StepContext): Promise<Ro
 };
 
 const updateResource = (candidate: RouteState, current: RouteState, context: StepContext) => {
-  const { result, parameters } = candidate;
-  const { routePath } = parameters;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(RouteServiceName, routePath, 'updates', async (logger) => {
+  return OperationLogger.logExecution(RouteServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(RouteServiceName, routePath);
+      throw new CorruptedResourceError(RouteServiceName, entryName);
     }
 
     const newAuthorizerId = tryGetAuthorizerId(context);
@@ -126,11 +125,10 @@ const cleanupResource = () => {
 };
 
 const deleteResource = async (current: RouteState) => {
-  const { result, parameters } = current;
-  const { routePath } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(RouteServiceName, routePath, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(RouteServiceName, entryName, 'deletion', async (logger) => {
       await deleteRoute(logger, result.apiId, result.routeId);
     });
   }

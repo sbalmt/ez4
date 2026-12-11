@@ -15,6 +15,7 @@ export const createIntegrity = <E extends EntryState>(state: EntryStates<E>, mig
   return attachEntry<E | IntegrityState, IntegrityState>(state, {
     type: IntegrityServiceType,
     entryId: integrityId,
+    entryName: migrationState.entryName,
     dependencies: [migrationState.entryId],
     parameters: {
       getRepository: () => parameters.repository,

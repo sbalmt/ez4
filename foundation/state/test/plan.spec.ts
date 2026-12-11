@@ -14,6 +14,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     dependencies: ['entryC'],
     parameters: {}
   },
@@ -21,6 +22,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryB: {
     type: TestEntryType.B,
     entryId: 'entryB',
+    entryName: 'entryB',
     dependencies: ['entryD'],
     parameters: {}
   },
@@ -28,6 +30,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryC: {
     type: TestEntryType.C,
     entryId: 'entryC',
+    entryName: 'entryC',
     dependencies: ['entryB', 'entryD'],
     parameters: {}
   },
@@ -35,6 +38,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryD: {
     type: TestEntryType.D,
     entryId: 'entryD',
+    entryName: 'entryD',
     dependencies: [],
     parameters: {}
   }
@@ -131,6 +135,7 @@ describe('plan tests', () => {
       entryE: {
         type: TestEntryType.E,
         entryId: 'entryE',
+        entryName: 'entryE',
         dependencies: [],
         parameters: {}
       }

@@ -17,6 +17,7 @@ export const createInvalidation = <E extends EntryState>(
   return attachEntry<E | InvalidationState, InvalidationState>(state, {
     type: InvalidationServiceType,
     entryId: accessId,
+    entryName: distributionState.entryName,
     dependencies: [distributionState.entryId],
     parameters
   });
