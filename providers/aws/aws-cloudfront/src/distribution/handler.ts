@@ -29,6 +29,8 @@ export const getDistributionHandler = (): StepHandler<DistributionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -69,7 +71,7 @@ const previewResource = (candidate: DistributionState, current: DistributionStat
 
 const replaceResource = async (candidate: DistributionState, current: DistributionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(DistributionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(DistributionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -80,7 +82,7 @@ const createResource = (candidate: DistributionState, context: StepContext): Pro
 
   const distributionName = parameters.distributionName;
 
-  return OperationLogger.logExecution(DistributionServiceName, distributionName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(DistributionServiceName, candidate.entryName, 'creation', async (logger) => {
     const originAccessId = getOriginAccessId(DistributionServiceName, distributionName, context);
     const rewriteFunctionArn = tryGetFunctionArn(context);
     const certificateArn = tryGetCertificateArn(context);
@@ -118,12 +120,12 @@ const updateResource = (
   current: DistributionState,
   context: StepContext
 ): Promise<DistributionResult | void> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { distributionName } = parameters;
 
-  return OperationLogger.logExecution(DistributionServiceName, distributionName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(DistributionServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(DistributionServiceName, distributionName);
+      throw new CorruptedResourceError(DistributionServiceName, entryName);
     }
 
     const newOriginAccessId = getOriginAccessId(DistributionServiceName, distributionName, context);
@@ -174,12 +176,19 @@ const updateResource = (
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: DistributionState) => {
-  const { result, parameters } = current;
-  const { distributionName } = parameters;
+  const { entryName, result, parameters } = current;
 
   if (result) {
-    return OperationLogger.logExecution(DistributionServiceName, distributionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(DistributionServiceName, entryName, 'deletion', async (logger) => {
       const { distributionId, originAccessId, rewriteFunctionArn, certificateArn } = result;
 
       // Only disabled distributions can be deleted.

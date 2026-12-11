@@ -17,6 +17,8 @@ export const getInstanceHandler = (): StepHandler<InstanceState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -42,7 +44,7 @@ const previewResource = (candidate: InstanceState, current: InstanceState) => {
 
 const replaceResource = async (candidate: InstanceState, current: InstanceState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(InstanceServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(InstanceServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -53,7 +55,7 @@ const createResource = (candidate: InstanceState, context: StepContext): Promise
 
   const clusterName = getClusterName(InstanceServiceName, parameters.instanceName, context);
 
-  return OperationLogger.logExecution(InstanceServiceName, parameters.instanceName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(InstanceServiceName, candidate.entryName, 'creation', async (logger) => {
     const response =
       (await importInstance(logger, parameters.instanceName)) ??
       (await createInstance(logger, {
@@ -70,26 +72,33 @@ const createResource = (candidate: InstanceState, context: StepContext): Promise
 };
 
 const updateResource = async (candidate: InstanceState, current: InstanceState) => {
-  const { result, parameters } = candidate;
-  const { instanceName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(InstanceServiceName, instanceName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(InstanceServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(InstanceServiceName, instanceName);
+      throw new CorruptedResourceError(InstanceServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.instanceArn, parameters, current.parameters);
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: InstanceState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { branchMode, allowDeletion } = parameters;
 
   if (result) {
     const { instanceName } = result;
 
-    return OperationLogger.logExecution(InstanceServiceName, instanceName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(InstanceServiceName, entryName, 'deletion', async (logger) => {
       if (branchMode) {
         return;
       }

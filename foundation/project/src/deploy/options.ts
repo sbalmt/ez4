@@ -16,7 +16,7 @@ export const getDeployOptions = (input: InputOptions, project: LoadedProjectOpti
 
   return {
     ...namingOptions,
-    lockId: getServiceName('', namingOptions),
+    scopeId: getServiceName('', namingOptions),
     concurrency: project.deployOptions?.maxConcurrency ?? 25,
     workspacePath: project.workspacePath,
     release: project.deployOptions?.release,

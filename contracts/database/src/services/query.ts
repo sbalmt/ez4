@@ -113,8 +113,9 @@ export namespace Query {
 
   export type DeleteManyResult<S extends AnyObject, T extends TableMetadata> = SelectInput<T> extends S ? void : Record<S, T>[];
 
-  export type Record<S extends AnyObject, T extends TableMetadata> = PartialObject<
-    UndefinedModeUtils.Output<SelectOutputFields<T['schema'], T['relations']>, T['engine']>,
+  export type Record<S extends AnyObject, T extends TableMetadata> = UndefinedModeUtils.Output<
+    PartialObject<SelectOutputFields<T['schema'], T['relations']>, S>,
+    T['engine'],
     S
   >;
 

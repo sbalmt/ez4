@@ -26,6 +26,7 @@ export const createQueue = <E extends EntryState>(
   return attachEntry<E | QueueState, QueueState>(state, {
     type: QueueServiceType,
     entryId: queueId,
+    entryName: queueName,
     dependencies,
     parameters: {
       ...parameters,

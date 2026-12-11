@@ -17,6 +17,8 @@ export const getAuthorizerHandler = (): StepHandler<AuthorizerState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -35,16 +37,16 @@ const previewResource = (candidate: AuthorizerState, current: AuthorizerState) =
 
 const replaceResource = async (candidate: AuthorizerState, current: AuthorizerState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(AuthorizerServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(AuthorizerServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: AuthorizerState, context: StepContext): Promise<AuthorizerResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(AuthorizerServiceName, parameters.name, 'creation', async (logger) => {
+  return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'creation', async (logger) => {
     const apiId = getGatewayId(AuthorizerServiceName, 'authorizer', context);
     const functionArn = getFunctionAliasArn(AuthorizerServiceName, 'authorizer', context);
     const protocol = getGatewayProtocol(AuthorizerServiceName, 'authorizer', context);
@@ -66,12 +68,11 @@ const createResource = (candidate: AuthorizerState, context: StepContext): Promi
 };
 
 const updateResource = (candidate: AuthorizerState, current: AuthorizerState, context: StepContext): Promise<AuthorizerResult> => {
-  const { result, parameters } = candidate;
-  const { name } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(AuthorizerServiceName, name, 'updates', async (logger) => {
+  return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(AuthorizerServiceName, name);
+      throw new CorruptedResourceError(AuthorizerServiceName, entryName);
     }
 
     const authorizerId = result.authorizerId;
@@ -84,7 +85,11 @@ const updateResource = (candidate: AuthorizerState, current: AuthorizerState, co
 
     const protocol = getGatewayProtocol(AuthorizerServiceName, 'authorizer', context);
 
-    await checkGeneralUpdates(logger, result.apiId, authorizerId, protocol, newRequest, oldRequest, context);
+    const hasUpdates = await checkGeneralUpdates(logger, result.apiId, authorizerId, protocol, newRequest, oldRequest, context);
+
+    if (!hasUpdates) {
+      logger.markSkipped('No changes');
+    }
 
     return {
       ...result,
@@ -93,11 +98,19 @@ const updateResource = (candidate: AuthorizerState, current: AuthorizerState, co
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: AuthorizerState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(AuthorizerServiceName, parameters.name, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(AuthorizerServiceName, entryName, 'deletion', async (logger) => {
       await deleteAuthorizer(logger, result.apiId, result.authorizerId);
     });
   }
@@ -114,7 +127,9 @@ const checkGeneralUpdates = async (
 ) => {
   const hasChanges = !deepEqual(candidate, current);
 
-  if (hasChanges || context.force) {
+  const hasUpdates = hasChanges || context.force;
+
+  if (hasUpdates) {
     const http = protocol === GatewayProtocol.Http;
 
     await updateAuthorizer(logger, apiId, authorizerId, {
@@ -122,4 +137,6 @@ const checkGeneralUpdates = async (
       http
     });
   }
+
+  return hasUpdates;
 };

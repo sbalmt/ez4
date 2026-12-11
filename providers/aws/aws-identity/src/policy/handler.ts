@@ -15,6 +15,8 @@ export const getPolicyHandler = (): StepHandler<PolicyState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -40,16 +42,16 @@ const previewResource = (candidate: PolicyState, current: PolicyState) => {
 
 const replaceResource = async (candidate: PolicyState, current: PolicyState) => {
   if (current.result) {
-    throw new ReplaceResourceError(PolicyServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(PolicyServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: PolicyState): Promise<PolicyResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(PolicyServiceName, parameters.policyName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(PolicyServiceName, entryName, 'creation', async (logger) => {
     const importedPolicy = await importPolicy(logger, parameters.policyName);
 
     if (importedPolicy) {
@@ -73,12 +75,11 @@ const createResource = (candidate: PolicyState): Promise<PolicyResult> => {
 };
 
 const updateResource = (candidate: PolicyState, current: PolicyState) => {
-  const { result, parameters } = candidate;
-  const { policyName } = parameters;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(PolicyServiceName, policyName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(PolicyServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(PolicyServiceName, policyName);
+      throw new CorruptedResourceError(PolicyServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.policyArn, candidate.parameters, current.parameters);
@@ -92,11 +93,19 @@ const updateResource = (candidate: PolicyState, current: PolicyState) => {
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: PolicyState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(PolicyServiceName, parameters.policyName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(PolicyServiceName, entryName, 'deletion', async (logger) => {
       // Can only remove the policy after deleting all its versions.
       if (result.versionHistory.length) {
         await deleteVersions(logger, result.policyArn, result.versionHistory);

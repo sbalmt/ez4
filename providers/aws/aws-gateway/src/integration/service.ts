@@ -39,6 +39,7 @@ export const createIntegration = <E extends EntryState>(
   return attachEntry<E | IntegrationState, IntegrationState>(state, {
     type: IntegrationServiceType,
     entryId: integrationId,
+    entryName: parameters.fromService,
     dependencies: [gatewayState.entryId, functionState.entryId, permissionState.entryId],
     parameters
   });

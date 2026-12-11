@@ -14,6 +14,8 @@ export const getQueuePolicyHandler = (): StepHandler<QueuePolicyState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -43,16 +45,16 @@ const previewResource = (candidate: QueuePolicyState, current: QueuePolicyState)
 
 const replaceResource = async (candidate: QueuePolicyState, current: QueuePolicyState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(QueuePolicyServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(QueuePolicyServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: QueuePolicyState, context: StepContext): Promise<QueuePolicyResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(QueuePolicyServiceName, parameters.fromService, 'creation', async (logger) => {
+  return OperationLogger.logExecution(QueuePolicyServiceName, entryName, 'creation', async (logger) => {
     const queueUrl = getQueueUrl(QueuePolicyServiceName, 'subscription', context);
 
     const permissions = await Promise.all(parameters.policyGetters.map((getPolicy) => getPolicy(context)));
@@ -67,12 +69,11 @@ const createResource = (candidate: QueuePolicyState, context: StepContext): Prom
 };
 
 const updateResource = (candidate: QueuePolicyState, _current: QueuePolicyState, context: StepContext): Promise<QueuePolicyResult> => {
-  const { result, parameters } = candidate;
-  const { fromService } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(QueuePolicyServiceName, fromService, 'updates', async (logger) => {
+  return OperationLogger.logExecution(QueuePolicyServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(QueuePolicyServiceName, fromService);
+      throw new CorruptedResourceError(QueuePolicyServiceName, entryName);
     }
 
     const queueUrl = getQueueUrl(QueuePolicyServiceName, 'subscription', context);
@@ -88,14 +89,21 @@ const updateResource = (candidate: QueuePolicyState, _current: QueuePolicyState,
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: QueuePolicyState) => {
-  const { result, parameters } = current;
-  const { fromService } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
     const { queueUrl } = result;
 
-    return OperationLogger.logExecution(QueuePolicyServiceName, fromService, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(QueuePolicyServiceName, entryName, 'deletion', async (logger) => {
       await detachPolicy(logger, queueUrl);
     });
   }

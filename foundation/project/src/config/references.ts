@@ -8,6 +8,7 @@ import { getServerAddress } from '@ez4/server';
 import { toKebabCase } from '@ez4/utils';
 
 import { getServiceBranch, getServicePrefix } from '../utils/resource';
+import { getServiceName } from '../utils/service';
 import { getPathsFrom } from './tsconfig';
 import { loadProject } from './project';
 
@@ -48,8 +49,9 @@ export const loadReferences = async (project: LoadedProjectOptions, overwrites?:
 
       const workspacePath = dirname(resolve(current.workspacePath, referenceFile));
       const referenceProject = await loadProject(basename(referenceFile), workspacePath);
+      const importOptions = getImportOptions(referenceProject, overwrites);
 
-      reference.imports[alias] = getImportOptions(referenceProject, overwrites);
+      reference.imports[alias] = importOptions;
 
       await buildReferences(referenceProject);
     }
@@ -85,10 +87,15 @@ export const loadReferences = async (project: LoadedProjectOptions, overwrites?:
 };
 
 const getImportOptions = (project: LoadedProjectOptions, overwrites?: ReferenceOverwrites): ImportOptions => {
-  return {
+  const options = {
     prefix: getServicePrefix(project.prefix),
     branchName: getServiceBranch(overwrites?.branchName ?? project.branchName),
-    projectName: toKebabCase(project.projectName),
+    projectName: toKebabCase(project.projectName)
+  };
+
+  return {
+    ...options,
+    scopeId: getServiceName('', options),
     serviceAddress:
       overwrites?.serverAddress ??
       getServerAddress({

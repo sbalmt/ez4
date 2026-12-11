@@ -19,6 +19,7 @@ export const createMigration = <E extends EntryState>(
   return attachEntry<E | MigrationState, MigrationState>(state, {
     type: MigrationServiceType,
     entryId: migrationId,
+    entryName: clusterState.parameters.clusterName,
     dependencies: [clusterState.entryId, instanceState.entryId],
     parameters
   });

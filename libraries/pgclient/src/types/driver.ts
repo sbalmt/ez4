@@ -79,7 +79,8 @@ export interface PgClientDriver {
    *
    * @param name Variable name.
    * @param value Variable value.
-   * @param schema Value schema.
+   * @param schema Schema determining the value format, type, and options.
+   * @param nested Whether the value is nested inside another column value.
    */
-  prepareVariable(name: string, value: unknown, schema?: AnySchema): unknown;
+  prepareVariable(name: string, value: unknown, schema?: AnySchema, nested?: boolean): unknown;
 }

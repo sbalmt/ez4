@@ -12,6 +12,7 @@ export const createCertificate = <E extends EntryState>(state: EntryStates<E>, p
   return attachEntry<E | CertificateState, CertificateState>(state, {
     type: CertificateServiceType,
     entryId: certificateId,
+    entryName: parameters.domainName,
     dependencies: [],
     parameters
   });

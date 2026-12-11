@@ -13,6 +13,7 @@ export const createOriginPolicy = <E extends EntryState>(state: EntryStates<E>, 
   return attachEntry<E | OriginState, OriginState>(state, {
     type: OriginServiceType,
     entryId: policyId,
+    entryName: policyName,
     dependencies: [],
     parameters: {
       ...parameters,

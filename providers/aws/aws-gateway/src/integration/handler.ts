@@ -17,6 +17,8 @@ export const getIntegrationHandler = (): StepHandler<IntegrationState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -35,16 +37,16 @@ const previewResource = (candidate: IntegrationState, current: IntegrationState)
 
 const replaceResource = async (candidate: IntegrationState, current: IntegrationState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(IntegrationServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(IntegrationServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: IntegrationState, context: StepContext): Promise<IntegrationResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(IntegrationServiceName, parameters.fromService, 'creation', async (logger) => {
+  return OperationLogger.logExecution(IntegrationServiceName, entryName, 'creation', async (logger) => {
     const apiId = getGatewayId(IntegrationServiceName, 'integration', context);
     const functionArn = getFunctionAliasArn(IntegrationServiceName, 'integration', context);
     const protocol = getGatewayProtocol(IntegrationServiceName, 'integration', context);
@@ -66,12 +68,11 @@ const createResource = (candidate: IntegrationState, context: StepContext): Prom
 };
 
 const updateResource = (candidate: IntegrationState, current: IntegrationState, context: StepContext) => {
-  const { result, parameters } = candidate;
-  const { fromService } = parameters;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(IntegrationServiceName, fromService, 'updates', async (logger) => {
+  return OperationLogger.logExecution(IntegrationServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(IntegrationServiceName, fromService);
+      throw new CorruptedResourceError(IntegrationServiceName, entryName);
     }
 
     const integrationId = result.integrationId;
@@ -84,7 +85,11 @@ const updateResource = (candidate: IntegrationState, current: IntegrationState, 
 
     const protocol = getGatewayProtocol(IntegrationServiceName, 'integration', context);
 
-    await checkGeneralUpdates(logger, result.apiId, integrationId, protocol, newRequest, oldRequest, context);
+    const hasUpdates = await checkGeneralUpdates(logger, result.apiId, integrationId, protocol, newRequest, oldRequest, context);
+
+    if (!hasUpdates) {
+      logger.markSkipped('No changes');
+    }
 
     return {
       ...result,
@@ -93,12 +98,19 @@ const updateResource = (candidate: IntegrationState, current: IntegrationState, 
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: IntegrationState) => {
-  const { result, parameters } = current;
-  const { fromService } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(IntegrationServiceName, fromService, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(IntegrationServiceName, entryName, 'deletion', async (logger) => {
       await deleteIntegration(logger, result.apiId, result.integrationId);
     });
   }
@@ -119,7 +131,9 @@ const checkGeneralUpdates = async (
     }
   });
 
-  if (hasChanges || context.force) {
+  const hasUpdates = hasChanges || context.force;
+
+  if (hasUpdates) {
     const http = protocol === GatewayProtocol.Http;
 
     await updateIntegration(logger, apiId, integrationId, {
@@ -127,4 +141,6 @@ const checkGeneralUpdates = async (
       http
     });
   }
+
+  return hasUpdates;
 };

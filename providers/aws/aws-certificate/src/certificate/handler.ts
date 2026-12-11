@@ -15,6 +15,8 @@ export const getCertificateHandler = (): StepHandler<CertificateState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -40,7 +42,7 @@ const previewResource = (candidate: CertificateState, current: CertificateState)
 
 const replaceResource = async (candidate: CertificateState, current: CertificateState) => {
   if (current.result) {
-    throw new ReplaceResourceError(CertificateServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(CertificateServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -48,9 +50,8 @@ const replaceResource = async (candidate: CertificateState, current: Certificate
 
 const createResource = (candidate: CertificateState): Promise<CertificateResult> => {
   const parameters = candidate.parameters;
-  const domainName = parameters.domainName;
 
-  return OperationLogger.logExecution(CertificateServiceName, domainName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(CertificateServiceName, candidate.entryName, 'creation', async (logger) => {
     const { certificateArn } = await createCertificate(logger, parameters);
 
     return {
@@ -60,24 +61,31 @@ const createResource = (candidate: CertificateState): Promise<CertificateResult>
 };
 
 const updateResource = async (candidate: CertificateState, current: CertificateState) => {
-  const { result, parameters } = candidate;
-  const { domainName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(CertificateServiceName, domainName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(CertificateServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(CertificateServiceName, domainName);
+      throw new CorruptedResourceError(CertificateServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.certificateArn, parameters, current.parameters);
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: CertificateState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { domainName, allowDeletion } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(CertificateServiceName, domainName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(CertificateServiceName, entryName, 'deletion', async (logger) => {
       if (!allowDeletion && !context.force) {
         throw new CertificateDeletionDeniedError(domainName);
       }

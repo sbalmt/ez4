@@ -19,11 +19,6 @@ export type StepState = {
 export type StepResult = Record<string, any> | undefined;
 
 /**
- * A step post-action callback.
- */
-export type StepPostAction = () => void | Promise<void>;
-
-/**
  * Options containing flags for the step.
  */
 export type StepOptions = {
@@ -70,12 +65,12 @@ export type StepContext = {
   getConnections: <E extends EntryState>(type?: E['type']) => E[];
 
   /**
-   * Register a post action callback to be invoked after finishing all steps.
+   * Determine whether the given entry can currently be deleted.
    *
-   * @param callback Post action callback.
-   * @returns Must return the resulting state of the post action.
+   * @param entry Entry to validate.
+   * @returns Returns `true` when deletion is allowed or `false` otherwise.
    */
-  postAction: (callback: StepPostAction) => void;
+  canDelete: <E extends EntryState>(entry: E) => boolean | Promise<boolean>;
 
   /**
    * Add a warning message to the current step.
@@ -128,6 +123,15 @@ export type StepHandler<E extends EntryState = EntryState> = {
   ) => ObjectComparison | undefined | Promise<ObjectComparison | undefined>;
 
   /**
+   * Validate whether the entry can currently be deleted.
+   *
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns `true` when deletion is allowed or `false` otherwise.
+   */
+  deletable?: (current: Readonly<E>, context: StepContext) => boolean | Promise<boolean>;
+
+  /**
    * Handle entry updates.
    * @param candidate Candidate entry.
    * @param current Current entry.
@@ -135,6 +139,24 @@ export type StepHandler<E extends EntryState = EntryState> = {
    * @returns Must returns the resulting state of the update action.
    */
   update: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
+
+  /**
+   * Handle an update rollout after all regular steps have completed.
+   * @param candidate Candidate entry.
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns the resulting state and runs cleanup when defined.
+   */
+  rollout: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
+
+  /**
+   * Handle cleanup after a successful rollout.
+   * @param candidate Candidate entry.
+   * @param current Current entry.
+   * @param context Action context.
+   * @returns Returns the resulting state when cleanup updates it.
+   */
+  cleanup: (candidate: Readonly<E>, current: Readonly<E>, context: StepContext) => StepResult | Promise<StepResult>;
 
   /**
    * Handle entry deletion.

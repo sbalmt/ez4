@@ -12,6 +12,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     connections: ['entryA', 'entryB', 'entryC'],
     dependencies: ['entryC', 'entryB'],
     parameters: {}
@@ -19,12 +20,14 @@ const baseState: EntryStates<TestEntryState> = {
   entryB: {
     type: TestEntryType.B,
     entryId: 'entryB',
+    entryName: 'entryB',
     dependencies: [],
     parameters: {}
   },
   entryC: {
     type: TestEntryType.C,
     entryId: 'entryC',
+    entryName: 'entryC',
     connections: ['entryD'],
     dependencies: [],
     parameters: {}
@@ -32,6 +35,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryD: {
     type: TestEntryType.D,
     entryId: 'entryD',
+    entryName: 'entryD',
     dependencies: ['entryA'],
     parameters: {}
   }
@@ -66,10 +70,7 @@ const checkDependents = (context: StepContext) => {
 
 describe('context tests', () => {
   it('assert :: create context', async () => {
-    const postActionHandler = mock.fn(() => {});
-
     const createHandler = mock.fn((_candidate: TestEntryState, context: StepContext) => {
-      context.postAction(() => context.postAction(postActionHandler));
       equal(context.force, true);
       checkDependencies(context);
       checkConnections(context);
@@ -94,15 +95,11 @@ describe('context tests', () => {
     });
 
     equal(createHandler.mock.callCount(), 1);
-    equal(postActionHandler.mock.callCount(), 1);
     equal(errors.length, 0);
   });
 
   it('assert :: update context', async () => {
-    const postActionHandler = mock.fn(() => {});
-
     const updateHandler = mock.fn((_candidate: TestEntryState, _current: TestEntryState, context: StepContext) => {
-      context.postAction(() => context.postAction(postActionHandler));
       equal(context.force, true);
       checkDependencies(context);
       checkConnections(context);
@@ -129,16 +126,76 @@ describe('context tests', () => {
     });
 
     equal(updateHandler.mock.callCount(), 1);
-    equal(postActionHandler.mock.callCount(), 1);
+    equal(warnings.length, 0);
+    equal(errors.length, 0);
+  });
+
+  it('assert :: rollout context', async () => {
+    const rolloutHandler = mock.fn((_candidate: TestEntryState, _current: TestEntryState, context: StepContext) => {
+      equal(context.force, true);
+      checkDependencies(context);
+      checkConnections(context);
+      checkDependents(context);
+    });
+
+    const handlers: StepHandlers<TestEntryState> = {
+      ...commonStepHandlers,
+      [TestEntryType.A]: {
+        ...commonStepHandler,
+        rollout: rolloutHandler
+      }
+    };
+
+    const newState = { ...baseState };
+
+    const steps = await planSteps(newState, baseState, {
+      handlers
+    });
+
+    const { errors, warnings } = await applySteps(steps, newState, baseState, {
+      force: true,
+      handlers
+    });
+
+    equal(rolloutHandler.mock.callCount(), 1);
+    equal(warnings.length, 0);
+    equal(errors.length, 0);
+  });
+
+  it('assert :: cleanup context', async () => {
+    const cleanupHandler = mock.fn((_candidate: TestEntryState, _current: TestEntryState, context: StepContext) => {
+      equal(context.force, true);
+      checkDependencies(context);
+      checkConnections(context);
+      checkDependents(context);
+    });
+
+    const handlers: StepHandlers<TestEntryState> = {
+      ...commonStepHandlers,
+      [TestEntryType.A]: {
+        ...commonStepHandler,
+        cleanup: cleanupHandler
+      }
+    };
+
+    const newState = { ...baseState };
+
+    const steps = await planSteps(newState, baseState, {
+      handlers
+    });
+
+    const { errors, warnings } = await applySteps(steps, newState, baseState, {
+      force: true,
+      handlers
+    });
+
+    equal(cleanupHandler.mock.callCount(), 1);
     equal(warnings.length, 0);
     equal(errors.length, 0);
   });
 
   it('assert :: replace context', async () => {
-    const postActionHandler = mock.fn(() => {});
-
     const replaceHandler = mock.fn((_candidate: TestEntryState, _current: TestEntryState, context: StepContext) => {
-      context.postAction(() => context.postAction(postActionHandler));
       equal(context.force, true);
       checkDependencies(context);
       checkConnections(context, TestEntryType.E);
@@ -171,16 +228,12 @@ describe('context tests', () => {
     });
 
     equal(replaceHandler.mock.callCount(), 1);
-    equal(postActionHandler.mock.callCount(), 1);
     equal(warnings.length, 0);
     equal(errors.length, 0);
   });
 
   it('assert :: delete context', async () => {
-    const postActionHandler = mock.fn(() => {});
-
     const deleteHandler = mock.fn((_candidate: TestEntryState, context: StepContext) => {
-      context.postAction(() => context.postAction(postActionHandler));
       equal(context.force, false);
       checkDependencies(context);
       checkConnections(context);
@@ -204,7 +257,43 @@ describe('context tests', () => {
     });
 
     equal(deleteHandler.mock.callCount(), 1);
-    equal(postActionHandler.mock.callCount(), 1);
+    equal(errors.length, 0);
+  });
+
+  it('assert :: can delete context', async () => {
+    const deletableHandler = mock.fn((_candidate: TestEntryState, context: StepContext) => {
+      checkDependencies(context);
+      return false;
+    });
+
+    const deleteHandler = mock.fn(async (_candidate: TestEntryState, context: StepContext) => {
+      const [dependency] = context.getDependencies();
+
+      const [firstResult, secondResult] = await Promise.all([context.canDelete(dependency), context.canDelete(dependency)]);
+
+      equal(firstResult, false);
+      equal(secondResult, false);
+    });
+
+    const handlers: StepHandlers<TestEntryState> = {
+      ...commonStepHandlers,
+      [TestEntryType.A]: {
+        ...commonStepHandler,
+        deletable: deletableHandler
+      },
+      [TestEntryType.D]: {
+        ...commonStepHandler,
+        delete: deleteHandler
+      }
+    };
+
+    const steps = await planSteps(undefined, baseState, { handlers });
+
+    const { errors } = await applySteps(steps, undefined, baseState, { handlers });
+
+    equal(deletableHandler.mock.callCount(), 1);
+    equal(deleteHandler.mock.callCount(), 1);
+
     equal(errors.length, 0);
   });
 });

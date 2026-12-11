@@ -13,6 +13,7 @@ export const createCluster = <E extends EntryState>(state: EntryStates<E>, param
   return attachEntry<E | ClusterState, ClusterState>(state, {
     type: ClusterServiceType,
     entryId: clusterId,
+    entryName: clusterName,
     dependencies: [],
     parameters: {
       ...parameters,

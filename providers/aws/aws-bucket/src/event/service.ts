@@ -22,6 +22,7 @@ export const createBucketEvent = <E extends EntryState>(
   const eventState = attachEntry<E | BucketEventState, BucketEventState>(state, {
     type: BucketEventServiceType,
     entryId: eventId,
+    entryName: bucketState.parameters.bucketName,
     dependencies: [bucketState.entryId, functionState.entryId],
     parameters
   });

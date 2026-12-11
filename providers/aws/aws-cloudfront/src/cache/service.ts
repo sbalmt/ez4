@@ -13,6 +13,7 @@ export const createCachePolicy = <E extends EntryState>(state: EntryStates<E>, p
   return attachEntry<E | CacheState, CacheState>(state, {
     type: CacheServiceType,
     entryId: policyId,
+    entryName: policyName,
     dependencies: [],
     parameters: {
       ...parameters,

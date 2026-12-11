@@ -78,7 +78,9 @@ describe('queue client', { timeout: 90000 }, () => {
 
     ok(lastState[queueId]);
 
-    const { result } = await deploy(undefined, lastState);
+    const { result } = await deploy(undefined, lastState, {
+      force: true
+    });
 
     equal(result[queueId], undefined);
   });

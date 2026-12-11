@@ -18,6 +18,7 @@ export const createBucketPolicy = <E extends EntryState>(
   return attachEntry<E | PolicyState, PolicyState>(state, {
     type: PolicyServiceType,
     entryId: policyId,
+    entryName: bucketState.parameters.bucketName,
     dependencies: [sourceState.entryId, bucketState.entryId],
     parameters
   });

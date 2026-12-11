@@ -43,17 +43,17 @@ export namespace RelationQuery {
 
       statements.relations.push(
         {
-          check: getCheckConstraintExistsQuery(builder, relationName),
+          check: getCheckConstraintExistsQuery(builder, table, relationName),
           query: getCreateQuery(builder, table, relationName, relation, targetRequired).build()
         },
         {
-          check: getCheckConstraintValidQuery(builder, relationName),
+          check: getCheckConstraintValidQuery(builder, table, relationName),
           query: getValidateQuery(builder, table, relationName).build()
         }
       );
 
       statements.validations.push({
-        check: getCheckConstraintInvalidQuery(builder, relationName),
+        check: getCheckConstraintInvalidQuery(builder, table, relationName),
         retry: getCheckRunningValidationQuery(builder, relationName),
         name: relationName
       });
@@ -98,17 +98,17 @@ export namespace RelationQuery {
 
       steps.rollout.relations.push(
         {
-          check: getCheckConstraintExistsQuery(builder, tmpName),
+          check: getCheckConstraintExistsQuery(builder, table, tmpName),
           query: getCreateQuery(builder, table, tmpName, relation, columnOptional).build()
         },
         {
-          check: getCheckConstraintValidQuery(builder, tmpName),
+          check: getCheckConstraintValidQuery(builder, table, tmpName),
           query: getValidateQuery(builder, table, tmpName).build()
         }
       );
 
       steps.rollout.validations.push({
-        check: getCheckConstraintInvalidQuery(builder, tmpName),
+        check: getCheckConstraintInvalidQuery(builder, table, tmpName),
         retry: getCheckRunningValidationQuery(builder, tmpName),
         name: newName
       });
@@ -162,17 +162,17 @@ export namespace RelationQuery {
 
       steps.rollout.relations.push(
         {
-          check: getCheckConstraintExistsQuery(builder, tmpName),
+          check: getCheckConstraintExistsQuery(builder, table, tmpName),
           query: getCreateQuery(builder, table, tmpName, targetRelation, targetRequired).build()
         },
         {
-          check: getCheckConstraintValidQuery(builder, tmpName),
+          check: getCheckConstraintValidQuery(builder, table, tmpName),
           query: getValidateQuery(builder, table, tmpName).build()
         }
       );
 
       steps.rollout.validations.push({
-        check: getCheckConstraintInvalidQuery(builder, tmpName),
+        check: getCheckConstraintInvalidQuery(builder, table, tmpName),
         retry: getCheckRunningValidationQuery(builder, tmpName),
         name: newName
       });
@@ -206,7 +206,7 @@ export namespace RelationQuery {
       const query = builder.table(toTable).alter().existing().constraint(oldName).rename(newName);
 
       statements.push({
-        check: getCheckConstraintExistsQuery(builder, newName),
+        check: getCheckConstraintExistsQuery(builder, toTable, newName),
         query: query.build()
       });
     }

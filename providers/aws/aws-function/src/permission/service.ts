@@ -19,6 +19,7 @@ export const createPermission = <E extends EntryState>(
   return attachEntry<E | PermissionState, PermissionState>(state, {
     type: PermissionServiceType,
     entryId: permissionId,
+    entryName: parameters.fromService,
     dependencies: [sourceState.entryId, functionState.entryId],
     parameters
   });

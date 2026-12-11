@@ -16,6 +16,8 @@ export const getRoleHandler = (): StepHandler<RoleState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -41,16 +43,16 @@ const previewResource = (candidate: RoleState, current: RoleState) => {
 
 const replaceResource = async (candidate: RoleState, current: RoleState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(RoleServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(RoleServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: RoleState, context: StepContext): Promise<RoleResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(RoleServiceName, parameters.roleName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(RoleServiceName, entryName, 'creation', async (logger) => {
     const response = (await importRole(logger, parameters.roleName)) || (await createRole(logger, parameters));
 
     const policies = context.getDependencies<PolicyState>(PolicyServiceType);
@@ -69,12 +71,11 @@ const createResource = (candidate: RoleState, context: StepContext): Promise<Rol
 };
 
 const updateResource = (candidate: RoleState, current: RoleState, context: StepContext) => {
-  const { result, parameters } = candidate;
-  const { roleName } = parameters;
+  const { entryName, result } = candidate;
 
-  return OperationLogger.logExecution(RoleServiceName, roleName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(RoleServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(RoleServiceName, roleName);
+      throw new CorruptedResourceError(RoleServiceName, entryName);
     }
 
     const policies = context.getDependencies<PolicyState>(PolicyServiceType);
@@ -92,11 +93,19 @@ const updateResource = (candidate: RoleState, current: RoleState, context: StepC
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: RoleState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(RoleServiceName, parameters.roleName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(RoleServiceName, entryName, 'deletion', async (logger) => {
       // Can only remove role after detaching all its policies.
       if (result.policyArns.length) {
         await detachPolicies(logger, result.roleName, result.policyArns);

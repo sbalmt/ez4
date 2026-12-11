@@ -4,7 +4,7 @@ import type { LinkedVariables } from '@ez4/project/library';
 import type { FunctionState, FunctionResult, FunctionParameters } from './types';
 
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
-import { deepCompare, deepEqual, hashFile } from '@ez4/utils';
+import { deepCompare, deepEqual } from '@ez4/utils';
 import { getLogGroupName } from '@ez4/aws-logs';
 import { getRoleArn } from '@ez4/aws-identity';
 
@@ -21,7 +21,7 @@ import {
   tagFunction
 } from './client';
 
-import { getExtraFilesHash, getSourceCodeHash } from '../utils/hash';
+import { getBundlePackHash, getExtraFilesHash, getSourceCodeHash } from '../utils/hash';
 import { protectVariables } from './helpers/variables';
 import { FunctionServiceName } from './types';
 
@@ -35,6 +35,8 @@ export const getFunctionHandler = (): StepHandler<FunctionState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -91,7 +93,7 @@ const previewResource = async (candidate: FunctionState, current: FunctionState)
 
 const replaceResource = async (candidate: FunctionState, current: FunctionState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(FunctionServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(FunctionServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -100,11 +102,11 @@ const replaceResource = async (candidate: FunctionState, current: FunctionState,
 const createResource = (candidate: FunctionState, context: StepContext): Promise<FunctionResult> => {
   const { functionName, release, workspacePath, ...parameters } = candidate.parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, candidate.entryName, 'creation', async (logger) => {
     const logGroup = getLogGroupName(FunctionServiceName, functionName, context);
     const roleArn = getRoleArn(FunctionServiceName, functionName, context);
 
-    const [sourceHash, filesHash, sourceFile, valuesHash, variables] = await Promise.all([
+    const [sourceHash, filesHash, sourceFiles, valuesHash, variables] = await Promise.all([
       getSourceCodeHash(functionName, parameters.getFunctionFiles(), workspacePath),
       parameters.files && getExtraFilesHash(functionName, parameters.files, workspacePath),
       parameters.getFunctionBundle(context),
@@ -113,13 +115,14 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
     ]);
 
     const importedFunction = await importFunction(logger, functionName);
-    const bundleHash = await hashFile(sourceFile);
+    const bundleHash = await getBundlePackHash(functionName, sourceFiles, workspacePath);
 
     if (importedFunction) {
       await updateSourceCode(logger, functionName, {
         architecture: parameters.architecture,
         files: parameters.files,
-        sourceFile
+        workspacePath,
+        sourceFiles
       });
 
       await updateConfiguration(logger, functionName, {
@@ -161,7 +164,8 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
     const { functionArn, functionVersion } = await createFunction(logger, {
       ...parameters,
       functionName,
-      sourceFile,
+      sourceFiles,
+      workspacePath,
       logGroup,
       roleArn,
       variables: {
@@ -195,12 +199,12 @@ const createResource = (candidate: FunctionState, context: StepContext): Promise
 };
 
 const updateResource = (candidate: FunctionState, current: FunctionState, context: StepContext): Promise<FunctionResult> => {
-  const { parameters, result } = candidate;
+  const { entryName, parameters, result } = candidate;
   const { functionName } = parameters;
 
-  return OperationLogger.logExecution(FunctionServiceName, functionName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(FunctionServiceName, functionName);
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
     }
 
     const newVariables = await parameters.getFunctionVariables();
@@ -219,23 +223,13 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
 
     const hasConfigurationUpdated = await checkConfigurationUpdates(logger, functionName, newConfig, oldConfig, hasSourceUpdated, context);
 
-    await checkTagUpdates(logger, result.functionArn, parameters, current.parameters, hasSourceUpdated);
+    const hasTagUpdates = await checkTagUpdates(logger, result.functionArn, parameters, current.parameters, hasSourceUpdated);
 
     const shouldPublish = hasSourceUpdated || hasConfigurationUpdated;
     const functionVersion = shouldPublish ? await publishFunction(logger, functionName) : result.functionVersion;
 
-    if (shouldPublish || current.partial || context.force) {
-      context.postAction(() =>
-        OperationLogger.logExecution(FunctionServiceName, functionName, 'rollout', async (logger) => {
-          await updateAlias(logger, functionName, functionVersion);
-
-          context.postAction(() =>
-            OperationLogger.logExecution(FunctionServiceName, functionName, 'cleanup', async (logger) => {
-              await unpublishFunctions(logger, functionName, functionVersion);
-            })
-          );
-        })
-      );
+    if (!hasSourceUpdated && !hasConfigurationUpdated && !hasTagUpdates && !current.partial) {
+      logger.markSkipped('No changes');
     }
 
     return {
@@ -249,12 +243,44 @@ const updateResource = (candidate: FunctionState, current: FunctionState, contex
   });
 };
 
+const rolloutResource = (candidate: FunctionState, current: FunctionState, context: StepContext): Promise<FunctionResult | undefined> => {
+  const { functionName } = candidate.parameters;
+  const { entryName, result } = candidate;
+
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
+    }
+
+    if (result.functionVersion === current.result?.functionVersion && !current.partial && !context.force) {
+      logger.markSkipped('Version unchanged');
+      return undefined;
+    }
+
+    await updateAlias(logger, functionName, result.functionVersion);
+    return result;
+  });
+};
+
+const cleanupResource = (candidate: FunctionState): Promise<void> => {
+  const { functionName } = candidate.parameters;
+  const { entryName, result } = candidate;
+
+  return OperationLogger.logExecution(FunctionServiceName, entryName, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(FunctionServiceName, entryName);
+    }
+
+    await unpublishFunctions(logger, functionName, result.functionVersion);
+  });
+};
+
 const deleteResource = async (current: FunctionState) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { functionName } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(FunctionServiceName, functionName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(FunctionServiceName, entryName, 'deletion', async (logger) => {
       await deleteFunction(logger, functionName);
     });
   }
@@ -326,7 +352,7 @@ const checkTagUpdates = async (
     })
   };
 
-  await applyTagUpdates(
+  return applyTagUpdates(
     candidateTags,
     current.tags,
     (tags) => tagFunction(logger, functionArn, tags),
@@ -354,7 +380,7 @@ const checkSourceCodeUpdates = async (
   if (newSourceHash !== oldSourceHash || newValuesHash !== oldValuesHash || newFilesHash !== oldFilesHash || context.force) {
     const newSourceFile = await candidate.getFunctionBundle(context);
 
-    const newBundleHash = await hashFile(newSourceFile);
+    const newBundleHash = await getBundlePackHash(functionName, newSourceFile, candidate.workspacePath);
     const oldBundleHash = current?.bundleHash;
 
     if (newBundleHash === oldBundleHash && newFilesHash === oldFilesHash && newValuesHash === oldValuesHash) {
@@ -368,8 +394,9 @@ const checkSourceCodeUpdates = async (
 
     await updateSourceCode(logger, functionName, {
       architecture: candidate.architecture,
-      sourceFile: newSourceFile,
-      files: candidate.files
+      sourceFiles: newSourceFile,
+      files: candidate.files,
+      workspacePath: candidate.workspacePath
     });
 
     return {

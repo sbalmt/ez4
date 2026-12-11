@@ -40,6 +40,7 @@ export const createDistribution = <E extends EntryState>(state: EntryStates<E>, 
   return attachEntry<E | DistributionState, DistributionState>(state, {
     type: DistributionServiceType,
     entryId: distributionId,
+    entryName: distributionName,
     dependencies,
     parameters: {
       ...stateParameters,

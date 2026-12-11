@@ -20,6 +20,18 @@ Ensure the user performing deployments has the permissions below:
         "dynamodb:UpdateTimeToLive"
       ],
       "Resource": ["arn:aws:dynamodb:*:{account-id}:table/{prefix}-*"]
+    },
+    {
+      "Sid": "DynamoDBMappingManagement",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetEventSourceMapping",
+        "lambda:ListEventSourceMappings",
+        "lambda:CreateEventSourceMapping",
+        "lambda:UpdateEventSourceMapping",
+        "lambda:DeleteEventSourceMapping"
+      ],
+      "Resource": ["*"]
     }
   ]
 }

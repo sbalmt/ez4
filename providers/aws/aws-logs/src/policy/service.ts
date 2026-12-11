@@ -18,6 +18,7 @@ export const createLogPolicy = <E extends EntryState>(
   return attachEntry<E | LogPolicyState, LogPolicyState>(state, {
     type: LogPolicyServiceType,
     entryId: policyId,
+    entryName: parameters.fromService,
     dependencies: [sourceState.entryId, groupState.entryId],
     parameters
   });

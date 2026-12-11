@@ -40,7 +40,8 @@ const options: ServeOptions = {
       prefix: 'imported',
       projectName: 'topics',
       branchName: 'dev',
-      serviceAddress: 'remote.test:4321'
+      serviceAddress: 'remote.test:4321',
+      scopeId: 'imported-topics-dev'
     }
   }
 };

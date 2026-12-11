@@ -33,19 +33,19 @@ export namespace ConstraintQuery {
 
         statements.constraints.push(
           {
-            check: getCheckConstraintExistsQuery(builder, name),
+            check: getCheckConstraintExistsQuery(builder, table, name),
             assert: getCheckConstraintRecordsQuery(builder, table, getConstraintFilters(builder, columnName, columnSchema)),
             query: getCreateQuery(builder, table, name, columnName, columnSchema).build(),
             name
           },
           {
-            check: getCheckConstraintValidQuery(builder, name),
+            check: getCheckConstraintValidQuery(builder, table, name),
             query: getValidateQuery(builder, table, name).build()
           }
         );
 
         statements.validations.push({
-          check: getCheckConstraintInvalidQuery(builder, name),
+          check: getCheckConstraintInvalidQuery(builder, table, name),
           retry: getCheckRunningValidationQuery(builder, name),
           name
         });
@@ -93,19 +93,19 @@ export namespace ConstraintQuery {
 
           steps.rollout.constraints.push(
             {
-              check: getCheckConstraintExistsQuery(builder, tmpName),
+              check: getCheckConstraintExistsQuery(builder, table, tmpName),
               assert: getCheckConstraintRecordsQuery(builder, table, getConstraintFilters(builder, columnName, columnSchema)),
               query: getCreateQuery(builder, table, tmpName, columnName, columnSchema).build(),
               name: newName
             },
             {
-              check: getCheckConstraintValidQuery(builder, tmpName),
+              check: getCheckConstraintValidQuery(builder, table, tmpName),
               query: getValidateQuery(builder, table, tmpName).build()
             }
           );
 
           steps.rollout.validations.push({
-            check: getCheckConstraintInvalidQuery(builder, tmpName),
+            check: getCheckConstraintInvalidQuery(builder, table, tmpName),
             retry: getCheckRunningValidationQuery(builder, tmpName),
             name: newName
           });
@@ -133,7 +133,7 @@ export namespace ConstraintQuery {
         const query = builder.table(toTable).alter().existing().constraint(oldName).rename(newName);
 
         statements.push({
-          check: getCheckConstraintExistsQuery(builder, newName),
+          check: getCheckConstraintExistsQuery(builder, toTable, newName),
           query: query.build()
         });
       }
@@ -156,7 +156,7 @@ export namespace ConstraintQuery {
         const query = builder.table(table).alter().existing().constraint(oldName).rename(newName);
 
         statements.push({
-          check: getCheckConstraintExistsQuery(builder, newName),
+          check: getCheckConstraintExistsQuery(builder, table, newName),
           query: query.build()
         });
       }

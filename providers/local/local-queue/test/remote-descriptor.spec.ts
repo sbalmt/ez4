@@ -41,7 +41,8 @@ const options: ServeOptions = {
       prefix: 'imported',
       projectName: 'queues',
       branchName: 'dev',
-      serviceAddress: 'remote.test:4321'
+      serviceAddress: 'remote.test:4321',
+      scopeId: 'imported-queues-dev'
     }
   }
 };

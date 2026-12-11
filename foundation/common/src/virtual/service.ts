@@ -9,6 +9,7 @@ export const createVirtualState = (service: ServiceMetadata): VirtualState => {
   return {
     entryId: hashData(ServiceType, service.name),
     type: ServiceType,
+    entryName: service.name,
     dependencies: [],
     parameters: {
       services: service.services

@@ -15,6 +15,7 @@ export const createLogGroup = <E extends EntryState>(state: EntryStates<E>, para
   const logGroupState = attachEntry<E | LogGroupState, LogGroupState>(state, {
     type: LogGroupServiceType,
     entryId: groupId,
+    entryName: groupName,
     dependencies: [],
     parameters: {
       ...inputParameters,

@@ -72,14 +72,14 @@ describe('migration :: update relation tests', () => {
         constraints: [],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_a_relation_tmp_fk"' || '%') LIMIT 1`,
             name: 'table_a_relation_fk'
           }
         ],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "conname" = 'table_a_relation_tmp_fk'`,
             query:
               `ALTER TABLE IF EXISTS "table_a" ADD CONSTRAINT "table_a_relation_tmp_fk" ` +
               `FOREIGN KEY ("column_a") REFERENCES "table_b" ("column_b") ` +
@@ -88,7 +88,7 @@ describe('migration :: update relation tests', () => {
               `NOT VALID`
           },
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
             query: `ALTER TABLE IF EXISTS "table_a" VALIDATE CONSTRAINT "table_a_relation_tmp_fk"`
           }
         ],
@@ -135,14 +135,14 @@ describe('migration :: update relation tests', () => {
         constraints: [],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_a_relation_tmp_fk"' || '%') LIMIT 1`,
             name: 'table_a_relation_fk'
           }
         ],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "conname" = 'table_a_relation_tmp_fk'`,
             query:
               `ALTER TABLE IF EXISTS "table_a" ADD CONSTRAINT "table_a_relation_tmp_fk" ` +
               `FOREIGN KEY ("column_a") REFERENCES "table_b" ("column_b") ` +
@@ -151,7 +151,7 @@ describe('migration :: update relation tests', () => {
               `NOT VALID`
           },
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
             query: `ALTER TABLE IF EXISTS "table_a" VALIDATE CONSTRAINT "table_a_relation_tmp_fk"`
           }
         ],
@@ -206,14 +206,14 @@ describe('migration :: update relation tests', () => {
         constraints: [],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_a_relation_tmp_fk"' || '%') LIMIT 1`,
             name: 'table_a_relation_fk'
           }
         ],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "conname" = 'table_a_relation_tmp_fk'`,
             query:
               `ALTER TABLE IF EXISTS "table_a" ADD CONSTRAINT "table_a_relation_tmp_fk" ` +
               `FOREIGN KEY ("column_a") REFERENCES "table_b" ("other_column") ` +
@@ -222,7 +222,7 @@ describe('migration :: update relation tests', () => {
               `NOT VALID`
           },
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
             query: `ALTER TABLE IF EXISTS "table_a" VALIDATE CONSTRAINT "table_a_relation_tmp_fk"`
           }
         ],
@@ -324,7 +324,7 @@ describe('migration :: update relation tests', () => {
         validations: [],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'renamed_table_a_relation_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'renamed_table_a'::regclass AND "conname" = 'renamed_table_a_relation_fk'`,
             query: 'ALTER TABLE IF EXISTS "renamed_table_a" RENAME CONSTRAINT "table_a_relation_fk" TO "renamed_table_a_relation_fk"'
           }
         ],
@@ -383,21 +383,21 @@ describe('migration :: update relation tests', () => {
         constraints: [],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_a_relation_tmp_fk"' || '%') LIMIT 1`,
             name: 'table_a_relation_fk'
           }
         ],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "conname" = 'table_a_relation_tmp_fk'`,
             query:
               'ALTER TABLE IF EXISTS "table_a" ADD CONSTRAINT "table_a_relation_tmp_fk" ' +
               'FOREIGN KEY ("renamed_column_a") REFERENCES "table_b" ("column_b") ' +
               'ON DELETE CASCADE ON UPDATE CASCADE NOT VALID'
           },
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table_a'::regclass AND "convalidated" = true AND "conname" = 'table_a_relation_tmp_fk'`,
             query: 'ALTER TABLE IF EXISTS "table_a" VALIDATE CONSTRAINT "table_a_relation_tmp_fk"'
           }
         ],

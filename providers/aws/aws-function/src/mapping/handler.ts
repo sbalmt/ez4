@@ -18,6 +18,8 @@ export const getMappingHandler = (): StepHandler<MappingState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -31,7 +33,8 @@ const previewResource = (candidate: MappingState, current: MappingState) => {
 
   const changes = deepCompare(target, source, {
     exclude: {
-      getSourceArn: true
+      getSourceArn: true,
+      canDeleteSource: true
     }
   });
 
@@ -47,18 +50,17 @@ const previewResource = (candidate: MappingState, current: MappingState) => {
 
 const replaceResource = async (candidate: MappingState, current: MappingState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(MappingServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(MappingServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: MappingState, context: StepContext): Promise<MappingResult> => {
-  const parameters = candidate.parameters;
-
   const functionName = getFunctionAliasName(MappingServiceName, 'mapping', context);
+  return OperationLogger.logExecution(MappingServiceName, candidate.entryName, 'creation', async (logger) => {
+    const { parameters } = candidate;
 
-  return OperationLogger.logExecution(MappingServiceName, functionName, 'creation', async (logger) => {
     const sourceArn = await parameters.getSourceArn(context);
 
     const response =
@@ -78,12 +80,13 @@ const createResource = (candidate: MappingState, context: StepContext): Promise<
 };
 
 const updateResource = (candidate: MappingState, current: MappingState, context: StepContext): Promise<MappingResult> => {
-  const { result, parameters } = candidate;
-  const { fromService } = parameters;
+  const { entryName } = candidate;
 
-  return OperationLogger.logExecution(MappingServiceName, fromService, 'updates', async (logger) => {
+  return OperationLogger.logExecution(MappingServiceName, entryName, 'updates', async (logger) => {
+    const { result } = candidate;
+
     if (!result) {
-      throw new CorruptedResourceError(MappingServiceName, 'mapping');
+      throw new CorruptedResourceError(MappingServiceName, entryName);
     }
 
     const newFunctionName = getFunctionAliasName(MappingServiceName, 'mapping', context);
@@ -103,7 +106,11 @@ const updateResource = (candidate: MappingState, current: MappingState, context:
       sourceArn
     };
 
-    await checkGeneralUpdates(logger, result.eventId, newRequest, oldRequest);
+    const hasUpdates = await checkGeneralUpdates(logger, result.eventId, newRequest, oldRequest);
+
+    if (!hasUpdates) {
+      logger.markSkipped('No changes');
+    }
 
     return {
       ...result,
@@ -112,13 +119,26 @@ const updateResource = (candidate: MappingState, current: MappingState, context:
   });
 };
 
-const deleteResource = async (current: MappingState) => {
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
+const deleteResource = async (current: MappingState, context: StepContext) => {
   const result = current.result;
 
   if (result) {
-    const { functionName } = result;
+    return OperationLogger.logExecution(MappingServiceName, current.entryName, 'deletion', async (logger) => {
+      const { functionName } = result;
 
-    return OperationLogger.logExecution(MappingServiceName, functionName, 'deletion', async (logger) => {
+      if (!context.force && current.parameters.canDeleteSource && !(await current.parameters.canDeleteSource(context))) {
+        context.addWarning(`Event mapping '${functionName}' is waiting for its source to become deletable; deletion may occur next time`);
+        return;
+      }
+
       await deleteMapping(logger, result.eventId);
     });
   }
@@ -133,6 +153,7 @@ const checkGeneralUpdates = async (
   const hasChanges = !deepEqual(candidate, current, {
     exclude: {
       getSourceArn: true,
+      canDeleteSource: true,
       fromService: true
     }
   });
@@ -140,4 +161,6 @@ const checkGeneralUpdates = async (
   if (hasChanges) {
     await updateMapping(logger, eventId, candidate);
   }
+
+  return hasChanges;
 };

@@ -14,6 +14,7 @@ export const createRole = <E extends EntryState>(state: EntryStates<E>, policyLi
   return attachEntry<E | RoleState, RoleState>(state, {
     type: RoleServiceType,
     entryId: roleId,
+    entryName: roleName,
     dependencies: policyList.map(({ entryId }) => entryId),
     parameters: {
       ...parameters,

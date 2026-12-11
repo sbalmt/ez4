@@ -3,9 +3,8 @@ import type { BucketEventFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
-import { MappingServiceName } from '@ez4/aws-function';
+import { getFunctionBundle, MappingServiceName } from '@ez4/aws-function';
 import { getDefinitionsObject } from '@ez4/project/library';
-import { getFunctionBundle } from '@ez4/bundler';
 import { pickObject } from '@ez4/utils';
 
 // __MODULE_PATH is defined by the package bundler.
@@ -15,11 +14,7 @@ export const getBundleTemplateFile = () => {
   return join(__MODULE_PATH, '../lib/event.ts');
 };
 
-export const bundleBucketEventFunction = async (
-  exportName: string,
-  parameters: BucketEventFunctionParameters,
-  connections: EntryState[]
-) => {
+export const bundleBucketEventFunction = (exportName: string, parameters: BucketEventFunctionParameters, connections: EntryState[]) => {
   const {
     handler,
     middlewares,

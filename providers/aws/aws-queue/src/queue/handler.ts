@@ -6,7 +6,7 @@ import type { CreateRequest, DeadLetter, UpdateRequest } from './client';
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
 import { deepCompare, deepEqual } from '@ez4/utils';
 
-import { fetchQueue, createQueue, deleteQueue, tagQueue, untagQueue, updateQueue } from './client';
+import { fetchQueue, createQueue, deleteQueue, isQueueEmpty, tagQueue, untagQueue, updateQueue } from './client';
 import { QueueServiceName } from './types';
 import { getQueueArn } from './utils';
 
@@ -17,7 +17,10 @@ export const getQueueHandler = (): StepHandler<QueueState> => ({
   create: createResource,
   replace: replaceResource,
   preview: previewResource,
+  deletable: deletableResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -43,7 +46,7 @@ const previewResource = (candidate: QueueState, current: QueueState) => {
 
 const replaceResource = async (candidate: QueueState, current: QueueState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(QueueServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(QueueServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
@@ -52,7 +55,7 @@ const replaceResource = async (candidate: QueueState, current: QueueState, conte
 const createResource = (candidate: QueueState, context: StepContext): Promise<QueueResult> => {
   const { deadLetter, ...parameters } = candidate.parameters;
 
-  return OperationLogger.logExecution(QueueServiceName, parameters.queueName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(QueueServiceName, candidate.entryName, 'creation', async (logger) => {
     const deadLetterArn = deadLetter && getQueueArn(QueueServiceName, 'dead-letter', context);
 
     const request = {
@@ -86,12 +89,11 @@ const createResource = (candidate: QueueState, context: StepContext): Promise<Qu
 };
 
 const updateResource = (candidate: QueueState, current: QueueState, context: StepContext) => {
-  const { result, parameters } = candidate;
-  const { queueName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(QueueServiceName, queueName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(QueueServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(QueueServiceName, queueName);
+      throw new CorruptedResourceError(QueueServiceName, entryName);
     }
 
     const { deadLetter: newDeadLetter, ...newParameters } = candidate.parameters;
@@ -130,12 +132,33 @@ const updateResource = (candidate: QueueState, current: QueueState, context: Ste
   });
 };
 
-const deleteResource = async (current: QueueState) => {
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
+const deletableResource = async (current: QueueState, context: StepContext) => {
   const { result, parameters } = current;
+
+  return context.force || !!parameters.import || !result || (await isQueueEmpty(result.queueUrl));
+};
+
+const deleteResource = async (current: QueueState, context: StepContext) => {
+  const { entryName, result, parameters } = current;
   const { queueName } = parameters;
 
   if (result && !parameters.import) {
-    return OperationLogger.logExecution(QueueServiceName, queueName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(QueueServiceName, entryName, 'deletion', async (logger) => {
+      const deletable = await context.canDelete(current);
+
+      if (!deletable) {
+        context.addWarning(`Queue '${queueName}' still has messages; deletion may occur next time`);
+        return;
+      }
+
       await deleteQueue(logger, result.queueUrl);
     });
   }

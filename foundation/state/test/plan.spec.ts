@@ -14,6 +14,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryA: {
     type: TestEntryType.A,
     entryId: 'entryA',
+    entryName: 'entryA',
     dependencies: ['entryC'],
     parameters: {}
   },
@@ -21,6 +22,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryB: {
     type: TestEntryType.B,
     entryId: 'entryB',
+    entryName: 'entryB',
     dependencies: ['entryD'],
     parameters: {}
   },
@@ -28,6 +30,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryC: {
     type: TestEntryType.C,
     entryId: 'entryC',
+    entryName: 'entryC',
     dependencies: ['entryB', 'entryD'],
     parameters: {}
   },
@@ -35,6 +38,7 @@ const baseState: EntryStates<TestEntryState> = {
   entryD: {
     type: TestEntryType.D,
     entryId: 'entryD',
+    entryName: 'entryD',
     dependencies: [],
     parameters: {}
   }
@@ -77,7 +81,7 @@ describe('plan tests', () => {
 
     const steps = await planSteps(newState, baseState, { handlers: commonStepHandlers });
 
-    equal(steps.length, 4);
+    equal(steps.length, 10);
 
     equal(steps[0].action, StepAction.Update);
     equal(steps[0].entryId, 'entryD');
@@ -94,6 +98,30 @@ describe('plan tests', () => {
     equal(steps[3].action, StepAction.Update);
     equal(steps[3].entryId, 'entryA');
     equal(steps[3].order, 3);
+
+    equal(steps[4].action, StepAction.Rollout);
+    equal(steps[4].entryId, 'entryD');
+    equal(steps[4].order, 4);
+
+    equal(steps[5].action, StepAction.Rollout);
+    equal(steps[5].entryId, 'entryB');
+    equal(steps[5].order, 5);
+
+    equal(steps[6].action, StepAction.Rollout);
+    equal(steps[6].entryId, 'entryA');
+    equal(steps[6].order, 6);
+
+    equal(steps[7].action, StepAction.Cleanup);
+    equal(steps[7].entryId, 'entryD');
+    equal(steps[7].order, 7);
+
+    equal(steps[8].action, StepAction.Cleanup);
+    equal(steps[8].entryId, 'entryB');
+    equal(steps[8].order, 8);
+
+    equal(steps[9].action, StepAction.Cleanup);
+    equal(steps[9].entryId, 'entryA');
+    equal(steps[9].order, 9);
   });
 
   it('assert :: update actions order', async () => {
@@ -107,6 +135,7 @@ describe('plan tests', () => {
       entryE: {
         type: TestEntryType.E,
         entryId: 'entryE',
+        entryName: 'entryE',
         dependencies: [],
         parameters: {}
       }
@@ -114,7 +143,7 @@ describe('plan tests', () => {
 
     const steps = await planSteps(newState, baseState, { handlers: commonStepHandlers });
 
-    equal(steps.length, 5);
+    equal(steps.length, 11);
 
     equal(steps[0].action, StepAction.Update);
     equal(steps[0].entryId, 'entryA');
@@ -132,9 +161,33 @@ describe('plan tests', () => {
     equal(steps[3].entryId, 'entryB');
     equal(steps[3].order, 1);
 
-    equal(steps[4].action, StepAction.Delete);
-    equal(steps[4].entryId, 'entryC');
+    equal(steps[4].action, StepAction.Rollout);
+    equal(steps[4].entryId, 'entryA');
     equal(steps[4].order, 2);
+
+    equal(steps[5].action, StepAction.Rollout);
+    equal(steps[5].entryId, 'entryD');
+    equal(steps[5].order, 2);
+
+    equal(steps[6].action, StepAction.Rollout);
+    equal(steps[6].entryId, 'entryB');
+    equal(steps[6].order, 3);
+
+    equal(steps[7].action, StepAction.Cleanup);
+    equal(steps[7].entryId, 'entryA');
+    equal(steps[7].order, 4);
+
+    equal(steps[8].action, StepAction.Cleanup);
+    equal(steps[8].entryId, 'entryD');
+    equal(steps[8].order, 4);
+
+    equal(steps[9].action, StepAction.Cleanup);
+    equal(steps[9].entryId, 'entryB');
+    equal(steps[9].order, 5);
+
+    equal(steps[10].action, StepAction.Delete);
+    equal(steps[10].entryId, 'entryC');
+    equal(steps[10].order, 6);
   });
 
   it('assert :: delete actions order', async () => {

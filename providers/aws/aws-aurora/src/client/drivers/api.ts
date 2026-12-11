@@ -267,12 +267,12 @@ export class ApiClientDriver implements PgClientDriver {
     }
   }
 
-  prepareVariable(name: string, value: unknown, schema?: AnySchema) {
+  prepareVariable(name: string, value: unknown, schema?: AnySchema, nested?: boolean) {
     if (schema) {
-      return prepareFieldData(name, value, schema);
+      return prepareFieldData(name, value, schema, nested);
     }
 
-    return detectFieldData(name, value);
+    return detectFieldData(name, value, nested);
   }
 }
 

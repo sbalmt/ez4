@@ -137,6 +137,40 @@ describe('client update json atomic object', async () => {
     });
   });
 
+  it('assert :: replace nested object (null)', async () => {
+    const result = await client.ez4_test_table.updateOne({
+      data: {
+        json: {
+          object: {
+            replaceWith: null
+          }
+        }
+      },
+      where: {
+        id
+      }
+    });
+
+    deepEqual(result, undefined);
+
+    const changes = await client.ez4_test_table.findOne({
+      select: {
+        json: true
+      },
+      where: {
+        id
+      }
+    });
+
+    deepEqual(changes, {
+      json: {
+        number: 123,
+        boolean: true,
+        object: null
+      }
+    });
+  });
+
   it('assert :: replace object (undefined)', async () => {
     const result = await client.ez4_test_table.updateOne({
       data: {

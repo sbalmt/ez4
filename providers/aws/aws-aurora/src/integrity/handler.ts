@@ -15,6 +15,8 @@ export const getIntegrityHandler = (): StepHandler<IntegrityState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -43,24 +45,24 @@ const previewResource = (candidate: IntegrityState, current: IntegrityState) => 
 
   return {
     ...changes,
-    name: target.getDatabase()
+    name: candidate.entryName
   };
 };
 
 const replaceResource = async (candidate: IntegrityState, current: IntegrityState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(IntegrityServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(IntegrityServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: IntegrityState, context: StepContext): Promise<IntegrityResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
   const database = parameters.getDatabase();
 
-  return OperationLogger.logExecution(IntegrityServiceName, database, 'creation', async (logger) => {
+  return OperationLogger.logExecution(IntegrityServiceName, entryName, 'creation', async (logger) => {
     const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
 
     const repository = parameters.getRepository();
@@ -81,16 +83,12 @@ const createResource = (candidate: IntegrityState, context: StepContext): Promis
 };
 
 const updateResource = (candidate: IntegrityState, current: IntegrityState, context: StepContext): Promise<IntegrityResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
 
-  const database = parameters.getDatabase();
-
-  return OperationLogger.logExecution(IntegrityServiceName, database, 'updates', () => {
+  return OperationLogger.logExecution(IntegrityServiceName, entryName, 'updates', (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(IntegrityServiceName, database);
+      throw new CorruptedResourceError(IntegrityServiceName, entryName);
     }
-
-    const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
 
     const repository = parameters.getRepository();
 
@@ -100,36 +98,82 @@ const updateResource = (candidate: IntegrityState, current: IntegrityState, cont
     const forceApply = current.partial || context.force;
 
     if (newIntegrityHash === oldIntegrityHash && !forceApply) {
+      logger.markSkipped('Integrity unchanged');
       return result;
     }
 
-    const steps = getUpdateStepQueries(repository, {});
-
-    context.postAction(() =>
-      OperationLogger.logExecution(IntegrityServiceName, database, 'rollout', async (logger) => {
-        await validateChanges(logger, {
-          queries: [...steps.prepare.validations, ...steps.rollout.validations],
-          clusterArn,
-          secretArn,
-          database
-        });
-
-        context.postAction(() =>
-          OperationLogger.logExecution(IntegrityServiceName, database, 'cleanup', async (logger) => {
-            await validateChanges(logger, {
-              queries: steps.cleanup.validations,
-              clusterArn,
-              secretArn,
-              database
-            });
-          })
-        );
-      })
-    );
+    const { oldRepository } = getMigrationResult(IntegrityServiceName, 'integrity', context);
 
     return {
       ...result,
-      integrityHash: newIntegrityHash
+      integrityHash: newIntegrityHash,
+      oldRepository
+    };
+  });
+};
+
+const rolloutResource = (
+  candidate: IntegrityState,
+  current: IntegrityState,
+  context: StepContext
+): Promise<IntegrityResult | undefined> => {
+  const { entryName, parameters, result } = candidate;
+
+  const database = parameters.getDatabase();
+
+  return OperationLogger.logExecution(IntegrityServiceName, entryName, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(IntegrityServiceName, entryName);
+    }
+
+    if (result.integrityHash === current.result?.integrityHash && !current.partial && !context.force) {
+      logger.markSkipped('Integrity unchanged');
+      return undefined;
+    }
+
+    const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
+
+    const newRepository = parameters.getRepository();
+    const oldRepository = result.oldRepository ?? {};
+
+    const steps = getUpdateStepQueries(newRepository, oldRepository);
+
+    await validateChanges(logger, {
+      queries: [...steps.prepare.validations, ...steps.rollout.validations],
+      clusterArn,
+      secretArn,
+      database
+    });
+
+    return result;
+  });
+};
+
+const cleanupResource = (candidate: IntegrityState, _current: IntegrityState, context: StepContext): Promise<IntegrityResult> => {
+  const { entryName, parameters, result } = candidate;
+
+  const database = parameters.getDatabase();
+
+  return OperationLogger.logExecution(IntegrityServiceName, entryName, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(IntegrityServiceName, entryName);
+    }
+
+    const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
+
+    const repository = parameters.getRepository();
+    const steps = getUpdateStepQueries(repository, result.oldRepository ?? {});
+
+    await validateChanges(logger, {
+      queries: steps.cleanup.validations,
+      clusterArn,
+      secretArn,
+      database
+    });
+
+    return {
+      ...result,
+      oldRepository: undefined
     };
   });
 };

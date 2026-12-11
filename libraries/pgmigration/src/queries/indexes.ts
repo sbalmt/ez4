@@ -37,7 +37,7 @@ export namespace IndexQueries {
           const name = getPrimaryKeyName(table, indexName);
 
           statements.constraints.push({
-            check: getCheckConstraintExistsQuery(builder, name),
+            check: getCheckConstraintExistsQuery(builder, table, name),
             query: builder.table(table).alter().existing().constraint(name).primary(columns).build()
           });
 
@@ -140,7 +140,7 @@ export namespace IndexQueries {
           const toName = getPrimaryKeyName(toTable, indexName);
 
           statements.constraints.push({
-            check: getCheckConstraintExistsQuery(builder, toName),
+            check: getCheckConstraintExistsQuery(builder, toTable, toName),
             query: builder.table(toTable).alter().existing().constraint(fromName).rename(toName).build()
           });
 
@@ -195,7 +195,7 @@ export namespace IndexQueries {
           const newName = getPrimaryKeyName(table, toIndex);
 
           statements.constraints.push({
-            check: getCheckConstraintExistsQuery(builder, newName),
+            check: getCheckConstraintExistsQuery(builder, table, newName),
             query: builder.table(table).alter().existing().constraint(oldName).rename(newName).build()
           });
 

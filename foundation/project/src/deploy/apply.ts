@@ -5,7 +5,16 @@ import { triggerAllAsync } from '@ez4/project/library';
 
 import { MissingActionProviderError } from '../errors/provider';
 
-export const applyDeploy = async (newState: EntryStates, oldState: EntryStates, options: DeployOptions) => {
+export type ApplyDeployOptions = Pick<DeployOptions, 'concurrency' | 'force'>;
+
+export const getApplyOptions = (options: DeployOptions[]): ApplyDeployOptions => {
+  return {
+    concurrency: Math.min(...options.map(({ concurrency }) => concurrency ?? 25)),
+    force: options.some(({ force }) => force)
+  };
+};
+
+export const applyDeploy = async (newState: EntryStates, oldState: EntryStates, options: ApplyDeployOptions) => {
   const { concurrency, force } = options;
 
   const result = await triggerAllAsync('deploy:apply', (handler) => {

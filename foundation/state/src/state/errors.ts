@@ -5,59 +5,59 @@ export class EntriesNotFoundError extends Error {
 }
 
 export class EntryNotFoundError extends Error {
-  constructor(public entryId: string) {
-    super(`Entry ${entryId} does not exists.`);
+  constructor(public entryName: string) {
+    super(`Entry ${entryName} does not exists.`);
   }
 }
 
 export class HandlerNotFoundError extends Error {
   constructor(
     public entryType: string,
-    public entryId: string
+    public entryName: string
   ) {
-    super(`No handler found for type ${entryType}, unable to manage entry ${entryId}.`);
+    super(`No handler found for type ${entryType}, unable to manage entry ${entryName}.`);
   }
 }
 
 export class DependencyNotFoundError extends Error {
   constructor(
-    public entryId: string,
-    public dependencyId: string
+    public entryName: string,
+    public dependencyName: string
   ) {
-    super(`Dependency ${dependencyId} linked to entry ${entryId} does not exists.`);
+    super(`Dependency ${dependencyName} linked to entry ${entryName} does not exists.`);
   }
 }
 
 export class ConnectionNotFoundError extends Error {
   constructor(
-    public entryId: string,
-    public connectionId: string
+    public entryName: string,
+    public connectionName: string
   ) {
-    super(`Connection ${connectionId} linked to entry ${entryId} does not exists.`);
+    super(`Connection ${connectionName} linked to entry ${entryName} does not exists.`);
   }
 }
 
 export class CircularDependencyError extends Error {
   constructor(
-    public entryId: string,
-    public dependencyId: string
+    public entryName: string,
+    public dependencyName: string
   ) {
-    super(`Circular dependency between ${dependencyId} and ${entryId} entries.`);
+    super(`Circular dependency between ${dependencyName} and ${entryName} entries.`);
   }
 }
 
 export class DuplicateEntryError extends Error {
-  constructor(public entryId: string) {
-    super(`Entry ${entryId} already exists.`);
+  constructor(public entryName: string) {
+    super(`Entry ${entryName} already exists.`);
   }
 }
 
 export class CorruptedEntryMapError extends Error {
   constructor(
-    public entryId: string,
-    public mapKey: string
+    public entryName: string,
+    public entryKey: string
   ) {
-    super(`Entry key '${mapKey}' doesn't match the expected entry (${entryId}) id.`);
+    super(`Entry key '${entryKey}' doesn't match the expected entry (${entryName}) id.`);
   }
 }
 
@@ -70,14 +70,14 @@ export class CorruptedStateReferences extends Error {
   }
 }
 
-export class SkipFailedEntryError extends Error {
-  constructor(public entryId: string) {
-    super(`Skipping failed entry (${entryId}).`);
+export class SkipEntryDeletionError extends Error {
+  constructor(public entryName: string) {
+    super(`Skipping deletion of entry '${entryName}' due to previous failures or warnings.`);
   }
 }
 
 export class SkipFailedEntryDependencyError extends Error {
-  constructor(public entryId: string) {
-    super(`Skipping entry (${entryId}) due to dependency failures.`);
+  constructor(public entryName: string) {
+    super(`Skipping entry '${entryName}' due to dependency failures.`);
   }
 }

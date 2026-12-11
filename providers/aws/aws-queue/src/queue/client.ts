@@ -5,6 +5,7 @@ import {
   GetQueueUrlCommand,
   CreateQueueCommand,
   DeleteQueueCommand,
+  GetQueueAttributesCommand,
   SetQueueAttributesCommand,
   TagQueueCommand,
   UntagQueueCommand,
@@ -152,6 +153,31 @@ export const deleteQueue = async (logger: OperationLogLine, queueUrl: string) =>
     }
 
     return false;
+  }
+};
+
+export const isQueueEmpty = async (queueUrl: string) => {
+  try {
+    const response = await getSQSClient().send(
+      new GetQueueAttributesCommand({
+        QueueUrl: queueUrl,
+        AttributeNames: ['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible', 'ApproximateNumberOfMessagesDelayed']
+      })
+    );
+
+    const { Attributes } = response;
+
+    const messages = Number(Attributes?.ApproximateNumberOfMessages ?? 0);
+    const pendings = Number(Attributes?.ApproximateNumberOfMessagesNotVisible ?? 0);
+    const delayeds = Number(Attributes?.ApproximateNumberOfMessagesDelayed ?? 0);
+
+    return messages === 0 && pendings === 0 && delayeds === 0;
+  } catch (error) {
+    if (error instanceof QueueDoesNotExist) {
+      return true;
+    }
+
+    throw error;
   }
 };
 

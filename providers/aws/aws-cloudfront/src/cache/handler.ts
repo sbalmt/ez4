@@ -14,6 +14,8 @@ export const getPolicyHandler = (): StepHandler<CacheState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -39,7 +41,7 @@ const previewResource = (candidate: CacheState, current: CacheState) => {
 
 const replaceResource = async (candidate: CacheState, current: CacheState) => {
   if (current.result) {
-    throw new ReplaceResourceError(CacheServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(CacheServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -48,7 +50,7 @@ const replaceResource = async (candidate: CacheState, current: CacheState) => {
 const createResource = (candidate: CacheState): Promise<CacheResult> => {
   const { policyName } = candidate.parameters;
 
-  return OperationLogger.logExecution(CacheServiceName, policyName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(CacheServiceName, candidate.entryName, 'creation', async (logger) => {
     const importedCachePolicy = await importCachePolicy(logger, policyName);
 
     if (importedCachePolicy) {
@@ -70,24 +72,34 @@ const createResource = (candidate: CacheState): Promise<CacheResult> => {
 };
 
 const updateResource = async (candidate: CacheState, current: CacheState) => {
-  const { result, parameters } = candidate;
-  const { policyName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(CacheServiceName, policyName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(CacheServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(CacheServiceName, policyName);
+      throw new CorruptedResourceError(CacheServiceName, entryName);
     }
 
-    await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
+    const hasUpdates = await checkGeneralUpdates(logger, result.policyId, parameters, current.parameters);
+
+    if (!hasUpdates) {
+      logger.markSkipped('No changes');
+    }
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: CacheState) => {
-  const { parameters, result } = current;
-  const { policyName } = parameters;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(CacheServiceName, policyName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(CacheServiceName, entryName, 'deletion', async (logger) => {
       await deleteCachePolicy(logger, result.policyId);
     });
   }
@@ -99,4 +111,6 @@ const checkGeneralUpdates = async (logger: OperationLogLine, policyId: string, c
   if (hasChanges) {
     await updateCachePolicy(logger, policyId, candidate);
   }
+
+  return hasChanges;
 };

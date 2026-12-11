@@ -20,20 +20,21 @@ If you use a project script, it is typically defined like this:
 }
 ```
 
-This command will build the project, resolve the declared infrastructure, compare it with the last deployed state, and apply the required changes.
+This command resolves the declared infrastructure, compares it with the last saved state, and applies the required changes. In the example script, `tsc` runs first to type-check the project.
 
-If the project declares references, `ez4 deploy` also plans and deploys those projects, including nested references. All project change sets are shown before a single confirmation prompt. After confirmation, projects deploy one at a time in dependency order, each using its own state file. If a deployment fails, later projects are not deployed; successful earlier deployments are not rolled back.
+If the project declares references, `ez4 deploy` also plans those projects, including nested references. All enabled projects are planned and reported before a single confirmation prompt. Projects with no changes are omitted from the execution unless `--force` is used.
 
 ## What happens during deployment
 
-EZ4 follows a predictable deployment lifecycle:
+EZ4 follows this deployment lifecycle:
 
-1. It reads the project configuration and deployment settings.
-2. It resolves the resources declared in your application.
-3. It compares the current desired state with the last saved deployment state.
-4. It shows which resources will be created, updated, replaced, or removed.
-5. It asks for confirmation before continuing.
-6. It applies the required changes and saves the new deployment state.
+1. Load the root project, its references, the providers, and each project's last saved state.
+2. Resolve the desired resource graph and the per-project infrastructure plans.
+3. Show resource creations, updates, replacements, and deletions for every planned project.
+4. Ask for confirmation if at least one project with changes has confirmation enabled.
+5. Combine the affected project states into a scoped dependency graph and acquire all required deployment locks.
+6. Execute the approved steps in dependency order.
+7. Save each affected project's resulting state, print resource outputs, and report any warnings or errors.
 
 This keeps deployments explicit and reviewable before any infrastructure is modified.
 
@@ -52,32 +53,46 @@ If there are no meaningful changes, EZ4 will stop early and report that there ar
 
 ## Confirmation step
 
-Deployments are intentionally safe by default. If the project is configured to require confirmation (which is the default behavior), EZ4 pauses and asks for approval before continuing.
+Deployments are intentionally safe by default. If confirmation is enabled for at least one affected project (the default), EZ4 pauses once and asks for approval before changing infrastructure.
 
 This helps prevent accidental infrastructure changes when a project is being updated from a branch, local environment, or shared configuration.
 
-## Deployment step
+## Execution step
 
-Once the deployment is confirmed, EZ4 executes the update. It applies the approved resource changes and saves the resulting deployment state so the project reflects the latest configuration.
+Once the deployment is confirmed, EZ4 combines all affected projects into one scoped state graph. References between projects become deployment dependencies, so an imported resource is applied before a resource that depends on it.
 
-This is the execution step that carries out the plan. It is followed by the rollout, which promotes the latest ready version so traffic is routed to the updated implementation.
+The state engine applies steps in this order:
 
-## Rollout step
+1. **Create, replace, and update:** Resources are processed in dependency levels. Independent steps in the same level can run concurrently, up to the lowest `deployOptions.maxConcurrency` configured among the affected projects (25 by default).
+2. **Rollout:** Updated resources that completed run their provider-specific rollout handler.
+3. **Cleanup:** After rollout completes, the provider can remove temporary or superseded artifacts.
+4. **Delete:** Resources no longer present in the desired state are removed in reverse dependency order.
 
-After the deployment is applied, EZ4 executes the rollout. When a resource changes, EZ4 prepares the updated version of the service and promotes the active release so traffic is routed to the new implementation.
+Rollout and cleanup are post-update hooks, so they run only when a resource was actually updated. For example, an AWS function update can publish and promote a new version during rollout, then remove older versions during cleanup. Providers that do not need those operations can make the hooks no-ops.
 
-This rollout is done as a controlled update rather than an all-at-once switch. Once the replacement is ready, EZ4 can clean up older published versions that are no longer needed. This keeps the deployment predictable while making the updated version available as soon as the rollout completes.
+### Warnings during execution
+
+Providers can report warnings when an operation is incomplete or cannot finish immediately. A warning is not treated as a deployment error: eligible dependent steps and subsequent rollout, cleanup, or deletion steps can continue. A warning during update, rollout, or cleanup marks the saved entry as partial, allowing a later deployment to recognize that its state is not final.
+
+A deletion warning keeps the resource in the saved state so the deletion can be retried on a later deployment. This does not prevent other eligible deletion steps from running.
+
+EZ4 saves the resulting state and prints resource outputs before reporting the accumulated warnings. If the deployment has no errors, it completes successfully after those warnings are shown. Errors have different behavior: they block dependent steps and cause the deployment command to fail after the resulting state is saved.
+
+The deployment locks are released when execution finishes, including when an interrupt or error occurs.
 
 ## Deployment safety
 
 EZ4 includes safeguards to keep deploys controlled:
 
 - It checks the deployment plan before applying changes.
-- It can require manual confirmation.
+- It acquires exclusive locks for every affected project scope before applying the combined plan.
+- It can require one manual confirmation for the complete deployment.
 - It can force a deploy when needed with the `--force` flag.
-- It preserves the last known deployment state so future deploys can be compared incrementally.
+- It preserves each project's state separately, in local files or remote provider storage.
+- It stops dependent steps after a failed step and does not perform an automatic rollback.
+- It reports warnings without stopping otherwise eligible steps.
 
-These checks reduce the chance of accidentally changing resources that were not meant to be touched.
+Deployments can have side effects before a failure is reported. EZ4 saves the resulting state, including partial resource results, before surfacing accumulated warnings and operation errors so a later deploy can continue from the last known state. Removing a resource after a partial failure is skipped when a dependent operation failed.
 
 ## Useful deployment flags
 
@@ -85,14 +100,15 @@ Common deployment flags include:
 
 - `--force`: Apply the deployment even when the plan appears to be unchanged.
 - `--debug`: Show more detailed logs during the deployment process.
-- `--branch`: Target a different deployment branch name.
-- `--environment`: Load environment-specific values for the deploy.
+- `--branch`, `-b`: Override the deployment branch name for the project and its references.
+- `--environment`, `-e`: Load an environment variables file before reading the project.
+- `--project`, `-p`: Use a project configuration other than `ez4.project.js`.
 
 ## Summary
 
 Deployment in EZ4 is built around a simple idea: your TypeScript project is the source of truth, and the deployment command turns that model into infrastructure changes safely and predictably.
 
-The process is intentionally transparent: you review the plan, confirm the changes, apply the update, and then let EZ4 complete the rollout.
+The process is intentionally transparent: you review all affected project plans, confirm the combined operation, and let EZ4 apply dependency-ordered changes, rollouts, cleanup, and deletions.
 
 ## What's next
 

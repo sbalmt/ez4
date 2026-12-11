@@ -4,6 +4,12 @@ export class SourceFileError extends Error {
   }
 }
 
+export class UnresolvedDefinitionsError extends Error {
+  constructor(public sourceFile: string) {
+    super(`Bundle ${sourceFile} contains unresolved definitions.`);
+  }
+}
+
 export class MissingEntrypointError extends Error {
   constructor(
     public sourceFile: string,

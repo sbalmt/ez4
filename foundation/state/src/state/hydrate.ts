@@ -33,7 +33,7 @@ export const hydrateState = <E extends EntryState>(entryMap: EntryStates<E>) => 
       }
 
       if (!entryMap[dependencyId]) {
-        throw new DependencyNotFoundError(entryId, dependencyId);
+        throw new DependencyNotFoundError(entry.entryName, dependencyId);
       }
 
       tmpEntries[dependencyId] = {

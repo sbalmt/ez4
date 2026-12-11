@@ -1,11 +1,11 @@
-import type { StepHandlers, StepPostAction, StepState } from '../types/step';
+import type { StepContext, StepHandlers, StepState } from '../types/step';
 import type { EntryState, EntryStates, EntryTypes } from '../types/entry';
 import type { Warning } from '../types/warning';
 
 import { Tasks } from '@ez4/utils';
 
 import { getEntry, getEntryDependencies, getEntryConnections, getEntryDependents } from './entry';
-import { HandlerNotFoundError, EntriesNotFoundError, SkipFailedEntryError, SkipFailedEntryDependencyError } from './errors';
+import { HandlerNotFoundError, EntriesNotFoundError, SkipEntryDeletionError, SkipFailedEntryDependencyError } from './errors';
 import { StepAction } from './step';
 
 export type ApplyOptions<E extends EntryState> = {
@@ -37,12 +37,6 @@ export type ApplyResult<E extends EntryState = EntryState> = {
   errors: Error[];
 };
 
-type PostActionEntry<E extends EntryState> = {
-  callback: StepPostAction;
-  action: StepAction;
-  entry: E;
-};
-
 export const applySteps = async <E extends EntryState>(
   stepList: StepState[],
   newEntries: EntryStates<E> | undefined,
@@ -58,7 +52,8 @@ export const applySteps = async <E extends EntryState>(
   const allNewEntries = { ...newEntries };
   const allOldEntries = { ...oldEntries };
 
-  const allPostActions: PostActionEntry<E>[][] = [];
+  const deletableCache: Record<string, Promise<boolean> | undefined> = {};
+  const performedActions: Record<string, StepAction | undefined> = {};
 
   const succeededEntries: EntryStates<E> = {};
   const failedEntries: EntryStates<E> = {};
@@ -66,8 +61,11 @@ export const applySteps = async <E extends EntryState>(
   const warningList: Warning[] = [];
   const errorList: Error[] = [];
 
-  let stepsCounter = stepList.length;
   let stepsFinished = 0;
+
+  const findPendingByOrder = (stepList: StepState[], order: number) => {
+    return stepList.filter((step) => step.order === order);
+  };
 
   for (let order = 0; ; order++) {
     const nextSteps = findPendingByOrder(stepList, order);
@@ -76,29 +74,33 @@ export const applySteps = async <E extends EntryState>(
       break;
     }
 
-    const postActions: PostActionEntry<E>[] = [];
-
     const stepTasks = nextSteps.map((entry) => () => {
-      return applyPendingStep(entry, allNewEntries, allOldEntries, succeededEntries, postActions, handlers, force);
+      return applyPendingStep(
+        entry,
+        allNewEntries,
+        allOldEntries,
+        succeededEntries,
+        failedEntries,
+        performedActions,
+        deletableCache,
+        handlers,
+        force
+      );
     });
 
     const stepResults = await Tasks.run(stepTasks, {
-      onProgress: () => onProgress?.(++stepsFinished, stepsCounter),
+      onProgress: () => onProgress?.(++stepsFinished, stepList.length),
       concurrency
     });
-
-    if (postActions.length) {
-      allPostActions.push(postActions);
-      stepsCounter += postActions.length;
-    }
 
     for (const [entry, issues] of stepResults) {
       if (entry) {
         allNewEntries[entry.entryId] = entry;
 
-        if (!issues) {
+        if (!(issues instanceof Error)) {
           succeededEntries[entry.entryId] = entry;
         } else {
+          delete succeededEntries[entry.entryId];
           failedEntries[entry.entryId] = entry;
         }
       }
@@ -113,36 +115,38 @@ export const applySteps = async <E extends EntryState>(
     }
   }
 
-  for (let index = 0; index < allPostActions.length; index++) {
-    const stepActions = allPostActions[index];
-
-    const actionTasks = stepActions.splice(0).map((postAction) => async () => {
-      return applyPostAction(postAction, succeededEntries, failedEntries, errorList);
-    });
-
-    await Tasks.run(actionTasks, {
-      onProgress: () => onProgress?.(++stepsFinished, stepsCounter),
-      concurrency
-    });
-
-    if (stepActions.length) {
-      allPostActions.push(stepActions);
-      stepsCounter += stepActions.length;
-    }
-  }
-
   return {
     errors: errorList,
     warnings: warningList,
-    result: {
+    result: removeDanglingReferences({
       ...succeededEntries,
       ...failedEntries
-    }
+    })
   };
 };
 
-const findPendingByOrder = (stepList: StepState[], order: number) => {
-  return stepList.filter((step) => step.order === order);
+const removeDanglingReferences = <E extends EntryState>(entries: EntryStates<E>) => {
+  const result: EntryStates<E> = {};
+
+  for (const entryId in entries) {
+    const entry = entries[entryId];
+
+    if (!entry) {
+      continue;
+    }
+
+    const { dependencies, connections } = entry;
+
+    result[entryId] = {
+      ...entry,
+      dependencies: dependencies.filter((dependencyId) => !!entries[dependencyId]),
+      ...(connections && {
+        connections: connections?.filter((connectionId) => !!entries[connectionId])
+      })
+    };
+  }
+
+  return result;
 };
 
 const applyPendingStep = async <E extends EntryState<T>, T extends string>(
@@ -150,7 +154,9 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
   newEntries: EntryStates<E>,
   oldEntries: EntryStates<E>,
   succeededEntries: EntryStates<E>,
-  postActions: PostActionEntry<E>[],
+  failedEntries: EntryStates<E>,
+  performedActions: Record<string, StepAction | undefined>,
+  deletableCache: Record<string, Promise<boolean> | undefined>,
   handlers: StepHandlers<E>,
   force: boolean
 ): Promise<[E | undefined] | [E | undefined, Error] | [E | undefined, Warning[]]> => {
@@ -161,25 +167,8 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
   const candidate = getEntry(action !== StepAction.Delete ? newEntries : oldEntries, entryId);
   const handler = getEntryHandler(handlers, candidate);
 
-  const buildContext = (processedEntryMap: EntryStates<E>, completedEntryMap: EntryStates<E>, entry: E) => {
-    return {
-      force,
-      getDependencies: <T extends EntryState>(type?: EntryTypes<T>) => {
-        return getEntryDependencies<T>(processedEntryMap, entry, type);
-      },
-      getConnections: <T extends EntryState>(type?: EntryTypes<T>) => {
-        return getEntryConnections<T>(completedEntryMap, entry, type);
-      },
-      getDependents: <T extends EntryState>(type?: EntryTypes<T>) => {
-        return getEntryDependents<T>(completedEntryMap, entry, type);
-      },
-      postAction: (callback: StepPostAction) => {
-        postActions.push({ callback, action, entry });
-      },
-      addWarning: (message: string) => {
-        warnings.push({ message });
-      }
-    };
+  const getException = (error: unknown) => {
+    return error instanceof Error ? error : new Error(`${error}`);
   };
 
   try {
@@ -188,12 +177,38 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+          throw new SkipFailedEntryDependencyError(entry.entryName);
         }
 
-        const context = buildContext(succeededEntries, newEntries, entry);
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
+        const result = await handler.create(entry, context);
 
-        entry.result = await handler.create(entry, context);
+        if (result) {
+          performedActions[entryId] = action;
+          entry.result = result;
+        }
+
+        if (warnings.length) {
+          return [entry, warnings];
+        }
+
+        return [entry];
+      }
+
+      case StepAction.Replace: {
+        const entry = { ...candidate };
+
+        if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
+          throw new SkipFailedEntryDependencyError(entry.entryName);
+        }
+
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
+        const result = await handler.replace(entry, getEntry(oldEntries, entryId), context);
+
+        if (result) {
+          performedActions[entryId] = action;
+          entry.result = result;
+        }
 
         if (warnings.length) {
           return [entry, warnings];
@@ -210,53 +225,115 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const entry = { ...candidate };
 
         if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+          throw new SkipFailedEntryDependencyError(entry.entryName);
         }
 
-        const context = buildContext(succeededEntries, newEntries, entry);
-        const result = await handler.update(entry, getEntry(oldEntries, entryId), context);
+        const current = getEntry(oldEntries, entryId);
+        const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
+        const result = await handler.update(entry, current, context);
 
         if (result) {
+          performedActions[entryId] = action;
           entry.result = result;
         }
 
         if (warnings.length) {
+          entry.partial = true;
+
           return [entry, warnings];
         }
 
         return [entry];
       }
 
-      case StepAction.Replace: {
-        const entry = { ...candidate };
+      case StepAction.Rollout: {
+        const lastAction = performedActions[entryId];
+        const entry = succeededEntries[entryId];
 
-        if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
-          throw new SkipFailedEntryDependencyError(entryId);
+        if (!entry || lastAction !== StepAction.Update) {
+          return [undefined];
         }
 
-        const context = buildContext(succeededEntries, newEntries, entry);
-        const result = await handler.replace(entry, getEntry(oldEntries, entryId), context);
+        try {
+          if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
+            throw new SkipFailedEntryDependencyError(entry.entryName);
+          }
 
-        if (result) {
-          entry.result = result;
+          const current = getEntry(oldEntries, entryId);
+          const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
+          const result = await handler.rollout(entry, current, context);
+
+          if (result) {
+            performedActions[entryId] = action;
+            entry.result = result;
+          }
+
+          if (warnings.length) {
+            entry.partial = true;
+
+            return [entry, warnings];
+          }
+
+          return [entry];
+        } catch (error) {
+          const entryError = getException(error);
+          entry.partial = true;
+
+          return [entry, entryError];
+        }
+      }
+
+      case StepAction.Cleanup: {
+        const lastAction = performedActions[entryId];
+        const entry = succeededEntries[entryId];
+
+        if (!entry || lastAction !== StepAction.Rollout) {
+          return [undefined];
         }
 
-        if (warnings.length) {
-          return [entry, warnings];
-        }
+        try {
+          if (!checkAllSucceeded(entry.dependencies, succeededEntries)) {
+            throw new SkipFailedEntryDependencyError(entry.entryName);
+          }
 
-        return [entry];
+          const current = getEntry(oldEntries, entryId);
+          const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
+          const result = await handler.cleanup(entry, current, context);
+
+          if (warnings.length) {
+            entry.partial = true;
+
+            return [entry, warnings];
+          }
+
+          if (result) {
+            performedActions[entryId] = action;
+            entry.result = result;
+          }
+
+          return [entry];
+        } catch (error) {
+          const entryError = getException(error);
+          entry.partial = true;
+
+          return [entry, entryError];
+        }
       }
 
       case StepAction.Delete: {
         const entry = { ...candidate };
 
-        const context = buildContext(oldEntries, oldEntries, entry);
+        if (checkAnyFailed(entry, oldEntries, failedEntries)) {
+          throw new SkipEntryDeletionError(entry.entryName);
+        }
+
+        const context = getStepContext(force, handlers, deletableCache, oldEntries, oldEntries, warnings, entry);
 
         await handler.delete(entry, context);
 
+        performedActions[entryId] = action;
+
         if (warnings.length > 0) {
-          entry.dependencies = entry.dependencies.filter((dependencyId) => newEntries[dependencyId]);
           entry.connections = undefined;
 
           return [entry, warnings];
@@ -264,7 +341,7 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
       }
     }
   } catch (error) {
-    const entryError = error instanceof Error ? error : new Error(`${error}`);
+    const entryError = getException(error);
     const oldEntry = oldEntries[entryId];
 
     return [oldEntry, entryError];
@@ -273,33 +350,14 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
   return [undefined];
 };
 
-const applyPostAction = async <E extends EntryState<T>, T extends string>(
-  postAction: PostActionEntry<E>,
-  succeededEntries: EntryStates<E>,
-  failedEntries: EntryStates<E>,
-  errorList: Error[]
-) => {
-  const { callback, action, entry } = postAction;
-  const { entryId, dependencies } = entry;
-
-  try {
-    if (failedEntries[entryId] || (!succeededEntries[entryId] && action !== StepAction.Delete)) {
-      throw new SkipFailedEntryError(entryId);
+const checkAnyFailed = <E extends EntryState>(entry: E, entries: EntryStates<E>, failedEntries: EntryStates<E>): boolean => {
+  return getEntryDependents(entries, entry).some((dependent): boolean => {
+    if (failedEntries[dependent.entryId]) {
+      return true;
     }
 
-    if (succeededEntries[entryId] && !checkAllSucceeded(dependencies, succeededEntries)) {
-      throw new SkipFailedEntryDependencyError(entryId);
-    }
-
-    await callback();
-  } catch (error) {
-    errorList.push(error instanceof Error ? error : new Error(`${error}`));
-
-    delete succeededEntries[entryId];
-
-    failedEntries[entryId] = entry;
-    entry.partial = true;
-  }
+    return checkAnyFailed(dependent, entries, failedEntries);
+  });
 };
 
 const checkAllSucceeded = <E extends EntryState<T>, T extends string>(dependencies: string[], succeededEntries: EntryStates<E>) => {
@@ -318,8 +376,53 @@ const getEntryHandler = <E extends EntryState<T>, T extends string>(handlers: St
   const handler = handlers[entry.type];
 
   if (!handler) {
-    throw new HandlerNotFoundError(entry.type, entry.entryId);
+    throw new HandlerNotFoundError(entry.type, entry.entryName);
   }
 
   return handler;
+};
+
+const getStepContext = <E extends EntryState<T>, T extends string>(
+  force: boolean,
+  handlers: StepHandlers<E>,
+  deletableCache: Record<string, Promise<boolean> | undefined>,
+  processedEntries: EntryStates<E>,
+  completedEntries: EntryStates<E>,
+  warnings: Warning[],
+  entry: E
+): StepContext => {
+  const context: StepContext = {
+    force,
+    addWarning: (message: string) => {
+      warnings.push({ message });
+    },
+    getDependencies: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryDependencies<T>(processedEntries, entry, type);
+    },
+    getConnections: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryConnections<T>(completedEntries, entry, type);
+    },
+    getDependents: <T extends EntryState>(type?: EntryTypes<T>) => {
+      return getEntryDependents<T>(completedEntries, entry, type);
+    },
+    canDelete: (entry) => {
+      const result = deletableCache[entry.entryId];
+
+      if (result) {
+        return result;
+      }
+
+      const current = entry as unknown as E;
+
+      const entryContext = getStepContext(force, handlers, deletableCache, processedEntries, completedEntries, warnings, current);
+      const entryHandler = getEntryHandler(handlers, current);
+      const entryResult = Promise.resolve(entryHandler.deletable?.(current, entryContext) ?? true);
+
+      deletableCache[entry.entryId] = entryResult;
+
+      return entryResult;
+    }
+  };
+
+  return context;
 };

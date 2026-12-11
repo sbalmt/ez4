@@ -17,6 +17,8 @@ export const getStageHandler = (): StepHandler<StageState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -35,16 +37,16 @@ const previewResource = (candidate: StageState, current: StageState) => {
 
 const replaceResource = async (candidate: StageState, current: StageState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(StageServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(StageServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: StageState, context: StepContext): Promise<StageResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(StageServiceName, getStageName(parameters), 'creation', async (logger) => {
+  return OperationLogger.logExecution(StageServiceName, entryName, 'creation', async (logger) => {
     const stageName = getStageName(parameters);
     const apiId = getGatewayId(StageServiceName, stageName, context);
     const logGroupArn = tryGetLogGroupArn(context);
@@ -81,11 +83,11 @@ const createResource = (candidate: StageState, context: StepContext): Promise<St
 };
 
 const updateResource = (candidate: StageState, current: StageState, context: StepContext): Promise<StageResult> => {
-  const { parameters: newParameters, result } = candidate;
+  const { entryName, parameters: newParameters, result } = candidate;
 
-  return OperationLogger.logExecution(StageServiceName, getStageName(newParameters), 'updates', async (logger) => {
+  return OperationLogger.logExecution(StageServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(StageServiceName, getStageName(newParameters));
+      throw new CorruptedResourceError(StageServiceName, entryName);
     }
 
     const { parameters: oldParameters } = current;
@@ -103,11 +105,19 @@ const updateResource = (candidate: StageState, current: StageState, context: Ste
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: StageState) => {
-  const { result, parameters } = current;
+  const { entryName, result } = current;
 
   if (result) {
-    return OperationLogger.logExecution(StageServiceName, getStageName(parameters), 'deletion', async (logger) => {
+    return OperationLogger.logExecution(StageServiceName, entryName, 'deletion', async (logger) => {
       await deleteStage(logger, result.apiId, result.stageName);
     });
   }

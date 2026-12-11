@@ -11,11 +11,12 @@ export type CommonOptions = {
 };
 
 export type ImportOptions = CommonOptions & {
+  scopeId: string;
   serviceAddress: string;
 };
 
 export type DeployOptions = CommonOptions & {
-  lockId: string;
+  scopeId: string;
   concurrency?: number;
   workspacePath: string;
   imports?: Record<string, ImportOptions>;

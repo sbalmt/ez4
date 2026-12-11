@@ -42,6 +42,7 @@ export const createAuthorizer = <E extends EntryState>(
   return attachEntry<E | AuthorizerState, AuthorizerState>(state, {
     type: AuthorizerServiceType,
     entryId: authorizerId,
+    entryName: authorizerName,
     dependencies: [gatewayState.entryId, functionState.entryId, permissionState.entryId],
     parameters: {
       ...parameters,

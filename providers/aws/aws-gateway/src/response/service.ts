@@ -21,6 +21,7 @@ export const createResponse = <E extends EntryState>(
   return attachEntry<E | ResponseState, ResponseState>(state, {
     type: ResponseServiceType,
     entryId: responseId,
+    entryName: `${routeState.entryName}/${parameters.responseKey}`,
     dependencies,
     parameters
   });

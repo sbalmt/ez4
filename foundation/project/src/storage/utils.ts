@@ -2,14 +2,14 @@ import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, normalize, resolve, sep, parse } from 'node:path';
 import { existsSync } from 'node:fs';
 
-const TemporaryFolder = '.ez4';
+const TEMPORARY_FOLDER = '.ez4';
 
 export const getTemporaryPath = (workspacePath: string, filePath: string) => {
   const { dir, base } = parse(filePath);
 
   const path = normalize(dir).replaceAll(`..${sep}`, '');
 
-  return resolve(workspacePath, TemporaryFolder, path, base);
+  return resolve(workspacePath, TEMPORARY_FOLDER, path, base);
 };
 
 export const saveTemporaryFile = async (workspacePath: string, filePath: string, content: string | Buffer) => {

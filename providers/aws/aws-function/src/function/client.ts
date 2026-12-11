@@ -1,6 +1,7 @@
 import type { Arn, OperationLogLine, ResourceTags } from '@ez4/aws-common';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { LinkedVariables } from '@ez4/project/library';
+import type { BundleFiles } from '@ez4/bundler';
 
 import {
   GetFunctionCommand,
@@ -40,9 +41,10 @@ import { getDefaultVpcConfig } from './utils';
 export type CreateRequest = {
   roleArn: Arn;
   files?: string[];
-  sourceFile: string;
   functionName: string;
   handlerName: string;
+  workspacePath?: string;
+  sourceFiles: BundleFiles;
   description?: string;
   logGroup?: string;
   logLevel?: LogLevel;
@@ -78,7 +80,8 @@ export type UpdateConfigurationRequest = {
 };
 
 export type UpdateSourceCodeRequest = {
-  sourceFile: string;
+  sourceFiles: BundleFiles;
+  workspacePath?: string;
   architecture?: ArchitectureType;
   files?: string[];
 };
@@ -122,7 +125,7 @@ export const createFunction = async (logger: OperationLogLine, request: CreateRe
 
   const vpcConfig = request.vpc ? await getDefaultVpcConfig() : undefined;
 
-  const sourceFile = await getSourceZipFile(request.sourceFile, request.files);
+  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files, request.workspacePath);
   const handlerName = getSourceHandlerName(request.handlerName);
 
   const { description, memory, timeout, architecture, runtime, roleArn, logGroup, logLevel } = request;
@@ -219,7 +222,7 @@ export const updateAlias = async (logger: OperationLogLine, functionName: string
 export const updateSourceCode = async (logger: OperationLogLine, functionName: string, request: UpdateSourceCodeRequest) => {
   logger.update(`Updating source code`);
 
-  const sourceFile = await getSourceZipFile(request.sourceFile, request.files);
+  const sourceFile = await getSourceZipFile(request.sourceFiles, request.files, request.workspacePath);
 
   const { architecture } = request;
 
@@ -384,8 +387,8 @@ export const untagFunction = async (logger: OperationLogLine, functionArn: Arn, 
   );
 };
 
-const getSourceZipFile = (sourceFile: string, additionalFiles?: string[]) => {
-  return getZipBuffer(sourceFile, `main.mjs`, additionalFiles);
+const getSourceZipFile = (sourceFiles: BundleFiles, additionalFiles?: string[], workspacePath?: string) => {
+  return getZipBuffer(sourceFiles, additionalFiles, workspacePath);
 };
 
 const getSourceHandlerName = (handlerName: string) => {

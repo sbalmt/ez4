@@ -13,6 +13,7 @@ export const createOriginAccess = <E extends EntryState>(state: EntryStates<E>, 
   return attachEntry<E | AccessState, AccessState>(state, {
     type: AccessServiceType,
     entryId: accessId,
+    entryName: accessName,
     dependencies: [],
     parameters: {
       ...parameters,

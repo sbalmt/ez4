@@ -14,6 +14,8 @@ export const getClusterHandler = (): StepHandler<ClusterState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -39,7 +41,7 @@ const previewResource = (candidate: ClusterState, current: ClusterState) => {
 
 const replaceResource = async (candidate: ClusterState, current: ClusterState) => {
   if (current.result) {
-    throw new ReplaceResourceError(ClusterServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(ClusterServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
@@ -48,7 +50,7 @@ const replaceResource = async (candidate: ClusterState, current: ClusterState) =
 const createResource = (candidate: ClusterState): Promise<ClusterResult> => {
   const { clusterName } = candidate.parameters;
 
-  return OperationLogger.logExecution(ClusterServiceName, clusterName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(ClusterServiceName, candidate.entryName, 'creation', async (logger) => {
     const response = (await importCluster(logger, clusterName)) ?? (await createCluster(logger, candidate.parameters));
 
     const { clusterArn, writerEndpoint, readerEndpoint, secretArn } = response;
@@ -63,12 +65,12 @@ const createResource = (candidate: ClusterState): Promise<ClusterResult> => {
 };
 
 const updateResource = (candidate: ClusterState, current: ClusterState): Promise<ClusterResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
   const { clusterName } = parameters;
 
-  return OperationLogger.logExecution(ClusterServiceName, clusterName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(ClusterServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(ClusterServiceName, clusterName);
+      throw new CorruptedResourceError(ClusterServiceName, entryName);
     }
 
     await checkDeletionUpdates(logger, clusterName, parameters, current.parameters);
@@ -78,12 +80,20 @@ const updateResource = (candidate: ClusterState, current: ClusterState): Promise
   });
 };
 
+const rolloutResource = (_candidate: ClusterState, _current: ClusterState, _context: StepContext) => {
+  return undefined;
+};
+
+const cleanupResource = (_candidate: ClusterState, _current: ClusterState, _context: StepContext) => {
+  return undefined;
+};
+
 const deleteResource = async (current: ClusterState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
   const { clusterName, branchMode, allowDeletion } = parameters;
 
   if (result) {
-    return OperationLogger.logExecution(ClusterServiceName, clusterName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(ClusterServiceName, entryName, 'deletion', async (logger) => {
       if (!branchMode) {
         // Removal in branch mode shouldn't remove the cluster.
         return;

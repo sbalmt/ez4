@@ -16,6 +16,7 @@ export const createTopic = <E extends EntryState>(state: EntryStates<E>, paramet
   return attachEntry<E | TopicState, TopicState>(state, {
     type: TopicServiceType,
     entryId: topicId,
+    entryName: topicName,
     dependencies: [],
     parameters: {
       ...parameters,

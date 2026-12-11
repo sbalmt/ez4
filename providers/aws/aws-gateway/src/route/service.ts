@@ -22,11 +22,12 @@ export const createRoute = <E extends EntryState>(
     dependencies.push(authorizerState.entryId);
   }
 
-  const routeId = hashData(RouteServiceType, gatewayState.entryId, parameters.routePath);
+  const routeEndpoint = parameters.routePath.replaceAll(' ', '/');
 
   return attachEntry<E | RouteState, RouteState>(state, {
     type: RouteServiceType,
-    entryId: routeId,
+    entryId: hashData(RouteServiceType, gatewayState.entryId, parameters.routePath),
+    entryName: `${gatewayState.entryName}/${routeEndpoint}`,
     dependencies,
     parameters
   });

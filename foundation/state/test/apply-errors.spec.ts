@@ -19,6 +19,7 @@ describe('apply errors tests', () => {
       entryA: {
         type: TestEntryType.A,
         entryId: 'entryA',
+        entryName: 'entryA',
         dependencies: [],
         parameters: {}
       }

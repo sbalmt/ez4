@@ -9,8 +9,11 @@ const input = getInputOptions();
 try {
   if (input.command) {
     await runActionCommand(input);
+    Logger.space();
   } else {
     await helpCommand(input);
+    Logger.space();
+
     process.exit(1);
   }
 } catch (error) {
@@ -21,6 +24,8 @@ try {
   } else {
     Logger.error(`${error}`);
   }
+
+  Logger.space();
 
   process.exit(1);
 }

@@ -14,6 +14,8 @@ export const getGatewayHandler = (): StepHandler<GatewayState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -39,16 +41,16 @@ const previewResource = (candidate: GatewayState, current: GatewayState) => {
 
 const replaceResource = async (candidate: GatewayState, current: GatewayState) => {
   if (current.result) {
-    throw new ReplaceResourceError(GatewayServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(GatewayServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: GatewayState): Promise<GatewayResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(GatewayServiceName, parameters.gatewayName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(GatewayServiceName, entryName, 'creation', async (logger) => {
     if (parameters.import) {
       const { apiId, apiArn, endpoint } = await fetchGateway(logger, parameters.gatewayName);
 
@@ -70,12 +72,11 @@ const createResource = (candidate: GatewayState): Promise<GatewayResult> => {
 };
 
 const updateResource = async (candidate: GatewayState, current: GatewayState): Promise<GatewayResult> => {
-  const { result, parameters } = candidate;
-  const { gatewayName } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(GatewayServiceName, gatewayName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(GatewayServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(GatewayServiceName, gatewayName);
+      throw new CorruptedResourceError(GatewayServiceName, entryName);
     }
 
     if (!parameters.import) {
@@ -97,12 +98,19 @@ const updateResource = async (candidate: GatewayState, current: GatewayState): P
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: GatewayState) => {
-  const { result, parameters } = current;
-  const { gatewayName } = parameters;
+  const { entryName, result, parameters } = current;
 
   if (result && !parameters.import) {
-    return OperationLogger.logExecution(GatewayServiceName, gatewayName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(GatewayServiceName, entryName, 'deletion', async (logger) => {
       await deleteGateway(logger, result.apiId);
     });
   }

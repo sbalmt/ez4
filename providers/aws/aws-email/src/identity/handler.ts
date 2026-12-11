@@ -14,6 +14,8 @@ export const getIdentityHandler = (): StepHandler<IdentityState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -39,16 +41,16 @@ const previewResource = (candidate: IdentityState, current: IdentityState) => {
 
 const replaceResource = async (candidate: IdentityState, current: IdentityState) => {
   if (current.result) {
-    throw new ReplaceResourceError(IdentityServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(IdentityServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate);
 };
 
 const createResource = (candidate: IdentityState): Promise<IdentityResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
-  return OperationLogger.logExecution(IdentityServiceName, parameters.identity, 'creation', async (logger) => {
+  return OperationLogger.logExecution(IdentityServiceName, entryName, 'creation', async (logger) => {
     const { identityArn } = (await importIdentity(logger, parameters.identity)) ?? (await createIdentity(logger, parameters));
 
     return {
@@ -58,23 +60,30 @@ const createResource = (candidate: IdentityState): Promise<IdentityResult> => {
 };
 
 const updateResource = async (candidate: IdentityState, current: IdentityState) => {
-  const { result, parameters } = candidate;
-  const { identity } = parameters;
+  const { entryName, result, parameters } = candidate;
 
-  return OperationLogger.logExecution(IdentityServiceName, identity, 'updates', async (logger) => {
+  return OperationLogger.logExecution(IdentityServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(IdentityServiceName, identity);
+      throw new CorruptedResourceError(IdentityServiceName, entryName);
     }
 
     await checkTagUpdates(logger, result.identityArn, parameters, current.parameters);
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: IdentityState, context: StepContext) => {
-  const { result, parameters } = current;
+  const { entryName, result, parameters } = current;
 
   if (result && context.force) {
-    return OperationLogger.logExecution(IdentityServiceName, parameters.identity, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(IdentityServiceName, entryName, 'deletion', async (logger) => {
       await deleteIdentity(logger, parameters.identity);
     });
   }

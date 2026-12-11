@@ -129,7 +129,7 @@ describe('migration :: primary column tests', () => {
         ],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_renamed_id_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_renamed_id_pk'`,
             query: 'ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_renamed_id_pk" PRIMARY KEY ("renamed_id")'
           }
         ],
@@ -201,7 +201,7 @@ describe('migration :: primary column tests', () => {
         ],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_completely_different_name_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_completely_different_name_pk'`,
             query:
               'ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_completely_different_name_pk" PRIMARY KEY ("completely_different_name")'
           }
@@ -273,7 +273,7 @@ describe('migration :: primary column tests', () => {
         tables: [],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_replacement_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_replacement_pk'`,
             query: 'ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_replacement_pk" PRIMARY KEY ("replacement")'
           }
         ],

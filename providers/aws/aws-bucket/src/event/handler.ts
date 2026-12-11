@@ -15,6 +15,8 @@ export const getBucketEventHandler = (): StepHandler<BucketEventState> => ({
   replace: replaceResource,
   preview: previewResource,
   update: updateResource,
+  rollout: rolloutResource,
+  cleanup: cleanupResource,
   delete: deleteResource
 });
 
@@ -44,18 +46,18 @@ const previewResource = (candidate: BucketEventState, current: BucketEventState)
 
 const replaceResource = async (candidate: BucketEventState, current: BucketEventState, context: StepContext) => {
   if (current.result) {
-    throw new ReplaceResourceError(BucketEventServiceName, candidate.entryId, current.entryId);
+    throw new ReplaceResourceError(BucketEventServiceName, candidate.entryName, current.entryName);
   }
 
   return createResource(candidate, context);
 };
 
 const createResource = (candidate: BucketEventState, context: StepContext): Promise<BucketEventResult> => {
-  const { parameters } = candidate;
+  const { entryName, parameters } = candidate;
 
   const bucketName = getBucketName(BucketEventServiceName, 'bucket', context);
 
-  return OperationLogger.logExecution(BucketEventServiceName, bucketName, 'creation', async (logger) => {
+  return OperationLogger.logExecution(BucketEventServiceName, entryName, 'creation', async (logger) => {
     const events = parameters.eventGetters.map((getEvent) => getEvent(context));
 
     const { functionArns } = await attachEventNotifications(logger, bucketName, events);
@@ -68,13 +70,13 @@ const createResource = (candidate: BucketEventState, context: StepContext): Prom
 };
 
 const updateResource = (candidate: BucketEventState, _current: BucketEventState, context: StepContext): Promise<BucketEventResult> => {
-  const { result, parameters } = candidate;
+  const { entryName, result, parameters } = candidate;
 
   const bucketName = getBucketName(BucketEventServiceName, 'bucket', context);
 
-  return OperationLogger.logExecution(BucketEventServiceName, bucketName, 'updates', async (logger) => {
+  return OperationLogger.logExecution(BucketEventServiceName, entryName, 'updates', async (logger) => {
     if (!result) {
-      throw new CorruptedResourceError(BucketEventServiceName, bucketName);
+      throw new CorruptedResourceError(BucketEventServiceName, entryName);
     }
 
     const events = parameters.eventGetters.map((getEvent) => getEvent(context));
@@ -88,13 +90,21 @@ const updateResource = (candidate: BucketEventState, _current: BucketEventState,
   });
 };
 
+const rolloutResource = () => {
+  return undefined;
+};
+
+const cleanupResource = () => {
+  return undefined;
+};
+
 const deleteResource = async (current: BucketEventState) => {
-  const { result } = current;
+  const { entryName, result } = current;
 
   if (result) {
     const { bucketName } = result;
 
-    return OperationLogger.logExecution(BucketEventServiceName, bucketName, 'deletion', async (logger) => {
+    return OperationLogger.logExecution(BucketEventServiceName, entryName, 'deletion', async (logger) => {
       await detachEventNotifications(logger, bucketName);
     });
   }
