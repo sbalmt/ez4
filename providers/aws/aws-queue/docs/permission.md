@@ -12,6 +12,7 @@ Ensure the user performing deployments has the permissions below:
       "Action": [
         "sqs:GetQueueUrl",
         "sqs:CreateQueue",
+        "sqs:GetQueueAttributes",
         "sqs:SetQueueAttributes",
         "sqs:DeleteQueue",
         "sqs:TagQueue",

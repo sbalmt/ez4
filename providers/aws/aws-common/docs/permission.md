@@ -11,6 +11,12 @@ Ensure the user performing deployments has the permissions below:
       "Effect": "Allow",
       "Action": ["s3:CreateBucket", "s3:PutObject", "s3:GetObject"],
       "Resource": ["arn:aws:s3:::ez4-*"]
+    },
+    {
+      "Sid": "LockManagement",
+      "Effect": "Allow",
+      "Action": ["dynamodb:CreateTable", "dynamodb:DescribeTable", "dynamodb:PutItem", "dynamodb:DeleteItem"],
+      "Resource": ["arn:aws:dynamodb:*:{account-id}:table/ez4-*"]
     }
   ]
 }
