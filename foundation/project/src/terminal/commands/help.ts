@@ -34,20 +34,19 @@ const HELP_LINES = [
   '  --reset            Reset local resources when serving, running, or testing',
   '  --debug            Enable debug mode for all provider resources',
   '  --force            Force deployment or destruction of resources',
-  '  --local            Use local options when serving or testing',
-  ''
+  '  --local            Use local options when serving or testing'
 ];
 
 export const helpCommand = async (input: InputOptions) => {
   const project = await tryLoadProject(input.project);
 
-  HELP_LINES.forEach((line) => Logger.log(line));
-
-  await generatorsHelp(input, project);
-
   if (warnUnsupportedFlags(input)) {
     Logger.space();
   }
+
+  HELP_LINES.forEach((line) => Logger.log(line));
+
+  await generatorsHelp(input, project);
 };
 
 const generatorsHelp = async (input: InputOptions, project: LoadedProjectOptions) => {
@@ -75,7 +74,7 @@ const generatorsHelp = async (input: InputOptions, project: LoadedProjectOptions
 
   if (helpLines.length) {
     Logger.log(LogFormat.toBold('Generators:'));
+
     helpLines.forEach((line) => Logger.log(line));
-    Logger.space();
   }
 };

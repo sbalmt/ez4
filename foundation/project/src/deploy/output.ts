@@ -49,7 +49,5 @@ export const reportResourcesOutput = (state: EntryStates) => {
     for (const label in outputs) {
       Logger.log(`${LogFormat.toBold(label)}: ${outputs[label]}`);
     }
-
-    Logger.space();
   }
 };
