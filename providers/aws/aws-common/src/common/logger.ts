@@ -1,7 +1,6 @@
 import type { DynamicLogLine } from '@ez4/logger';
 
 import { DynamicLogger, LogFormat, LogColor, Logger as ProjectLogger } from '@ez4/logger';
-import { finished } from 'node:stream';
 
 export type OperationLogLine = {
   update: (message: string) => void;
