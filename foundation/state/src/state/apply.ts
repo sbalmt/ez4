@@ -97,7 +97,7 @@ export const applySteps = async <E extends EntryState>(
       if (entry) {
         allNewEntries[entry.entryId] = entry;
 
-        if (!issues) {
+        if (!(issues instanceof Error)) {
           succeededEntries[entry.entryId] = entry;
         } else {
           delete succeededEntries[entry.entryId];
@@ -118,11 +118,35 @@ export const applySteps = async <E extends EntryState>(
   return {
     errors: errorList,
     warnings: warningList,
-    result: {
+    result: removeDanglingReferences({
       ...succeededEntries,
       ...failedEntries
-    }
+    })
   };
+};
+
+const removeDanglingReferences = <E extends EntryState>(entries: EntryStates<E>) => {
+  const result: EntryStates<E> = {};
+
+  for (const entryId in entries) {
+    const entry = entries[entryId];
+
+    if (!entry) {
+      continue;
+    }
+
+    const { dependencies, connections } = entry;
+
+    result[entryId] = {
+      ...entry,
+      dependencies: dependencies.filter((dependencyId) => !!entries[dependencyId]),
+      ...(connections && {
+        connections: connections?.filter((connectionId) => !!entries[connectionId])
+      })
+    };
+  }
+
+  return result;
 };
 
 const applyPendingStep = async <E extends EntryState<T>, T extends string>(
@@ -208,15 +232,15 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
         const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
         const result = await handler.update(entry, current, context);
 
+        if (result) {
+          performedActions[entryId] = action;
+          entry.result = result;
+        }
+
         if (warnings.length) {
           entry.partial = true;
 
           return [entry, warnings];
-        }
-
-        if (result) {
-          performedActions[entryId] = action;
-          entry.result = result;
         }
 
         return [entry];
@@ -239,15 +263,15 @@ const applyPendingStep = async <E extends EntryState<T>, T extends string>(
           const context = getStepContext(force, handlers, deletableCache, succeededEntries, newEntries, warnings, entry);
           const result = await handler.rollout(entry, current, context);
 
+          if (result) {
+            performedActions[entryId] = action;
+            entry.result = result;
+          }
+
           if (warnings.length) {
             entry.partial = true;
 
             return [entry, warnings];
-          }
-
-          if (result) {
-            performedActions[entryId] = action;
-            entry.result = result;
           }
 
           return [entry];

@@ -1,7 +1,7 @@
 import type { EntryStates, StepHandlers } from '@ez4/state';
 import type { TestEntryState } from './common/entry';
 
-import { planSteps, applySteps, SkipEntryDeletionError } from '@ez4/state';
+import { planSteps, applySteps } from '@ez4/state';
 import { ok, equal, deepEqual } from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 
@@ -41,10 +41,10 @@ describe('apply warnings tests', () => {
 
     const { result, warnings, errors } = await applySteps(steps, newState, baseState, { handlers });
 
-    equal(rolloutHandler.mock.callCount(), 0);
-    equal(cleanupHandler.mock.callCount(), 0);
+    equal(rolloutHandler.mock.callCount(), 1);
+    equal(cleanupHandler.mock.callCount(), 1);
 
-    equal(result.entryA?.result, undefined);
+    deepEqual(result.entryA?.result, { type: 'cleaned' });
     ok(result.entryA?.partial);
 
     deepEqual(warnings, [{ message: 'update incomplete' }]);
@@ -53,7 +53,10 @@ describe('apply warnings tests', () => {
   });
 
   it('assert :: rollout warning', async () => {
+    ok(baseState.entryA);
+
     const unrelatedDeleteHandler = mock.fn(commonStepHandler.delete);
+    const cleanupHandler = mock.fn(commonStepHandler.cleanup);
 
     const handlers: StepHandlers<TestEntryState> = {
       [TestEntryType.A]: {
@@ -61,7 +64,8 @@ describe('apply warnings tests', () => {
         rollout: (candidate, current, context) => {
           context.addWarning('rollout incomplete');
           return commonStepHandler.rollout(candidate, current, context);
-        }
+        },
+        cleanup: cleanupHandler
       },
       [TestEntryType.B]: {
         ...commonStepHandler,
@@ -80,15 +84,23 @@ describe('apply warnings tests', () => {
       }
     };
 
-    const newState = { ...baseState };
+    const newState = {
+      ...baseState,
+      entryA: {
+        ...baseState.entryA,
+        connections: ['entryB']
+      }
+    };
 
     const steps = await planSteps(newState, oldState, { handlers });
 
     const { result, warnings, errors } = await applySteps(steps, newState, oldState, { handlers });
 
+    equal(cleanupHandler.mock.callCount(), 1);
     equal(unrelatedDeleteHandler.mock.callCount(), 1);
 
     equal(result.entryB, undefined);
+    deepEqual(result.entryA?.connections, []);
     ok(result.entryA?.partial);
 
     deepEqual(warnings, [{ message: 'rollout incomplete' }]);
@@ -152,15 +164,18 @@ describe('apply warnings tests', () => {
 
     const { result, warnings, errors } = await applySteps(steps, undefined, oldState, { handlers });
 
-    equal(deleteHandler.mock.callCount(), 0);
+    equal(deleteHandler.mock.callCount(), 1);
 
-    deepEqual(result.entryA, oldState.entryA);
-    deepEqual(result.entryB?.dependencies, ['entryA']);
+    equal(result.entryA, undefined);
+    deepEqual(result.entryB?.dependencies, []);
 
     deepEqual(warnings, [{ message: 'deletion denied' }]);
 
-    equal(errors.length, 1);
+    equal(errors.length, 0);
 
-    ok(errors[0] instanceof SkipEntryDeletionError);
+    const retrySteps = await planSteps(undefined, result, { handlers });
+
+    equal(retrySteps.length, 1);
+    equal(retrySteps[0]?.entryId, 'entryB');
   });
 });
