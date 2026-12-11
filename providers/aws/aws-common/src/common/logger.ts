@@ -1,6 +1,7 @@
 import type { DynamicLogLine } from '@ez4/logger';
 
 import { DynamicLogger, LogFormat, LogColor, Logger as ProjectLogger } from '@ez4/logger';
+import { finished } from 'node:stream';
 
 export type OperationLogLine = {
   update: (message: string) => void;
@@ -73,7 +74,7 @@ export namespace OperationLogger {
 
       finishLogLine(
         token,
-        `${skipReason ? '🟨 Skipped' : '✅ Finished'} ${LogFormat.toBold(resource)} ${operation} ` +
+        `${skipReason ? '🟨 Skipping' : '✅ Finished'} ${LogFormat.toBold(resource)} ${operation} ` +
           LogFormat.toColor(LogColor.BrightBlack, `[${serviceName}${skipReason ? `: ${skipReason}` : ''}]`)
       );
 
