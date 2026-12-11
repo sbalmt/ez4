@@ -1213,7 +1213,7 @@ describe('migration :: update column tests', () => {
         ],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_enumerable_renamed_ck'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_enumerable_renamed_ck'`,
             query: `ALTER TABLE IF EXISTS "table" RENAME CONSTRAINT "table_enumerable_ck" TO "table_enumerable_renamed_ck"`
           }
         ],

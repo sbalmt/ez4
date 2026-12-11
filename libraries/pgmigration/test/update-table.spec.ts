@@ -90,18 +90,18 @@ describe('migration :: update table tests', () => {
         ],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'renamed_table_column_b_ck'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'renamed_table'::regclass AND "conname" = 'renamed_table_column_b_ck'`,
             query: 'ALTER TABLE IF EXISTS "renamed_table" RENAME CONSTRAINT "table_column_b_ck" TO "renamed_table_column_b_ck"'
           },
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'renamed_table_id_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'renamed_table'::regclass AND "conname" = 'renamed_table_id_pk'`,
             query: 'ALTER TABLE IF EXISTS "renamed_table" RENAME CONSTRAINT "table_id_pk" TO "renamed_table_id_pk"'
           }
         ],
         validations: [],
         relations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'renamed_table_relation_fk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'renamed_table'::regclass AND "conname" = 'renamed_table_relation_fk'`,
             query: 'ALTER TABLE IF EXISTS "renamed_table" RENAME CONSTRAINT "table_relation_fk" TO "renamed_table_relation_fk"'
           }
         ],

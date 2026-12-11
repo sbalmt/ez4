@@ -134,7 +134,7 @@ describe('migration :: create index tests', () => {
       ],
       constraints: [
         {
-          check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_index_pk'`,
+          check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_index_pk'`,
           query: 'ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_index_pk" PRIMARY KEY ("column_a", "column_b")'
         }
       ],
@@ -274,7 +274,7 @@ describe('migration :: create index tests', () => {
         tables: [],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_index_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_index_pk'`,
             query: `ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_index_pk" PRIMARY KEY ("column")`
           }
         ],
@@ -415,7 +415,7 @@ describe('migration :: create index tests', () => {
         tables: [],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'table_index_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'table'::regclass AND "conname" = 'table_index_pk'`,
             query: `ALTER TABLE IF EXISTS "table" ADD CONSTRAINT "table_index_pk" PRIMARY KEY ("column_a", "column_b")`
           }
         ],
@@ -616,7 +616,7 @@ describe('migration :: create index tests', () => {
         ],
         constraints: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "conname" = 'renamed_table_index_pk'`,
+            check: `SELECT 1 FROM "pg_constraint" WHERE "conrelid" = 'renamed_table'::regclass AND "conname" = 'renamed_table_index_pk'`,
             query: 'ALTER TABLE IF EXISTS "renamed_table" ADD CONSTRAINT "renamed_table_index_pk" PRIMARY KEY ("column")'
           }
         ],

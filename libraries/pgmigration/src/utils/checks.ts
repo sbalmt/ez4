@@ -13,12 +13,13 @@ export const getCheckDatabaseExistsQuery = (builder: SqlBuilder, database: strin
   return query;
 };
 
-export const getCheckConstraintExistsQuery = (builder: SqlBuilder, name: string) => {
+export const getCheckConstraintExistsQuery = (builder: SqlBuilder, table: string, name: string) => {
   const [query] = builder
     .select()
     .rawColumn(1)
     .from('pg_constraint')
     .where({
+      conrelid: builder.rawValue(`${builder.rawString(table).build()}::regclass`),
       conname: builder.rawString(name)
     })
     .build();
@@ -47,7 +48,7 @@ export const getCheckColumnExistsQuery = (builder: SqlBuilder, table: string, co
   return query;
 };
 
-export const getCheckConstraintInvalidQuery = (builder: SqlBuilder, name: string) => {
+export const getCheckConstraintInvalidQuery = (builder: SqlBuilder, table: string, name: string) => {
   const [query] = builder
     .select()
     .rawColumn(1)
@@ -58,6 +59,7 @@ export const getCheckConstraintInvalidQuery = (builder: SqlBuilder, name: string
           .from('pg_constraint')
           .rawColumn(1)
           .where({
+            conrelid: builder.rawValue(`${builder.rawString(table).build()}::regclass`),
             convalidated: builder.rawValue('true'),
             conname: builder.rawString(name)
           })
@@ -68,12 +70,13 @@ export const getCheckConstraintInvalidQuery = (builder: SqlBuilder, name: string
   return query;
 };
 
-export const getCheckConstraintValidQuery = (builder: SqlBuilder, name: string) => {
+export const getCheckConstraintValidQuery = (builder: SqlBuilder, table: string, name: string) => {
   const [query] = builder
     .select()
     .rawColumn(1)
     .from('pg_constraint')
     .where({
+      conrelid: builder.rawValue(`${builder.rawString(table).build()}::regclass`),
       convalidated: builder.rawValue('true'),
       conname: builder.rawString(name)
     })
