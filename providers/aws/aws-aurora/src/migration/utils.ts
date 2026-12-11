@@ -16,9 +16,10 @@ export const getMigrationResult = (serviceName: string, resourceId: string, cont
     throw new IncompleteResourceError(serviceName, resourceId, 'result');
   }
 
-  const { clusterArn, secretArn } = resource.result;
+  const { clusterArn, secretArn, oldRepository } = resource.result;
 
   return {
+    oldRepository,
     clusterArn,
     secretArn
   };

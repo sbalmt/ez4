@@ -102,9 +102,12 @@ const updateResource = (candidate: IntegrityState, current: IntegrityState, cont
       return result;
     }
 
+    const { oldRepository } = getMigrationResult(IntegrityServiceName, 'integrity', context);
+
     return {
       ...result,
-      integrityHash: newIntegrityHash
+      integrityHash: newIntegrityHash,
+      oldRepository
     };
   });
 };
@@ -130,8 +133,10 @@ const rolloutResource = (
 
     const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
 
-    const repository = parameters.getRepository();
-    const steps = getUpdateStepQueries(repository, {});
+    const newRepository = parameters.getRepository();
+    const oldRepository = result.oldRepository ?? {};
+
+    const steps = getUpdateStepQueries(newRepository, oldRepository);
 
     await validateChanges(logger, {
       queries: [...steps.prepare.validations, ...steps.rollout.validations],
@@ -144,7 +149,7 @@ const rolloutResource = (
   });
 };
 
-const cleanupResource = (candidate: IntegrityState, _current: IntegrityState, context: StepContext): Promise<void> => {
+const cleanupResource = (candidate: IntegrityState, _current: IntegrityState, context: StepContext): Promise<IntegrityResult> => {
   const { entryName, parameters, result } = candidate;
 
   const database = parameters.getDatabase();
@@ -157,7 +162,7 @@ const cleanupResource = (candidate: IntegrityState, _current: IntegrityState, co
     const { clusterArn, secretArn } = getMigrationResult(IntegrityServiceName, 'integrity', context);
 
     const repository = parameters.getRepository();
-    const steps = getUpdateStepQueries(repository, {});
+    const steps = getUpdateStepQueries(repository, result.oldRepository ?? {});
 
     await validateChanges(logger, {
       queries: steps.cleanup.validations,
@@ -165,6 +170,11 @@ const cleanupResource = (candidate: IntegrityState, _current: IntegrityState, co
       secretArn,
       database
     });
+
+    return {
+      ...result,
+      oldRepository: undefined
+    };
   });
 };
 

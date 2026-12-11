@@ -12,6 +12,7 @@ export type IntegrityParameters = {
 
 export type IntegrityResult = {
   integrityHash: string;
+  oldRepository?: PgTableRepository;
   database: string;
 };
 
