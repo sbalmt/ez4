@@ -51,10 +51,17 @@ export const getCheckConstraintInvalidQuery = (builder: SqlBuilder, name: string
   const [query] = builder
     .select()
     .rawColumn(1)
-    .from('pg_constraint')
     .where({
-      convalidated: builder.rawValue('false'),
-      conname: builder.rawString(name)
+      NOT: {
+        exists: builder
+          .select()
+          .from('pg_constraint')
+          .rawColumn(1)
+          .where({
+            convalidated: builder.rawValue('true'),
+            conname: builder.rawString(name)
+          })
+      }
     })
     .build();
 

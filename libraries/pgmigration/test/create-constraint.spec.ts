@@ -59,7 +59,7 @@ describe('migration :: create constraint tests', () => {
       ],
       validations: [
         {
-          check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_ck'`,
+          check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_ck')`,
           retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_ck"' || '%') LIMIT 1`,
           name: 'table_column_ck'
         }
@@ -121,7 +121,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_status_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_status_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_status_ck"' || '%') LIMIT 1`,
             name: 'table_status_ck'
           }
@@ -207,7 +207,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_tmp_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_tmp_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_tmp_ck"' || '%') LIMIT 1`,
             name: 'table_column_ck'
           }
@@ -276,7 +276,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_tmp_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_tmp_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_tmp_ck"' || '%') LIMIT 1`,
             name: 'table_column_ck'
           }
@@ -345,7 +345,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_tmp_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_tmp_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_tmp_ck"' || '%') LIMIT 1`,
             name: 'table_column_ck'
           }
@@ -414,7 +414,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_tmp_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_tmp_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_tmp_ck"' || '%') LIMIT 1`,
             name: 'table_column_ck'
           }
@@ -478,7 +478,7 @@ describe('migration :: create constraint tests', () => {
         ],
         validations: [
           {
-            check: `SELECT 1 FROM "pg_constraint" WHERE "convalidated" = false AND "conname" = 'table_column_tmp_ck'`,
+            check: `SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM "pg_constraint" WHERE "convalidated" = true AND "conname" = 'table_column_tmp_ck')`,
             retry: `SELECT 1 FROM "pg_stat_activity" WHERE "state" = 'active' AND ("query" LIKE 'ALTER TABLE' || '%' AND "query" LIKE '%' || '"table_column_tmp_ck"' || '%') LIMIT 1`,
             name: 'table_column_ck'
           }
