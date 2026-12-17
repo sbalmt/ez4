@@ -42,4 +42,11 @@ describe('database scalability errors', () => {
     ok(error1 instanceof InvalidServicePropertyError);
     deepEqual(error1.propertyName, 'invalid_property');
   });
+
+  it('assert :: invalid replica count', () => {
+    const [error1] = parseFile('invalid-scalability-replicas', 1);
+
+    ok(error1 instanceof InvalidServicePropertyError);
+    deepEqual(error1.propertyName, 'replicas');
+  });
 });

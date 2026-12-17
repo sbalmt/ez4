@@ -10,6 +10,12 @@ export class UnsupportedRelationError extends Error {
   }
 }
 
+export class UnsupportedReplicasError extends Error {
+  constructor() {
+    super(`DynamoDB doesn't support read replicas.`);
+  }
+}
+
 export class UnsupportedTransactionModeError extends Error {
   constructor(public mode: string) {
     super(`DynamoDB doesn't support the '${mode}' transaction mode.`);

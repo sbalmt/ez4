@@ -76,8 +76,11 @@ Minimum and maximum capacity requested from the provider.
 scalability: Database.UseScalability<{
   minCapacity: 0;
   maxCapacity: 2;
+  replicas: 2;
 }>;
 ```
+
+The property `replicas` is optional and defaults to `0`.
 
 #### Engine
 
@@ -98,7 +101,6 @@ options: object;
 ```
 
 > Available options vary by the selected engine and the options exposed by its database provider. See the [database engine](./database-engine.md) documentation for details.
-
 
 #### Services (optional)
 

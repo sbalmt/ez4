@@ -1,5 +1,6 @@
 import type { PrepareResourceEvent, ServiceEvent } from '@ez4/project/library';
 
+import { linkEntryDependency } from '@ez4/state';
 import { getDatabaseName } from '@ez4/pgclient/utils';
 import { getTableRepository } from '@ez4/pgclient/library';
 import { PaginationMode } from '@ez4/database';
@@ -9,7 +10,7 @@ import { createInstance } from '../instance/service';
 import { createMigration } from '../migration/service';
 import { createIntegrity } from '../integrity/service';
 import { getClusterName, getInstanceName, isAuroraService } from './utils';
-import { UnsupportedPaginationModeError } from './errors';
+import { InvalidReplicaCountError, UnsupportedPaginationModeError } from './errors';
 import { prepareLinkedClient } from './client';
 
 export const prepareLinkedServices = (event: ServiceEvent) => {
@@ -31,6 +32,12 @@ export const prepareDatabaseServices = (event: PrepareResourceEvent) => {
 
   const { engine, scalability } = service;
 
+  const replicaCount = scalability?.replicas ?? 0;
+
+  if (replicaCount > 15) {
+    throw new InvalidReplicaCountError(replicaCount);
+  }
+
   if (engine.paginationMode === PaginationMode.Cursor) {
     throw new UnsupportedPaginationModeError(engine.paginationMode);
   }
@@ -41,14 +48,31 @@ export const prepareDatabaseServices = (event: PrepareResourceEvent) => {
     tags: options.tags,
     enableInsights: true,
     enableHttp: true,
-    scalability
+    scalability: scalability && {
+      minCapacity: scalability.minCapacity,
+      maxCapacity: scalability.maxCapacity
+    }
   });
 
+  const instanceName = getInstanceName(service, options);
+
   const instanceState = createInstance(state, clusterState, {
-    instanceName: getInstanceName(service, options),
     branchMode: !!options.branchName,
-    tags: options.tags
+    tags: options.tags,
+    instanceName
   });
+
+  if (!options.branchName) {
+    for (let replica = 1; replica <= replicaCount; replica++) {
+      const replicaState = createInstance(state, clusterState, {
+        instanceName: `${instanceName}-${replica}`,
+        tags: options.tags,
+        branchMode: false
+      });
+
+      linkEntryDependency(state, replicaState.entryId, instanceState.entryId);
+    }
+  }
 
   const migrationState = createMigration(state, clusterState, instanceState, {
     repository: getTableRepository(service.tables),

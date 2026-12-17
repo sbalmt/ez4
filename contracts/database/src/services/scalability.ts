@@ -11,4 +11,9 @@ export interface DatabaseScalability {
    * Maximum scalability threshold.
    */
   maxCapacity: number;
+
+  /**
+   * Number of replicas to provision.
+   */
+  replicas?: number;
 }
