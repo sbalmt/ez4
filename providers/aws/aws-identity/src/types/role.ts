@@ -8,6 +8,7 @@ export type PrincipalAccount = {
 
 export type RoleStatementCondition = {
   StringEquals?: Record<string, string>;
+  Bool?: Record<string, string>;
 };
 
 export type RoleStatement = {
