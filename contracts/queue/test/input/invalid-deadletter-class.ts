@@ -3,7 +3,7 @@ import type { Queue } from '@ez4/queue';
 type TestMessage = {};
 
 // Concrete class is not allowed.
-class TestDeadLetter implements Queue.DeadLetter {
+class TestDeadLetter {
   maxAttempts!: 10;
 }
 

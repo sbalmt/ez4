@@ -1,10 +1,11 @@
-import type { ConnectResourceEvent, DeployOptions, PrepareResourceEvent, ServiceEvent } from '@ez4/project/library';
+import type { ConnectResourceEvent, DeployOptions, EventContext, PrepareResourceEvent, ServiceEvent } from '@ez4/project/library';
 import type { QueueService } from '@ez4/queue/library';
 import type { EntryStates } from '@ez4/state';
 
 import { isQueueService } from '@ez4/queue/library';
 
 import { createQueue } from '../queue/service';
+import { getQueueState } from '../queue/utils';
 import { connectSubscriptions, prepareSubscriptions } from './subscription';
 import { getDeadLetterQueueName, getQueueName } from './utils';
 import { prepareLinkedClient } from './client';
@@ -56,6 +57,7 @@ export const connectServices = (event: ConnectResourceEvent) => {
   const { state, service, options, context } = event;
 
   if (isQueueService(service)) {
+    connectDeadLetterQueue(service, options, context);
     connectSubscriptions(state, service, options, context);
   }
 };
@@ -63,7 +65,7 @@ export const connectServices = (event: ConnectResourceEvent) => {
 const getDeadLetterQueue = (state: EntryStates, service: QueueService, options: DeployOptions) => {
   const { fifoMode, deadLetter } = service;
 
-  if (!deadLetter) {
+  if (!deadLetter || deadLetter.service) {
     return undefined;
   }
 
@@ -78,4 +80,17 @@ const getDeadLetterQueue = (state: EntryStates, service: QueueService, options: 
   });
 
   return queueState;
+};
+
+const connectDeadLetterQueue = (service: QueueService, options: DeployOptions, context: EventContext) => {
+  const deadLetterService = service.deadLetter?.service;
+
+  if (deadLetterService) {
+    const sourceState = getQueueState(context, service.name, options);
+    const targetState = getQueueState(context, deadLetterService, options);
+
+    if (!sourceState.dependencies.includes(targetState.entryId)) {
+      sourceState.dependencies.push(targetState.entryId);
+    }
+  }
 };

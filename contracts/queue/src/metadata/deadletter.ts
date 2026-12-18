@@ -6,6 +6,7 @@ import type { QueueDeadLetter } from './types';
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
+  getLinkedServiceObject,
   getModelMembers,
   getObjectMembers,
   getReferenceType,
@@ -22,15 +23,21 @@ export const isQueueDeadLetterDeclaration = (type: TypeModel) => {
   return hasHeritageType(type, 'Queue.DeadLetter');
 };
 
-export const getQueueDeadLetterMetadata = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
+export const getQueueDeadLetterMetadata = (
+  type: AllType,
+  parent: TypeModel,
+  reflection: ReflectionTypes,
+  errorList: Error[],
+  workspacePath?: string
+) => {
   if (!isTypeReference(type)) {
-    return getDeadLetterType(type, parent, errorList);
+    return getDeadLetterType(type, parent, reflection, errorList, workspacePath);
   }
 
   const declaration = getReferenceType(type, reflection);
 
   if (declaration) {
-    return getDeadLetterType(declaration, parent, errorList);
+    return getDeadLetterType(declaration, parent, reflection, errorList, workspacePath);
   }
 
   return undefined;
@@ -40,9 +47,9 @@ const isCompleteDeadLetter = (type: Incomplete<QueueDeadLetter>): type is QueueD
   return isObjectWith(type, ['maxAttempts']);
 };
 
-const getDeadLetterType = (type: AllType, parent: TypeModel, errorList: Error[]) => {
+const getDeadLetterType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[], workspacePath?: string) => {
   if (isTypeObject(type)) {
-    return getTypeFromMembers(type, parent, getObjectMembers(type), errorList);
+    return getTypeFromMembers(type, parent, getObjectMembers(type), reflection, errorList, workspacePath);
   }
 
   if (!isModelDeclaration(type)) {
@@ -55,10 +62,17 @@ const getDeadLetterType = (type: AllType, parent: TypeModel, errorList: Error[])
     return undefined;
   }
 
-  return getTypeFromMembers(type, parent, getModelMembers(type), errorList);
+  return getTypeFromMembers(type, parent, getModelMembers(type), reflection, errorList, workspacePath);
 };
 
-const getTypeFromMembers = (type: TypeObject | TypeModel, parent: TypeModel, members: MemberType[], errorList: Error[]) => {
+const getTypeFromMembers = (
+  type: TypeObject | TypeModel,
+  parent: TypeModel,
+  members: MemberType[],
+  reflection: ReflectionTypes,
+  errorList: Error[],
+  workspacePath?: string
+) => {
   const deadLetter: Incomplete<QueueDeadLetter> = {};
   const properties = new Set(['maxAttempts']);
 
@@ -75,6 +89,11 @@ const getTypeFromMembers = (type: TypeObject | TypeModel, parent: TypeModel, mem
 
       case 'retention': {
         deadLetter[member.name] = getPropertyNumber(member);
+        break;
+      }
+
+      case 'service': {
+        deadLetter[member.name] = getLinkedServiceObject(member, reflection, errorList, workspacePath)?.reference;
         break;
       }
 
