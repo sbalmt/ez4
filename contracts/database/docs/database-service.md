@@ -70,7 +70,7 @@ tables: [
 
 #### Scalability
 
-Minimum and maximum capacity requested from the provider.
+Capacity and replica count requested from the provider.
 
 ```ts
 scalability: Database.UseScalability<{
@@ -80,7 +80,12 @@ scalability: Database.UseScalability<{
 }>;
 ```
 
-The property `replicas` is optional and defaults to `0`.
+- `minCapacity` sets the minimum capacity available to the database.
+- `maxCapacity` sets the maximum capacity the database can scale to.
+- `replicas` sets the number of read replicas to provision. It is optional,
+  must be a non-negative integer, and defaults to `0`.
+
+Replica support is provider-specific.
 
 #### Engine
 

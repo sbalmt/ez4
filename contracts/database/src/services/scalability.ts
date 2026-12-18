@@ -13,7 +13,8 @@ export interface DatabaseScalability {
   maxCapacity: number;
 
   /**
-   * Number of replicas to provision.
+   * Number of read replicas to provision.
+   * Defaults to 0. Support depends on the database provider.
    */
   replicas?: number;
 }
