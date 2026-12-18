@@ -34,14 +34,20 @@ describe('topic client', { timeout: 90000 }, () => {
 
     const { topicArn } = resultResource.result;
 
-    topicClient = Client.make(topicArn, {
-      type: SchemaType.Object,
-      properties: {
-        test: {
-          type: SchemaType.String
+    topicClient = Client.make(
+      topicArn,
+      {
+        type: SchemaType.Object,
+        properties: {
+          test: {
+            type: SchemaType.String
+          }
         }
+      },
+      {
+        versionId: 'test-version'
       }
-    });
+    );
 
     lastState = result;
   });
