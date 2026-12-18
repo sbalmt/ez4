@@ -1,9 +1,16 @@
 import { ok, equal, deepEqual } from 'assert/strict';
 import { describe, it } from 'node:test';
 
-import { IncompleteDeadLetterError, IncorrectDeadLetterTypeError, InvalidDeadLetterTypeError } from '@ez4/queue/library';
 import { InvalidServicePropertyError } from '@ez4/common/library';
 import { registerTriggers } from '@ez4/queue/library';
+
+import {
+  IncompleteDeadLetterError,
+  IncorrectDeadLetterModeError,
+  IncorrectDeadLetterTypeError,
+  InvalidDeadLetterReferenceError,
+  InvalidDeadLetterTypeError
+} from '@ez4/queue/library';
 
 import { parseFile } from './common/parser';
 
@@ -37,5 +44,17 @@ describe('queue dead-letter metadata errors', () => {
 
     ok(error instanceof InvalidServicePropertyError);
     equal(error.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid dead-letter (self reference)', () => {
+    const [error] = parseFile('invalid-deadletter-self', 1);
+
+    ok(error instanceof InvalidDeadLetterReferenceError);
+  });
+
+  it('assert :: invalid dead-letter (FIFO mode)', () => {
+    const [error] = parseFile('invalid-deadletter-fifo', 1);
+
+    ok(error instanceof IncorrectDeadLetterModeError);
   });
 });

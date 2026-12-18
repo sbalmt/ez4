@@ -14,7 +14,8 @@ import {
   UnsupportedParametersModeError,
   UnsupportedOrderModeError,
   UnsupportedRelationError,
-  UnsupportedLockModeError
+  UnsupportedLockModeError,
+  UnsupportedReplicasError
 } from './errors';
 
 import { getTableName } from '../utils/table';
@@ -42,6 +43,10 @@ export const prepareDatabaseServices = (event: PrepareResourceEvent) => {
   }
 
   const { engine, scalability } = service;
+
+  if (scalability?.replicas) {
+    throw new UnsupportedReplicasError();
+  }
 
   if (engine.parametersMode !== ParametersMode.OnlyIndex) {
     throw new UnsupportedParametersModeError(engine.parametersMode);

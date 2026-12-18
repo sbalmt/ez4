@@ -17,7 +17,12 @@ type SnsCache = {
 let SNS_CACHE: Promise<SnsCache> | undefined;
 
 export namespace Client {
-  export const make = <T extends Topic.Event>(topicArn: string, eventSchema: EventSchema, fifoMode?: Topic.FifoMode<T>): SnsClient<T> => {
+  export type Parameters<T extends Topic.Event> = {
+    fifoMode?: Topic.FifoMode<T>;
+    versionId: string;
+  };
+
+  export const make = <T extends Topic.Event>(topicArn: string, eventSchema: EventSchema, parameters: Parameters<T>): SnsClient<T> => {
     return new (class {
       async publishEvent(event: T) {
         const [payload, { snsClient, PublishCommand }] = await Promise.all([getJsonStringEvent(event, eventSchema), getSnsClient()]);
@@ -28,12 +33,16 @@ export namespace Client {
           new PublishCommand({
             TargetArn: topicArn,
             Message: payload,
-            ...(fifoMode && {
-              ...getFifoParameters(event, fifoMode)
+            ...(parameters.fifoMode && {
+              ...getFifoParameters(event, parameters.fifoMode)
             }),
             MessageAttributes: {
               ['EZ4.TRACE_ID']: {
                 StringValue: traceId ?? getRandomUUID(),
+                DataType: 'String'
+              },
+              ['EZ4.VERSION_ID']: {
+                StringValue: parameters.versionId,
                 DataType: 'String'
               }
             }

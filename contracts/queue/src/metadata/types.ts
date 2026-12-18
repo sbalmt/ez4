@@ -52,6 +52,7 @@ export type QueueSubscriptionHandler = FunctionSignature;
 export type QueueDeadLetter = {
   maxAttempts: number;
   retention?: number;
+  service?: string;
 };
 
 export type QueueFifoMode = {

@@ -19,12 +19,13 @@ export namespace Client {
   export type Parameters<T extends Queue.Message> = {
     fifoMode?: Queue.FifoMode<T>;
     fairMode?: Queue.FairMode<T>;
+    versionId: string;
   };
 
   export const make = <T extends Queue.Message, U extends Queue.Mode>(
     queueUrl: string,
     messageSchema: MessageSchema,
-    parameters?: Parameters<T>
+    parameters: Parameters<T>
   ): SqsClient<T, U> => {
     return new (class {
       async sendMessage(message: T, options?: SendOptions<U>) {
@@ -45,6 +46,10 @@ export namespace Client {
             MessageAttributes: {
               ['EZ4.TRACE_ID']: {
                 StringValue: traceId ?? getRandomUUID(),
+                DataType: 'String'
+              },
+              ['EZ4.VERSION_ID']: {
+                StringValue: parameters.versionId,
                 DataType: 'String'
               }
             }

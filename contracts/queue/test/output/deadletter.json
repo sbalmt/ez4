@@ -9,6 +9,20 @@
     "type": "@ez4/common",
     "context": {}
   },
+  "TestDeadLetterQueue": {
+    "type": "@ez4/queue",
+    "name": "TestDeadLetterQueue",
+    "file": "test/input/output-deadletter.ts",
+    "context": {},
+    "variables": {},
+    "services": {},
+    "subscriptions": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "identity": 1
+    }
+  },
   "TestQueue": {
     "type": "@ez4/queue",
     "name": "TestQueue",
@@ -26,6 +40,24 @@
     "deadLetter": {
       "retention": 60,
       "maxAttempts": 5
+    }
+  },
+  "TestCustomQueue": {
+    "type": "@ez4/queue",
+    "name": "TestCustomQueue",
+    "file": "test/input/output-deadletter.ts",
+    "context": {},
+    "variables": {},
+    "services": {},
+    "subscriptions": [],
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "identity": 1
+    },
+    "deadLetter": {
+      "maxAttempts": 5,
+      "service": "TestDeadLetterQueue"
     }
   }
 }

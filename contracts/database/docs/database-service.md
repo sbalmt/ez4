@@ -70,14 +70,22 @@ tables: [
 
 #### Scalability
 
-Minimum and maximum capacity requested from the provider.
+Capacity and replica count requested from the provider.
 
 ```ts
 scalability: Database.UseScalability<{
   minCapacity: 0;
   maxCapacity: 2;
+  replicas: 2;
 }>;
 ```
+
+- `minCapacity` sets the minimum capacity available to the database.
+- `maxCapacity` sets the maximum capacity the database can scale to.
+- `replicas` sets the number of read replicas to provision. It is optional,
+  must be a non-negative integer, and defaults to `0`.
+
+Replica support is provider-specific.
 
 #### Engine
 
@@ -98,7 +106,6 @@ options: object;
 ```
 
 > Available options vary by the selected engine and the options exposed by its database provider. See the [database engine](./database-engine.md) documentation for details.
-
 
 #### Services (optional)
 

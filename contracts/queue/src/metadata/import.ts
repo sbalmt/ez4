@@ -110,7 +110,7 @@ export const getQueueImportsMetadata = (reflection: ReflectionTypes, workspacePa
 
         case 'deadLetter': {
           if (!member.inherited) {
-            service.deadLetter = getQueueDeadLetterMetadata(member.value, declaration, reflection, errorList);
+            service.deadLetter = getQueueDeadLetterMetadata(member.value, declaration, reflection, errorList, workspacePath);
           }
           break;
         }

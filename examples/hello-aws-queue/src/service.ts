@@ -6,6 +6,21 @@ import type { queueListener } from './listener';
 import type { MessageRequest } from './types';
 
 /**
+ * Custom dead-letter queue used by Sqs.
+ */
+export declare class SqsDeadLetter extends Queue.Unordered<MessageRequest> {
+  /**
+   * Retain failed messages for 24 hours.
+   */
+  retention: 1440;
+
+  /**
+   * No handlers are attached to the dead-letter queue.
+   */
+  subscriptions: [];
+}
+
+/**
  * Example of AWS SQS deployed with EZ4.
  */
 export declare class Sqs extends Queue.Unordered<MessageRequest> {
@@ -33,6 +48,11 @@ export declare class Sqs extends Queue.Unordered<MessageRequest> {
    * Optionally enable dead-letter queue.
    */
   deadLetter: Queue.UseDeadLetter<{
+    /**
+     * Use an existing queue as the dead-letter queue.
+     */
+    service: Environment.Service<SqsDeadLetter>;
+
     /**
      * After 5 attempts, the message is sent to the dead-letter.
      */

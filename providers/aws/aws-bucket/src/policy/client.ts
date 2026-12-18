@@ -4,6 +4,7 @@ import type { OperationLogLine } from '@ez4/aws-common';
 import { PutBucketPolicyCommand, DeleteBucketPolicyCommand, NoSuchBucket } from '@aws-sdk/client-s3';
 
 import { getS3Client } from '../utils/deploy';
+import { withSecureTransport } from './roles';
 
 const client = getS3Client();
 
@@ -24,7 +25,7 @@ export const createPolicy = async (logger: OperationLogLine, request: CreateRequ
   await client.send(
     new PutBucketPolicyCommand({
       Bucket: bucketName,
-      Policy: JSON.stringify(role)
+      Policy: JSON.stringify(withSecureTransport(role, bucketName))
     })
   );
 

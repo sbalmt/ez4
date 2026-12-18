@@ -22,7 +22,7 @@ export namespace Queue {
 
   export type RetryOptions = QueueRetryOptions;
 
-  export type DeadLetter = QueueDeadLetter;
+  export type DeadLetter<T extends Message = Message> = QueueDeadLetter<T>;
   export type Backoff = QueueBackoff;
 
   export type FifoMode<T extends Message> = QueueFifoMode<T>;
@@ -62,7 +62,7 @@ export namespace Queue {
   /**
    * Queue Dead letter definition.
    */
-  export type UseDeadLetter<T extends DeadLetter> = T;
+  export type UseDeadLetter<T extends DeadLetter<any>> = T;
 
   /**
    * Queue Backoff definition.
@@ -106,7 +106,7 @@ export namespace Queue {
     /**
      * Enable and configure the dead-letter queue.
      */
-    readonly deadLetter?: DeadLetter;
+    readonly deadLetter?: DeadLetter<T>;
 
     /**
      * Enable and configure the backoff options.

@@ -7,6 +7,15 @@ import type { TableSchema } from './types';
  */
 export declare class Db extends Database.Service<PostgresEngine> {
   /**
+   * Database scalability with one read replica.
+   */
+  scalability: Database.UseScalability<{
+    minCapacity: 0;
+    maxCapacity: 2;
+    replicas: 1;
+  }>;
+
+  /**
    * Database tables.
    */
   tables: [
