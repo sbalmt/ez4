@@ -3,7 +3,7 @@ import type { CommonOptions, ServiceMetadata } from '@ez4/project/library';
 
 import { isQueueImport, isQueueService } from '@ez4/queue/library';
 import { getServiceName } from '@ez4/project/library';
-import { toKebabCase } from '@ez4/utils';
+import { hashObject, toKebabCase } from '@ez4/utils';
 
 export const getMaxWaitForBatchSize = (batchSize: number) => {
   return Math.min(Math.round(batchSize / 21), 10);
@@ -11,6 +11,10 @@ export const getMaxWaitForBatchSize = (batchSize: number) => {
 
 export const getQueueName = (service: QueueService | QueueImport, options: CommonOptions) => {
   return getServiceName(isQueueImport(service) ? service.reference : service, options);
+};
+
+export const getQueueVersionId = (service: QueueService | QueueImport) => {
+  return hashObject(service.schema);
 };
 
 export const getDeadLetterQueueName = (service: QueueService, options: CommonOptions) => {

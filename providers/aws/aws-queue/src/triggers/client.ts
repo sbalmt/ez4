@@ -5,6 +5,7 @@ import type { QueueState } from '../queue/types';
 import { getDefinitionName } from '@ez4/project/library';
 
 import { getQueueState } from '../queue/utils';
+import { getQueueVersionId } from './utils';
 
 export const prepareLinkedClient = (context: EventContext, service: QueueService | QueueImport, options: DeployOptions): ContextSource => {
   const queueState = getQueueState(context, service.name, options);
@@ -15,6 +16,7 @@ export const prepareLinkedClient = (context: EventContext, service: QueueService
   const schema = JSON.stringify(service.schema);
 
   const mode = JSON.stringify({
+    versionId: getQueueVersionId(service),
     fifoMode: service.fifoMode,
     fairMode: service.fairMode
   });
