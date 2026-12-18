@@ -110,7 +110,9 @@ endDate: '2026-12-31T23:59:59Z';
 
 #### Max retries (optional)
 
-Limits the number of retry attempts for failed event executions.
+Limits the number of times the scheduler retries when it fails to invoke the target
+handler. It does not retry a handler that was invoked but failed during execution;
+handler execution retries are controlled separately by the target runtime.
 
 ```ts
 maxRetries: 3;
@@ -118,7 +120,8 @@ maxRetries: 3;
 
 #### Max age (optional)
 
-Specifies how long (in seconds) an event remains eligible for retries.
+Specifies how long (in seconds) the scheduler event remains eligible for retries
+after an invocation failure.
 
 ```ts
 maxAge: 3600;

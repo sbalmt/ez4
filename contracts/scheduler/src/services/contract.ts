@@ -76,13 +76,14 @@ export namespace Cron {
     readonly endDate?: string;
 
     /**
-     * Maximum retry attempts for the event before it fails.
-     * Default is: 0
+     * Maximum retry attempts when the scheduler fails to invoke the target handler.
+     * This does not retry a handler that fails during execution.
      */
     readonly maxRetries?: number;
 
     /**
-     * Maximum age (in seconds) for the event to be eligible for retry attempts.
+     * Maximum age (in seconds) for the event to remain eligible for retries after
+     * the scheduler fails to invoke the target handler.
      */
     readonly maxAge?: number;
 
