@@ -62,12 +62,14 @@ export type ScheduleEvent<T extends Cron.Event> = {
   /**
    * Max retries when the scheduler fails to invoke the target handler.
    * This does not retry a handler that fails during execution.
+   * Default is: 0
    */
   readonly maxRetries?: number;
 
   /**
    * Max age (in seconds) for the event to remain eligible for retries after
    * the scheduler fails to invoke the target handler.
+   * Default is: 3600
    */
   readonly maxAge?: number;
 };

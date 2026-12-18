@@ -11,6 +11,7 @@ import { createSchedule } from '../schedule/service';
 import { connectTarget, prepareScheduleTarget } from './target';
 import { prepareLinkedClient } from './client';
 import { RoleMissingError } from './errors';
+import { Defaults } from './defaults';
 
 export const prepareLinkedServices = (event: ServiceEvent) => {
   const { service, options, context } = event;
@@ -33,7 +34,7 @@ export const prepareCronServices = (event: PrepareResourceEvent) => {
     throw new RoleMissingError();
   }
 
-  const { description, expression, timezone, startDate, endDate, maxAge, maxRetries = 0 } = service;
+  const { description, expression, timezone, startDate, endDate, maxAge = Defaults.MaxAge, maxRetries = Defaults.MaxRetries } = service;
 
   const functionState = prepareScheduleTarget(state, service, options, context);
   const groupState = prepareScheduleGroup(state, service, options);

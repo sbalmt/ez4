@@ -3,6 +3,16 @@ import { FunctionDefaults } from '@ez4/aws-function';
 
 export namespace Defaults {
   /**
+   * Default retry attempts for failed target invocations.
+   */
+  export const MaxRetries = SchedulerDefaults.MaxRetries;
+
+  /**
+   * Default maximum event age (in seconds) for retry attempts.
+   */
+  export const MaxAge = SchedulerDefaults.MaxAge;
+
+  /**
    * Default function log level.
    */
   export const LogLevel = FunctionDefaults.LogLevel;
