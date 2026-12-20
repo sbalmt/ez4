@@ -58,6 +58,7 @@ Read the [quick start](./documentation/quick-start.md) guide and explore the exa
 - [Get started with Queue](./examples/hello-aws-queue)
 - [Get started with Topic](./examples/hello-aws-topic)
 - [Get started with Email](./examples/hello-aws-email)
+- [Get started with Vault](./examples/hello-aws-vault)
 - [API Gateway authorizer](./examples/aws-gateway-authorizer)
 - [API Gateway websocket](./examples/aws-gateway-websocket)
 - [Aurora RDS CRUDL](./examples/aws-aurora-crudl)
