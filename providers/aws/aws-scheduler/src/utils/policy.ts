@@ -11,16 +11,16 @@ export const getPolicyDocument = async (prefix: string) => {
 
   return createPolicyDocument([
     {
-      resourceIds: [`arn:aws:lambda:${region}:${accountId}:function:${prefix}-*`],
-      permissions: ['lambda:InvokeFunction']
+      permissions: ['lambda:InvokeFunction'],
+      resourceIds: [`arn:aws:lambda:${region}:${accountId}:function:${prefix}-*`]
     },
     {
-      resourceIds: [buildScheduleArn(`${prefix}-*`, region, accountId)],
-      permissions: ['scheduler:GetSchedule', 'scheduler:CreateSchedule', 'scheduler:UpdateSchedule', 'scheduler:DeleteSchedule']
+      permissions: ['scheduler:GetSchedule', 'scheduler:CreateSchedule', 'scheduler:UpdateSchedule', 'scheduler:DeleteSchedule'],
+      resourceIds: [buildScheduleArn(`${prefix}-*`, region, accountId)]
     },
     {
-      resourceIds: [`arn:aws:iam::${accountId}:role/${prefix}-*`],
-      permissions: ['iam:PassRole']
+      permissions: ['iam:PassRole'],
+      resourceIds: [`arn:aws:iam::${accountId}:role/${prefix}-*`]
     }
   ]);
 };

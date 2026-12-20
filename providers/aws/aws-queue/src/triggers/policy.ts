@@ -15,13 +15,8 @@ export const prepareExecutionPolicy = async (event: PolicyResourceEvent) => {
     return null;
   }
 
-  const prefixList = Object.values({ options, ...options.imports }).map((options) => {
-    return getServiceName('', options);
-  });
-
-  const [policyPrefix] = prefixList;
-
-  const policyName = `${policyPrefix}-queue-policy`;
+  const prefixList = Object.values({ options, ...options.imports }).map((options) => getServiceName('', options));
+  const policyName = `${prefixList[0]}-queue-policy`;
 
   const policy =
     tryGetPolicy(state, policyName) ??

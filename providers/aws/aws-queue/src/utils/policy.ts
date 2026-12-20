@@ -6,10 +6,8 @@ export const getPolicyDocument = async (prefixList: string[]) => {
 
   return createPolicyDocument([
     {
-      resourceIds: prefixList.map((prefix) => {
-        return buildQueueArn(region, accountId, `${prefix}-*`);
-      }),
-      permissions: ['sqs:SendMessage', 'sqs:ReceiveMessage', 'sqs:GetQueueAttributes', 'sqs:ChangeMessageVisibility', 'sqs:DeleteMessage']
+      permissions: ['sqs:SendMessage', 'sqs:ReceiveMessage', 'sqs:GetQueueAttributes', 'sqs:ChangeMessageVisibility', 'sqs:DeleteMessage'],
+      resourceIds: prefixList.map((prefix) => buildQueueArn(region, accountId, `${prefix}-*`))
     }
   ]);
 };

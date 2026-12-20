@@ -393,10 +393,10 @@ const checkSourceCodeUpdates = async (
     }
 
     await updateSourceCode(logger, functionName, {
+      workspacePath: candidate.workspacePath,
       architecture: candidate.architecture,
       sourceFiles: newSourceFile,
-      files: candidate.files,
-      workspacePath: candidate.workspacePath
+      files: candidate.files
     });
 
     return {

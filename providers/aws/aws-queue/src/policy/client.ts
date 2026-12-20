@@ -30,7 +30,11 @@ export const attachPolicies = async (logger: OperationLogLine, queueUrl: string,
         permissions: ['sqs:SendMessage'],
         resourceIds: [buildQueueArn(region, accountId, queueName)]
       },
-      [{ account: principal }],
+      [
+        {
+          account: principal
+        }
+      ],
       sourceArn
     );
   });

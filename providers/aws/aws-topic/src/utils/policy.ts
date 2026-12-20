@@ -12,9 +12,7 @@ export const getPolicyDocument = async (prefixList: string[]) => {
   return createPolicyDocument([
     {
       permissions: ['sns:Publish'],
-      resourceIds: prefixList.map((prefix) => {
-        return buildTopicArn(`${prefix}-*`, region, accountId);
-      })
+      resourceIds: prefixList.map((prefix) => buildTopicArn(`${prefix}-*`, region, accountId))
     }
   ]);
 };

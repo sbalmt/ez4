@@ -7,12 +7,12 @@ export const getPolicyDocument = async (prefix: string) => {
 
   const grants: IdentityGrant[] = [
     {
-      resourceIds: [`arn:aws:secretsmanager:${region}:${accountId}:secret:rds!*`],
-      permissions: ['secretsmanager:GetSecretValue']
+      permissions: ['secretsmanager:GetSecretValue'],
+      resourceIds: [`arn:aws:secretsmanager:${region}:${accountId}:secret:rds!*`]
     },
     {
-      resourceIds: [`arn:aws:rds:${region}:${accountId}:cluster:${prefix}-*`],
-      permissions: ['rds-data:BeginTransaction', 'rds-data:CommitTransaction', 'rds-data:ExecuteStatement', 'rds-data:RollbackTransaction']
+      permissions: ['rds-data:BeginTransaction', 'rds-data:CommitTransaction', 'rds-data:ExecuteStatement', 'rds-data:RollbackTransaction'],
+      resourceIds: [`arn:aws:rds:${region}:${accountId}:cluster:${prefix}-*`]
     }
   ];
 
