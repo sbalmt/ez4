@@ -39,6 +39,11 @@ export namespace Vault {
     readonly client: Client<this>;
 
     /**
+     * No linked services available.
+     */
+    readonly services: never;
+
+    /**
      * No service variables available.
      */
     readonly variables: never;

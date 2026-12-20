@@ -59,7 +59,7 @@ tags: Vault.UseTags<{
 
 ## Service bindings
 
-Link the vault through another service's `services` property to access its client. Vaults do not declare their own service variables or options.
+Link the vault through another service's `services` property to access its client. Vaults do not declare their own linked services, variables, or options.
 
 ```ts
 services: {
