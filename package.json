@@ -35,6 +35,7 @@
     "contracts/factory",
     "contracts/validation",
     "contracts/email",
+    "contracts/vault",
     "libraries/pgsql",
     "libraries/pgclient",
     "libraries/pgmigration",

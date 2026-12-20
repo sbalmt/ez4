@@ -41,6 +41,7 @@ Each component exposes a **contract**, a strongly typed interface that describes
 | [Queue](./contracts/queue/)               | [Queue](./providers/local/local-queue/)         | [Queue](./providers/aws/aws-queue/)                                                  | N/A                                 |
 | [Distribution](./contracts/distribution/) | N/A                                             | [CloudFront](./providers/aws/aws-cloudfront/)                                        | N/A                                 |
 | [Email](./contracts/email/)               | N/A                                             | [Email](./providers/aws/aws-email/)                                                  | N/A                                 |
+| [Vault](./contracts/vault/)               | N/A                                             | N/A                                                                                  | N/A                                 |
 | [Validation](./contracts/validation/)     | N/A                                             | N/A                                                                                  | N/A                                 |
 | [Factory](./contracts/factory/)           | N/A                                             | N/A                                                                                  | N/A                                 |
 

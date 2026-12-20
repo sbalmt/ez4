@@ -48,8 +48,8 @@ export const getPropertyStringListIn = <T extends string>(member: ModelProperty,
   return undefined;
 };
 
-export const getPropertyStringIn = <T extends string>(member: ModelProperty, values: T[]): T | undefined => {
-  const value = getLiteralString(member.value) as T | undefined;
+export const getPropertyStringIn = <T extends string>(member: ModelProperty, values: T[], reflection?: ReflectionTypes): T | undefined => {
+  const value = getPropertyString(member, reflection) as T | undefined;
 
   if (isAnyString(value) && values.includes(value)) {
     return value;

@@ -1,0 +1,46 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestVault": {
+    "type": "@ez4/vault",
+    "name": "TestVault",
+    "context": {},
+    "file": "test/input/output-service.ts",
+    "variables": {},
+    "services": {},
+    "secrets": {
+      "token": {
+        "type": "secure",
+        "value": "test-secret"
+      },
+      "label": {
+        "type": "raw",
+        "value": "test-label"
+      },
+      "rawEnv": {
+        "type": "raw",
+        "value": "test-secret"
+      },
+      "literal": {
+        "type": "secure",
+        "value": "test-literal"
+      },
+      "fallback": {
+        "type": "secure",
+        "value": "test-default"
+      }
+    },
+    "tags": {
+      "FOO": "foo",
+      "BAR": "bar"
+    }
+  }
+}
