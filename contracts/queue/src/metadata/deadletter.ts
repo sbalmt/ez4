@@ -36,11 +36,7 @@ export const getQueueDeadLetterMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getDeadLetterType(declaration, parent, reflection, errorList, workspacePath);
-  }
-
-  return undefined;
+  return getDeadLetterType(declaration, parent, reflection, errorList, workspacePath);
 };
 
 const isCompleteDeadLetter = (type: Incomplete<QueueDeadLetter>): type is QueueDeadLetter => {

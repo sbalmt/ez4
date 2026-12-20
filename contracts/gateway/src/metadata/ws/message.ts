@@ -24,14 +24,16 @@ import {
   hasHeritageType
 } from '@ez4/common/library';
 
-import { IncompleteTargetError } from '../../errors/ws/target';
+import { IncompleteTargetError, IncorrectMessageTypeError, InvalidMessageTypeError } from '../../errors/ws/target';
 import { getFullTypeName } from '../utils/name';
 import { getWebPreferencesMetadata } from '../preferences';
 import { getWsMessageHandler } from './handlers';
 import { WsNamespaceType } from './types';
 
+const FULL_BASE_TYPE = getFullTypeName(WsNamespaceType, 'Message');
+
 export const isWsMessageDeclaration = (type: AllType): type is TypeClass => {
-  return isModelDeclaration(type) && hasHeritageType(type, getFullTypeName(WsNamespaceType, 'Message'));
+  return isModelDeclaration(type) && hasHeritageType(type, FULL_BASE_TYPE);
 };
 
 export const getWsMessageMetadata = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
@@ -41,11 +43,7 @@ export const getWsMessageMetadata = (type: AllType, parent: TypeModel, reflectio
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getMessageType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getMessageType(declaration, parent, reflection, errorList);
 };
 
 const isCompleteWsMessage = (type: Incomplete<WsMessage>): type is WsMessage => {
@@ -53,15 +51,21 @@ const isCompleteWsMessage = (type: Incomplete<WsMessage>): type is WsMessage => 
 };
 
 const getMessageType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
-  if (isWsMessageDeclaration(type)) {
-    return getTypeFromMembers(type, parent, getModelMembers(type), reflection, errorList);
-  }
-
   if (isTypeObject(type)) {
     return getTypeFromMembers(type, parent, getObjectMembers(type), reflection, errorList);
   }
 
-  return undefined;
+  if (!isModelDeclaration(type)) {
+    errorList.push(new InvalidMessageTypeError(FULL_BASE_TYPE, parent.file));
+    return undefined;
+  }
+
+  if (!isWsMessageDeclaration(type)) {
+    errorList.push(new IncorrectMessageTypeError(type.name, FULL_BASE_TYPE, type.file));
+    return undefined;
+  }
+
+  return getTypeFromMembers(type, parent, getModelMembers(type), reflection, errorList);
 };
 
 const getTypeFromMembers = (

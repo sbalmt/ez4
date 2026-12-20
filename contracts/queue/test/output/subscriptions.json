@@ -41,7 +41,7 @@
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
           "position": [
-            51,
+            60,
             1
           ]
         }
@@ -54,7 +54,7 @@
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
           "position": [
-            51,
+            60,
             1
           ]
         },
@@ -64,6 +64,16 @@
         ],
         "variables": {
           "TEST_VAR": "test-literal-value"
+        }
+      },
+      {
+        "handler": {
+          "name": "testHandler",
+          "file": "test/input/output-subscriptions.ts",
+          "position": [
+            60,
+            1
+          ]
         }
       }
     ]

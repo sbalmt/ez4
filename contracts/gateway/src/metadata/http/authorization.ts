@@ -40,11 +40,7 @@ export const getHttpAuthorizationMetadata = (type: AllType, parent: TypeModel, r
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeAuthorization(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeAuthorization(declaration, parent, errorList);
 };
 
 const isCompleteAuthorization = (type: Incomplete<HttpAuthorization>): type is HttpAuthorization => {

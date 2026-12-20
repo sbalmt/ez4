@@ -43,11 +43,7 @@ export const getWsEventMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getEventType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getEventType(declaration, parent, reflection, errorList);
 };
 
 const getEventType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {

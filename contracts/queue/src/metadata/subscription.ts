@@ -25,7 +25,13 @@ import {
 import { isModelProperty, isTypeObject, isTypeReference } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
-import { IncompleteSubscriptionError, IncorrectSubscriptionTypeError, InvalidSubscriptionTypeError } from '../errors/subscription';
+import {
+  IncompleteSubscriptionError,
+  IncorrectSubscriptionTypeError,
+  InvalidSubscriptionTypeError,
+  InvalidSubscriptionsTypeError
+} from '../errors/subscription';
+
 import { getSubscriptionHandlerMetadata } from './handler';
 
 export const isQueueSubscriptionDeclaration = (type: AllType) => {
@@ -38,8 +44,13 @@ export const getQueueSubscriptionsMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ) => {
-  const subscriptionItems = getPropertyTuple(member) ?? [];
+  const subscriptionItems = getPropertyTuple(member, reflection);
   const resultList: QueueSubscription[] = [];
+
+  if (!subscriptionItems) {
+    errorList.push(new InvalidSubscriptionsTypeError(parent.file));
+    return resultList;
+  }
 
   for (const subscription of subscriptionItems) {
     const result = getQueueSubscription(subscription, parent, reflection, errorList);
@@ -59,11 +70,7 @@ const getQueueSubscription = (type: AllType, parent: TypeModel, reflection: Refl
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getSubscriptionType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getSubscriptionType(declaration, parent, reflection, errorList);
 };
 
 const isCompleteSubscription = (type: Incomplete<QueueSubscription>): type is QueueSubscription => {
@@ -110,7 +117,7 @@ const getTypeFromMembers = (
       }
 
       case 'handler': {
-        if ((subscription.handler = getSubscriptionHandlerMetadata(member.value, reflection, errorList))) {
+        if ((subscription.handler = getSubscriptionHandlerMetadata(member.value, reflection, errorList, type.file ?? parent.file))) {
           properties.delete(member.name);
         }
         break;

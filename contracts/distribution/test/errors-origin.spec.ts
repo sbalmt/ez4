@@ -1,9 +1,18 @@
 import { ok, deepEqual } from 'assert/strict';
 import { describe, it } from 'node:test';
 
-import { IncompleteServiceError, IncompleteOriginError, IncorrectOriginTypeError, InvalidOriginTypeError } from '@ez4/distribution/library';
 import { InvalidServicePropertyError } from '@ez4/common/library';
 import { registerTriggers } from '@ez4/distribution/library';
+
+import {
+  IncompleteServiceError,
+  IncompleteOriginError,
+  IncorrectOriginTypeError,
+  InvalidOriginTypeError,
+  InvalidOriginsTypeError,
+  InvalidOriginHeadersTypeError,
+  InvalidOriginHeaderValueError
+} from '@ez4/distribution/library';
 
 import { parseFile } from './common/parser';
 
@@ -46,5 +55,24 @@ describe('distribution origin metadata errors', () => {
 
     ok(error1 instanceof InvalidServicePropertyError);
     deepEqual(error1.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid origins type', () => {
+    const [error1] = parseFile('invalid-origins-type', 1);
+
+    ok(error1 instanceof InvalidOriginsTypeError);
+  });
+
+  it('assert :: invalid origin header value', () => {
+    const [error1] = parseFile('invalid-origin-header-value', 1);
+
+    ok(error1 instanceof InvalidOriginHeaderValueError);
+    deepEqual(error1.headerName, 'authorization');
+  });
+
+  it('assert :: invalid origin headers type', () => {
+    const [error1] = parseFile('invalid-origin-headers-type', 1);
+
+    ok(error1 instanceof InvalidOriginHeadersTypeError);
   });
 });

@@ -21,11 +21,7 @@ export const getTopicEventMetadata = (type: AllType, parent: TypeParent, reflect
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getEventType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getEventType(declaration, parent, reflection, errorList);
 };
 
 const getEventType = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[]): TopicEventSchema | undefined => {

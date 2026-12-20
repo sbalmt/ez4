@@ -37,11 +37,7 @@ export const getCronTargetMetadata = (type: AllType, parent: TypeModel, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeTarget(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTypeTarget(declaration, parent, reflection, errorList);
 };
 
 const isCompleteTarget = (type: Incomplete<CronTarget>): type is CronTarget => {
@@ -88,7 +84,7 @@ const getTypeFromMembers = (
       }
 
       case 'handler': {
-        if ((target.handler = getTargetHandlerMetadata(member.value, reflection, errorList))) {
+        if ((target.handler = getTargetHandlerMetadata(member.value, reflection, errorList, type.file ?? parent.file))) {
           properties.delete(member.name);
         }
         break;

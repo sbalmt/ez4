@@ -1,9 +1,15 @@
 import { ok, equal, deepEqual } from 'assert/strict';
 import { describe, it } from 'node:test';
 
-import { IncompleteSubscriptionError, IncorrectSubscriptionTypeError, InvalidSubscriptionTypeError } from '@ez4/queue/library';
 import { InvalidServicePropertyError } from '@ez4/common/library';
 import { registerTriggers } from '@ez4/queue/library';
+
+import {
+  IncompleteSubscriptionError,
+  IncorrectSubscriptionTypeError,
+  InvalidSubscriptionTypeError,
+  InvalidSubscriptionsTypeError
+} from '@ez4/queue/library';
 
 import { parseFile } from './common/parser';
 
@@ -37,5 +43,11 @@ describe('queue subscription metadata errors', () => {
 
     ok(error1 instanceof InvalidServicePropertyError);
     deepEqual(error1.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid subscriptions type', () => {
+    const [error1] = parseFile('invalid-subscriptions-type', 1);
+
+    ok(error1 instanceof InvalidSubscriptionsTypeError);
   });
 });

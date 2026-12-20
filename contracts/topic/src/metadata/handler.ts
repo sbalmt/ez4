@@ -1,6 +1,6 @@
 import type { AllType, ReflectionTypes, TypeCallback, TypeFunction } from '@ez4/reflection';
 
-import { getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
 import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
 
 import { IncompleteHandlerError } from '../errors/handler';
@@ -10,8 +10,9 @@ export const isSubscriptionHandlerDeclaration = (type: AllType): type is TypeCal
   return isTypeCallback(type) || isTypeFunction(type);
 };
 
-export const getSubscriptionHandlerMetadata = (type: AllType, reflection: ReflectionTypes, errorList: Error[]) => {
+export const getSubscriptionHandlerMetadata = (type: AllType, reflection: ReflectionTypes, errorList: Error[], fileName?: string) => {
   if (!isSubscriptionHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(fileName));
     return undefined;
   }
 

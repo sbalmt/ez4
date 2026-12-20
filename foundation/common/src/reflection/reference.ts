@@ -13,20 +13,23 @@ export const getReferenceName = (type: TypeReference | ModelHeritage) => {
 
 export const getReferenceType = (type: TypeReference, reflection: ReflectionTypes): AllType => {
   const reference = reflection[type.path];
-  const index = type.index;
 
-  if (!index) {
+  if (!reference) {
+    throw new Error(`Reference '${type.path}' could not be found.`);
+  }
+
+  if (!type.index) {
     return reference;
   }
 
-  const member = getIndexedReferenceMember(reference, index);
+  const member = getIndexedReferenceMember(reference, type.index, reflection);
 
   if (!member) {
-    throw new Error(`Model ${reference.name} doesn't have the expected '${index}' member.`);
+    throw new Error(`Model ${reference.name} doesn't have the expected '${type.index}' member.`);
   }
 
   if (!isModelProperty(member)) {
-    throw new Error(`Member '${index}' on model ${reference.name} isn't a property.`);
+    throw new Error(`Member '${type.index}' on model ${reference.name} isn't a property.`);
   }
 
   if (isTypeReference(member.value)) {
@@ -104,9 +107,9 @@ export const getReferenceModel = (type: AllType, reflection: ReflectionTypes) =>
   return tryGetReferenceType(type, reflection);
 };
 
-const getIndexedReferenceMember = (type: AllType, index: string) => {
+const getIndexedReferenceMember = (type: AllType, index: string, reflection: ReflectionTypes) => {
   if (isTypeModel(type)) {
-    return getModelMembers(type, true).find(({ name }) => name === index);
+    return getModelMembers(type, true, reflection).find(({ name }) => name === index);
   }
 
   if (isTypeObject(type)) {

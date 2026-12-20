@@ -34,11 +34,7 @@ export const getAuthIdentityMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getIdentityType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return getIdentityType(declaration, parent, reflection, errorList, namespace);
 };
 
 const getIdentityType = (

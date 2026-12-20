@@ -66,11 +66,8 @@ declare class TestRegularOrigin2 implements Cdn.RegularOrigin {
   path: 'regular/*';
   location: 'internal';
   protocol: OriginProtocol.Http;
+  headers: TestHeaders;
   port: 8080;
-  headers: {
-    authorization: 'Bearer test-token';
-    ['x-api-key']: Environment.Variable<'TEST_ENV_VAR'>;
-  };
 }
 
 declare class TestBucketOrigin2 implements Cdn.BucketOrigin {
@@ -79,6 +76,11 @@ declare class TestBucketOrigin2 implements Cdn.BucketOrigin {
   path: 'bucket/*';
   cache: TestCache;
 }
+
+type TestHeaders = {
+  authorization: 'Bearer test-token';
+  ['x-api-key']: Environment.Variable<'TEST_ENV_VAR'>;
+};
 
 declare class TestCache implements Cdn.Cache {
   ttl: 300;

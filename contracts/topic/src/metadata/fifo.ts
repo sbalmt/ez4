@@ -29,11 +29,7 @@ export const getTopicFifoModeMetadata = (type: AllType, parent: TypeModel, refle
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getFifoModeType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getFifoModeType(declaration, parent, errorList);
 };
 
 const isCompleteFifoMode = (type: Incomplete<TopicFifoMode>): type is TopicFifoMode => {

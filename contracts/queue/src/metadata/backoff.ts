@@ -29,11 +29,7 @@ export const getQueueBackoffMetadata = (type: AllType, parent: TypeModel, reflec
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getBackoffType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getBackoffType(declaration, parent, errorList);
 };
 
 const isCompleteBackoff = (type: Incomplete<QueueBackoff>): type is QueueBackoff => {

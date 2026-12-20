@@ -1,6 +1,6 @@
 import type { AllType, ReflectionTypes, TypeCallback, TypeFunction } from '@ez4/reflection';
 
-import { getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
 import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
 
 import { IncompleteHandlerError } from '../errors/handler';
@@ -9,8 +9,9 @@ export const isStreamHandlerDeclaration = (type: AllType): type is TypeCallback 
   return isTypeCallback(type) || isTypeFunction(type);
 };
 
-export const getStreamHandlerMetadata = (type: AllType, _reflection: ReflectionTypes, errorList: Error[]) => {
+export const getStreamHandlerMetadata = (type: AllType, _reflection: ReflectionTypes, errorList: Error[], fileName?: string) => {
   if (!isStreamHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(fileName));
     return undefined;
   }
 

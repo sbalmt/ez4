@@ -1,0 +1,15 @@
+{
+  "TestCdn": {
+    "type": "@ez4/cdn",
+    "name": "TestCdn",
+    "context": {},
+    "file": "test/input/output-empty-origin-header.ts",
+    "defaultOrigin": {
+      "domain": "example.com",
+      "type": "regular",
+      "headers": {
+        "x-empty": ""
+      }
+    }
+  }
+}

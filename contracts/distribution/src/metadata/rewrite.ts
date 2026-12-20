@@ -21,6 +21,7 @@ import { isObjectWith } from '@ez4/utils';
 import {
   IncorrectRewriteRuleTypeError,
   InvalidRewriteRuleTypeError,
+  InvalidRewriteRulesTypeError,
   IncompleteRewriteRuleError,
   InvalidRewriteStatusError
 } from '../errors/rewrite';
@@ -44,11 +45,7 @@ export const getCndRewriteRulesMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getRewriteRulesType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getRewriteRulesType(declaration, parent, reflection, errorList);
 };
 
 const isCompleteRewriteRule = (type: Incomplete<CdnRewriteRule>): type is CdnRewriteRule => {
@@ -61,8 +58,13 @@ const getRewriteRulesType = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): CdnRewriteRule[] | undefined => {
-  const elements = getLiteralTuple(type) ?? [];
+  const elements = getLiteralTuple(type);
   const rules = [];
+
+  if (!elements) {
+    errorList.push(new InvalidRewriteRulesTypeError(parent.file));
+    return undefined;
+  }
 
   for (const element of elements) {
     const rule = getTypeFromRewriteRule(element, parent, reflection, errorList);
@@ -87,11 +89,7 @@ const getTypeFromRewriteRule = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getRewriteRuleType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getRewriteRuleType(declaration, parent, errorList);
 };
 
 const getRewriteRuleType = (type: AllType, parent: TypeModel, errorList: Error[]) => {

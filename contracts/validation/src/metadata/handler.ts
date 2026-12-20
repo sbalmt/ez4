@@ -1,6 +1,6 @@
 import type { AllType, TypeCallback, TypeFunction } from '@ez4/reflection';
 
-import { getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature } from '@ez4/common/library';
 import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
 
 import { IncompleteHandlerError } from '../errors/handler';
@@ -9,8 +9,9 @@ export const isValidationHandlerDeclaration = (type: AllType): type is TypeCallb
   return isTypeCallback(type) || isTypeFunction(type);
 };
 
-export const getValidationHandlerMetadata = (type: AllType, errorList: Error[]) => {
+export const getValidationHandlerMetadata = (type: AllType, errorList: Error[], fileName?: string) => {
   if (!isValidationHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(fileName));
     return undefined;
   }
 

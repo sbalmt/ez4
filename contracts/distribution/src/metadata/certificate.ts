@@ -29,11 +29,7 @@ export const getCdnCertificateMetadata = (type: AllType, parent: TypeModel, refl
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getCertificateType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getCertificateType(declaration, parent, errorList);
 };
 
 const isCompleteCertificate = (type: Incomplete<CdnCertificate>): type is CdnCertificate => {

@@ -1,4 +1,10 @@
-import { IncorrectTypeError, InvalidTypeError, IncompleteTypeError, UnexpectedValueError } from '@ez4/common/library';
+import { IncorrectTypeError, InvalidTypeError, IncompleteTypeError, TypeError, UnexpectedValueError } from '@ez4/common/library';
+
+export class InvalidRewriteRulesTypeError extends TypeError {
+  constructor(fileName?: string) {
+    super('Invalid CDN rewrite rules type, expected a tuple.', fileName);
+  }
+}
 
 export class InvalidRewriteRuleTypeError extends InvalidTypeError {
   constructor(fileName?: string) {

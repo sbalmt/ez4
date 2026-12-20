@@ -1,4 +1,10 @@
-import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError } from '@ez4/common/library';
+import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError, TypeError } from '@ez4/common/library';
+
+export class InvalidFallbacksTypeError extends TypeError {
+  constructor(fileName?: string) {
+    super('Invalid CDN fallbacks type, expected a tuple.', fileName);
+  }
+}
 
 export class IncompleteFallbackError extends IncompleteTypeError {
   constructor(properties: string[], fileName?: string) {

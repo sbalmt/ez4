@@ -31,11 +31,7 @@ export const getCdnCacheMetadata = (type: AllType, parent: TypeModel, reflection
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getCacheType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getCacheType(declaration, parent, errorList);
 };
 
 const isCompleteCache = (type: Incomplete<CdnCache>): type is CdnCache => {

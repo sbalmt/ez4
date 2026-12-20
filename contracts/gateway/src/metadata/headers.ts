@@ -28,11 +28,7 @@ export const getWebHeadersMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return resolveHeadersType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return resolveHeadersType(declaration, parent, reflection, errorList, namespace);
 };
 
 const resolveHeadersType = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[], namespace: string) => {

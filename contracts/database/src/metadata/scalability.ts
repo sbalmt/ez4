@@ -29,11 +29,7 @@ export const getDatabaseScalabilityMetadata = (type: AllType, parent: TypeModel,
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeScalability(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeScalability(declaration, parent, errorList);
 };
 
 const isCompleteScalability = (type: Incomplete<DatabaseScalability>): type is DatabaseScalability => {

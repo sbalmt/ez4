@@ -22,13 +22,22 @@ export declare class TestQueue extends Queue.Unordered<TestMessage> {
     }>,
 
     // Subscription reference.
-    TestSubscription
+    TestSubscription,
+
+    // Indexed subscription reference.
+    QueueSubscriptions['item']
   ];
 
   // Services to all subscriptions.
   services: {
     selfClient: Environment.Service<TestQueue>;
   };
+}
+
+interface QueueSubscriptions {
+  item: Queue.UseSubscription<{
+    handler: typeof testHandler;
+  }>;
 }
 
 declare class TestSubscription implements Queue.Subscription<TestMessage> {

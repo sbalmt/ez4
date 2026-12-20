@@ -31,11 +31,7 @@ export const getHttpAccessMetadata = (type: AllType, parent: TypeModel, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getAccessType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getAccessType(declaration, parent, errorList);
 };
 
 const isCompleteAccess = (type: Incomplete<HttpAccess>): type is HttpAccess => {

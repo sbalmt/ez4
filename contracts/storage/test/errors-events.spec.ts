@@ -1,7 +1,7 @@
 import { ok, equal, deepEqual } from 'assert/strict';
 import { describe, it } from 'node:test';
 
-import { IncompleteEventError, IncorrectEventTypeError, InvalidEventTypeError } from '@ez4/storage/library';
+import { IncompleteEventError, IncorrectEventTypeError, InvalidEventTypeError, InvalidEventsTypeError } from '@ez4/storage/library';
 import { InvalidServicePropertyError } from '@ez4/common/library';
 import { registerTriggers } from '@ez4/storage/library';
 
@@ -37,5 +37,11 @@ describe('storage events metadata errors', () => {
 
     ok(error1 instanceof InvalidServicePropertyError);
     equal(error1.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid events type', () => {
+    const [error1] = parseFile('invalid-events-type', 1);
+
+    ok(error1 instanceof InvalidEventsTypeError);
   });
 });

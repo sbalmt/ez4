@@ -2,11 +2,18 @@ import type { AllType, ModelProperty, ReflectionTypes, TypeModel, TypeObject } f
 import type { MemberType } from '@ez4/common/library';
 import type { HttpErrors } from './types';
 
-import { InvalidServicePropertyError, getObjectMembers, getPropertyTuple, getReferenceType } from '@ez4/common/library';
+import {
+  InvalidServicePropertyError,
+  getModelMembers,
+  getObjectMembers,
+  getPropertyTuple,
+  getReferenceType,
+  isModelDeclaration
+} from '@ez4/common/library';
 import { isModelProperty, isTypeClass, isTypeObject, isTypeReference } from '@ez4/reflection';
 import { isAnyNumber, isEmptyObject } from '@ez4/utils';
 
-import { InvalidRouteErrorTypeError } from '../../errors/http/route';
+import { InvalidHttpErrorsTypeError, InvalidRouteErrorsTypeError, InvalidRouteErrorTypeError } from '../../errors/http/route';
 
 export const getHttpErrorsMetadata = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
   if (!isTypeReference(type)) {
@@ -15,17 +22,19 @@ export const getHttpErrorsMetadata = (type: AllType, parent: TypeModel, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getErrorsType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getErrorsType(declaration, parent, reflection, errorList);
 };
 
 const getErrorsType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
   if (isTypeObject(type)) {
     return getTypeFromMembers(type, parent, getObjectMembers(type), reflection, errorList);
   }
+
+  if (isModelDeclaration(type)) {
+    return getTypeFromMembers(type, parent, getModelMembers(type, true, reflection), reflection, errorList);
+  }
+
+  errorList.push(new InvalidHttpErrorsTypeError(parent.file));
 
   return undefined;
 };
@@ -40,7 +49,7 @@ const getTypeFromMembers = (
   const httpErrors: HttpErrors = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member)) {
       continue;
     }
 
@@ -71,8 +80,13 @@ export const getErrorClasses = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ) => {
-  const errorTypes = getPropertyTuple(member) ?? [];
+  const errorTypes = getPropertyTuple(member, reflection);
   const errorMap: HttpErrors = {};
+
+  if (!errorTypes) {
+    errorList.push(new InvalidRouteErrorsTypeError(parent.file));
+    return errorMap;
+  }
 
   for (const errorType of errorTypes) {
     if (!isTypeReference(errorType)) {
@@ -82,7 +96,7 @@ export const getErrorClasses = (
 
     const declaration = getReferenceType(errorType, reflection);
 
-    if (!declaration || !isTypeClass(declaration)) {
+    if (!isTypeClass(declaration)) {
       errorList.push(new InvalidRouteErrorTypeError(parent.file));
       continue;
     }

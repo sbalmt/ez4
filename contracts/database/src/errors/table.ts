@@ -1,8 +1,14 @@
-import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError } from '@ez4/common/library';
+import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError, TypeError } from '@ez4/common/library';
 
 export class IncompleteTableError extends IncompleteTypeError {
   constructor(properties: string[], fileName?: string) {
     super('Incomplete database table', properties, fileName);
+  }
+}
+
+export class InvalidTablesTypeError extends TypeError {
+  constructor(fileName?: string) {
+    super('Invalid database tables type, expected a tuple.', fileName);
   }
 }
 

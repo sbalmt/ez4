@@ -2,7 +2,7 @@ import type { AllType, TypeCallback, TypeFunction, TypeModel, ReflectionTypes, E
 import type { Incomplete } from '@ez4/utils';
 import type { WsEvent, WsHandler, WsRequest } from './types';
 
-import { getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
 import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
 
 import { IncompleteHandlerError } from '../../errors/handler';
@@ -34,6 +34,7 @@ const getWsHandler = (
   resolver: (inputType: EveryType) => WsRequest | WsEvent | undefined
 ) => {
   if (!isWsHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(parent.file));
     return undefined;
   }
 

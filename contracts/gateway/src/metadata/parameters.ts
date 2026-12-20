@@ -28,11 +28,7 @@ export const getWebParametersMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getParametersType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return getParametersType(declaration, parent, reflection, errorList, namespace);
 };
 
 const getParametersType = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[], namespace: string) => {

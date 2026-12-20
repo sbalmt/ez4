@@ -2,8 +2,8 @@ import type { AllType, ReflectionTypes, TypeCallback, TypeFunction, TypeModel } 
 import type { Incomplete } from '@ez4/utils';
 import type { AuthHandler } from './types';
 
-import { getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
-import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
+import { isTypeCallback, isTypeFunction, isTypeUndefined } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
 import { IncompleteAuthorizerHandlerError } from '../../errors/auth/authorizer';
@@ -24,7 +24,12 @@ export const getAuthHandlerMetadata = (
   namespace: string,
   workspacePath?: string
 ) => {
+  if (isTypeUndefined(type)) {
+    return undefined;
+  }
+
   if (!isAuthHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(parent.file));
     return undefined;
   }
 

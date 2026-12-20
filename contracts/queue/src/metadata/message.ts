@@ -21,11 +21,7 @@ export const getQueueMessageMetadata = (type: AllType, parent: TypeParent, refle
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getMessageType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getMessageType(declaration, parent, reflection, errorList);
 };
 
 const getMessageType = (

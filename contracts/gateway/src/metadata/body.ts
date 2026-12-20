@@ -47,9 +47,7 @@ const getBodyType = <T>(type: AllType, reflection: ReflectionTypes, resolver: (t
 
     const declaration = getReferenceType(type, reflection);
 
-    if (declaration) {
-      return resolver(declaration);
-    }
+    return resolver(declaration);
   }
 
   return undefined;

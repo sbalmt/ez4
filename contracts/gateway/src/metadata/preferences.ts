@@ -37,11 +37,7 @@ export const getWebPreferencesMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getPreferencesType(declaration, parent, errorList, namespace);
-  }
-
-  return undefined;
+  return getPreferencesType(declaration, parent, errorList, namespace);
 };
 
 const getPreferencesType = (type: AllType, parent: TypeModel, errorList: Error[], namespace: string) => {

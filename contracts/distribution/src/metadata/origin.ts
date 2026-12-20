@@ -19,7 +19,15 @@ import {
 import { isModelProperty, isTypeObject, isTypeReference } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
-import { IncompleteOriginError, IncorrectOriginTypeError, InvalidOriginTypeError } from '../errors/origin';
+import {
+  IncompleteOriginError,
+  IncorrectOriginTypeError,
+  InvalidOriginTypeError,
+  InvalidOriginsTypeError,
+  InvalidOriginHeadersTypeError,
+  InvalidOriginHeaderValueError
+} from '../errors/origin';
+
 import { compileRewritePattern } from '../utils/rewrite';
 import { combineUri, formatUri } from '../utils/uri';
 import { getCndRewriteRulesMetadata } from './rewrite';
@@ -42,8 +50,15 @@ export const getCdnOriginsMetadata = (
   errorList: Error[],
   workspacePath?: string
 ) => {
-  const originItems = getLiteralTuple(type) ?? [];
+  const declaration = isTypeReference(type) ? getReferenceType(type, reflection) : type;
+  const originItems = getLiteralTuple(declaration);
+
   const resultList: CdnOrigin[] = [];
+
+  if (!originItems) {
+    errorList.push(new InvalidOriginsTypeError(parent.file));
+    return resultList;
+  }
 
   for (const origin of originItems) {
     const result = getCdnOriginMetadata(origin, parent, reflection, errorList, workspacePath);
@@ -69,11 +84,7 @@ export const getCdnOriginMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getOriginType(declaration, parent, reflection, errorList, workspacePath);
-  }
-
-  return undefined;
+  return getOriginType(declaration, parent, reflection, errorList, workspacePath);
 };
 
 const isCompleteOrigin = (type: Incomplete<CdnRegularOrigin & CdnBucketOrigin>): type is CdnOrigin => {
@@ -156,7 +167,7 @@ const getTypeFromMembers = (
       }
 
       case 'headers': {
-        origin.headers = getOriginHeaders(member.value);
+        origin.headers = getOriginHeaders(member.value, parent, reflection, errorList);
         break;
       }
 
@@ -179,23 +190,30 @@ const getTypeFromMembers = (
   return origin;
 };
 
-const getOriginHeaders = (type: AllType) => {
-  if (!isTypeObject(type)) {
+const getOriginHeaders = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
+  const declaration = isTypeReference(type) ? getReferenceType(type, reflection) : type;
+
+  if (!isTypeObject(declaration) && !isModelDeclaration(declaration)) {
+    errorList.push(new InvalidOriginHeadersTypeError(parent.file));
     return undefined;
   }
 
+  const members = isTypeObject(declaration) ? getObjectMembers(declaration) : getModelMembers(declaration, true, reflection);
   const headers: Record<string, string> = {};
 
-  for (const member of getObjectMembers(type)) {
+  for (const member of members) {
     if (!isModelProperty(member)) {
       continue;
     }
 
-    const value = getPropertyString(member);
+    const value = getPropertyString(member, reflection);
 
-    if (value) {
-      headers[member.name] = value;
+    if (value === undefined) {
+      errorList.push(new InvalidOriginHeaderValueError(member.name, parent.file));
+      continue;
     }
+
+    headers[member.name] = value;
   }
 
   return headers;

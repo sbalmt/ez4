@@ -15,7 +15,7 @@ import {
   getServiceArchitecture,
   getServiceLogLevel,
   getServiceRuntime,
-  tryGetReferenceType,
+  getReferenceType,
   hasHeritageType
 } from '@ez4/common/library';
 
@@ -37,13 +37,9 @@ export const getWsDefaultsMetadata = (type: AllType, parent: TypeModel, reflecti
     return getDefaultsType(type, parent, reflection, errorList);
   }
 
-  const declaration = tryGetReferenceType(type, reflection);
+  const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getDefaultsType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getDefaultsType(declaration, parent, reflection, errorList);
 };
 
 const getDefaultsType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
