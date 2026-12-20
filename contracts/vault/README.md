@@ -63,7 +63,7 @@ export function createApiClient({ vault }: Service.Context<ApiFactory>): ApiClie
 
 ## Providers
 
-This package defines the contract and metadata only. A compatible provider is required to provision storage and supply the runtime client; no vault provider is included yet.
+- [@ez4/aws-parameters](../../providers/aws/aws-parameters)
 
 ## License
 

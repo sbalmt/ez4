@@ -64,6 +64,7 @@
     "providers/aws/aws-bucket",
     "providers/aws/aws-queue",
     "providers/aws/aws-topic",
+    "providers/aws/aws-parameters",
     "providers/aws/aws-certificate",
     "providers/aws/aws-cloudfront",
     "providers/aws/aws-email",
