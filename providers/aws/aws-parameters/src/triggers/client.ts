@@ -1,5 +1,6 @@
 import type { ContextSource, DeployOptions, EventContext } from '@ez4/project/library';
 import type { VaultService } from '@ez4/vault/library';
+import type { Client } from '../client';
 
 import { getParameterState } from '../parameter/utils';
 import { getParameterName } from './utils';
@@ -18,16 +19,19 @@ export const prepareLinkedClient = (context: EventContext, service: VaultService
 };
 
 const getClientParameters = (context: EventContext, service: VaultService, options: DeployOptions) => {
-  const parameters: Record<string, string> = {};
+  const parameters: Record<string, Client.Parameter> = {};
   const dependencyIds: string[] = [];
 
   for (const secret in service.secrets) {
     const name = getParameterName(service, secret, options);
     const state = getParameterState(context, name, options);
 
-    parameters[secret] = state.parameters.name;
-
     dependencyIds.push(state.entryId);
+
+    parameters[secret] = {
+      ttl: service.secrets[secret].ttl,
+      name: state.parameters.name
+    };
   }
 
   return {

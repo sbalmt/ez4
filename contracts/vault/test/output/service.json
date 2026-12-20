@@ -19,11 +19,13 @@
     "secrets": {
       "token": {
         "type": "secure",
-        "value": "test-secret"
+        "value": "test-secret",
+        "ttl": 60
       },
       "label": {
         "type": "raw",
-        "value": "test-label"
+        "value": "test-label",
+        "ttl": 0
       },
       "rawEnv": {
         "type": "raw",
@@ -31,11 +33,13 @@
       },
       "literal": {
         "type": "secure",
-        "value": "test-literal"
+        "value": "test-literal",
+        "ttl": -1
       },
       "fallback": {
         "type": "secure",
-        "value": "test-default"
+        "value": "test-default",
+        "ttl": 0.5
       }
     },
     "tags": {

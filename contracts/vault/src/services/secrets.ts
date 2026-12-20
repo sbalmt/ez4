@@ -10,9 +10,14 @@ export type VaultSecrets = Record<string, VaultSecret>;
  */
 export type VaultSecret = {
   /**
-   * Raw string type.
+   * String value type.
    */
   readonly type: SecretType;
+
+  /**
+   * Default cache TTL (in seconds) for the value.
+   */
+  readonly ttl?: number;
 
   /**
    * Initial value.

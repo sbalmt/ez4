@@ -5,16 +5,13 @@ The deployment identity needs permission to manage parameters:
 ```json
 {
   "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": [
-      "ssm:PutParameter",
-      "ssm:DeleteParameter",
-      "ssm:AddTagsToResource",
-      "ssm:RemoveTagsFromResource"
-    ],
-    "Resource": "arn:aws:ssm:*:{account-id}:parameter/{prefix}-*/*"
-  }]
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["ssm:PutParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource"],
+      "Resource": "arn:aws:ssm:*:{account-id}:parameter/{prefix}-*/*"
+    }
+  ]
 }
 ```
 

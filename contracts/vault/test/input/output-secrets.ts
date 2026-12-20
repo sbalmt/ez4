@@ -12,6 +12,7 @@ interface SecretTypes {
 declare class NamedSecureString implements Vault.Secret {
   type: SecretType.Secure;
   value: 'test-value';
+  ttl: 30;
 }
 
 interface NamedRawString extends Vault.Secret {

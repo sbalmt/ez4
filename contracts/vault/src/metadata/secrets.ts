@@ -7,6 +7,7 @@ import {
   InvalidServicePropertyError,
   getModelMembers,
   getObjectMembers,
+  getPropertyNumber,
   getPropertyString,
   getPropertyStringIn,
   getReferenceType,
@@ -116,6 +117,11 @@ const getSecretFromMembers = (members: MemberType[], parent: TypeModel, reflecti
         if ((secret.value = getPropertyString(property, reflection))) {
           properties.delete(property.name);
         }
+        break;
+      }
+
+      case 'ttl': {
+        secret.ttl = getPropertyNumber(property, reflection);
         break;
       }
     }

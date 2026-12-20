@@ -19,7 +19,15 @@ export async function readApiKey({ vault }: Service.Context<ApiFactory>): Promis
 }
 ```
 
-> `read` returns a `Promise<string>` and rejects if the value cannot be read. A provider may cache values, so freshness and rotation behavior depend on the provider.
+> `read` returns a `Promise<string>` and rejects if the value cannot be read.
+
+To permit a cached value, pass a TTL in seconds:
+
+```ts
+const apiKey = await vault.read('apiKey', { ttl: 60 });
+```
+
+Each read's TTL limits the age of the value it can return. If omitted, the secret's default TTL is used; without a default, the cache is bypassed. A read-level TTL overrides the default: zero, a negative number, or `NaN` bypasses the cache without changing it, while `Infinity` allows a cached value to be reused indefinitely. Cached values can remain stale until the TTL expires, so choose it based on your rotation requirements.
 
 See the [vault service](./vault-service.md) for linking the vault to another service.
 

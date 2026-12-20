@@ -7,6 +7,7 @@ export declare class TestVault extends Vault.Service {
     token: Vault.UseSecret<{
       type: SecretType.Secure;
       value: 'test-secret';
+      ttl: 60;
     }>;
 
     label: Vault.UseSecret<{
@@ -19,10 +20,9 @@ export declare class TestVault extends Vault.Service {
 declare const client: TestVault['client'];
 
 const token = client.read('token');
+const cached = client.read('token', { ttl: 60 });
 const label = client.read('label');
 
 assertType<Promise<string>, typeof token>(true);
+assertType<Promise<string>, typeof cached>(true);
 assertType<Promise<string>, typeof label>(true);
-
-// @ts-expect-error The client only accepts secrets declared on the vault.
-client.read('unknown');

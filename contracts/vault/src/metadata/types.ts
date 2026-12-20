@@ -10,6 +10,7 @@ export const ServiceType = '@ez4/vault';
 export type VaultSecret = {
   type: SecretType;
   value: string;
+  ttl?: number;
 };
 
 export type VaultService = Omit<ServiceMetadata, 'variables' | 'services'> &

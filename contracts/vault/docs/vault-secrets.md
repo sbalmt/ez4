@@ -15,6 +15,7 @@ export declare class AppVault extends Vault.Service {
     apiKey: Vault.UseSecret<{
       type: SecretType.Secure;
       value: Environment.Variable<'APP_API_KEY'>;
+      ttl: 60;
     }>;
     region: Vault.UseSecret<{
       type: SecretType.Raw;
@@ -90,6 +91,12 @@ secrets: {
 ```
 
 > **Security:** Resolved values, including secure values, are included in contract metadata.
+
+#### TTL (optional)
+
+Set `ttl` to a number of seconds to define the default maximum age of cached reads for that secret. If omitted, reads bypass the cache by default. A read can override this default, including with `0` to bypass the cache without changing it.
+
+Cached values may remain stale until the TTL expires; choose the TTL based on your rotation requirements.
 
 ## What's next
 

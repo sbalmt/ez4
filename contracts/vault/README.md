@@ -21,6 +21,7 @@ export declare class AppVault extends Vault.Service {
     apiKey: Vault.UseSecret<{
       type: SecretType.Secure;
       value: Environment.Variable<'APP_API_KEY'>;
+      ttl: 60;
     }>;
   };
 }

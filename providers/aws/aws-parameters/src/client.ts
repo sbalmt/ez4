@@ -11,31 +11,96 @@ type SsmCache = {
 let SSM_CACHE: Promise<SsmCache> | undefined;
 
 export namespace Client {
-  export const make = <T extends Vault.Service>(parameters: Record<keyof T['secrets'], string>): VaultClient<T> => ({
-    async read(name) {
-      const parameterName = parameters[name];
+  export type Parameter = {
+    name: string;
+    ttl?: number;
+  };
 
-      if (!parameterName) {
-        throw new SecretNotDeclaredError(String(name));
+  type CachedParameter = {
+    readAt: number;
+    value: string;
+  };
+
+  type CacheEntry = {
+    cached?: CachedParameter;
+    pending?: Promise<string>;
+  };
+
+  export const make = <T extends Vault.Service>(parameters: Record<keyof T['secrets'], Parameter>): VaultClient<T> => {
+    const parametersCache = new Map<keyof T['secrets'], CacheEntry>();
+
+    return {
+      read(name, options) {
+        const parameter = parameters[name];
+
+        if (!parameter?.name) {
+          return Promise.reject(new SecretNotDeclaredError(String(name)));
+        }
+
+        const ttl = options?.ttl ?? parameter.ttl ?? 0;
+
+        if (!(ttl > 0)) {
+          return getParameterValue(parameter.name).then(({ value }) => value);
+        }
+
+        const entry = parametersCache.get(name) ?? {};
+        const cached = entry.cached;
+
+        if (cached && (performance.now() - cached.readAt) / 1000 < ttl) {
+          return Promise.resolve(cached.value);
+        }
+
+        if (entry.pending) {
+          return entry.pending;
+        }
+
+        const request: Promise<string> = getParameterValue(parameter.name)
+          .then((cached) => {
+            if (parametersCache.get(name) === entry) {
+              entry.cached = cached;
+            }
+
+            return cached.value;
+          })
+          .finally(() => {
+            if (parametersCache.get(name) === entry) {
+              delete entry.pending;
+
+              if (!entry.cached) {
+                parametersCache.delete(name);
+              }
+            }
+          });
+
+        entry.pending = request;
+
+        parametersCache.set(name, entry);
+
+        return request;
       }
-
-      const { client, GetParameterCommand } = await getClient();
-
-      const result = await client.send(
-        new GetParameterCommand({
-          Name: `/${parameterName}`,
-          WithDecryption: true
-        })
-      );
-
-      if (result.Parameter?.Value === undefined) {
-        throw new ParameterValueMissingError(parameterName);
-      }
-
-      return result.Parameter.Value;
-    }
-  });
+    };
+  };
 }
+
+const getParameterValue = async (name: string) => {
+  const { client, GetParameterCommand } = await getClient();
+
+  const result = await client.send(
+    new GetParameterCommand({
+      Name: `/${name}`,
+      WithDecryption: true
+    })
+  );
+
+  if (result.Parameter?.Value === undefined) {
+    throw new ParameterValueMissingError(name);
+  }
+
+  return {
+    value: result.Parameter.Value,
+    readAt: performance.now()
+  };
+};
 
 const getClient = async () => {
   if (!SSM_CACHE) {
