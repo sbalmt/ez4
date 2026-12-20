@@ -90,7 +90,7 @@ secrets: {
 }
 ```
 
-> **Security:** Resolved values, including secure values, are included in contract metadata.
+> **Security:** Resolved values, including secure values, are included in the in-memory contract metadata.
 
 #### TTL (optional)
 

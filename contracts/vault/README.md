@@ -27,7 +27,7 @@ export declare class AppVault extends Vault.Service {
 }
 ```
 
-> Secret values are resolved when metadata is built and included in that metadata. Treat metadata, deployment state, logs, and generated artifacts as potentially sensitive.
+> Secret values are resolved into in-memory metadata during the build.
 
 #### Read a secret
 
@@ -64,7 +64,7 @@ export function createApiClient({ vault }: Service.Context<ApiFactory>): ApiClie
 
 ## Providers
 
-- [@ez4/aws-parameters](../../providers/aws/aws-parameters)
+- [AWS provider](../../providers/aws/aws-parameters)
 
 ## License
 
