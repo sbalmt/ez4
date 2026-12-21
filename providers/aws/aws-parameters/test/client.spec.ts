@@ -1,6 +1,5 @@
 import type { EntryStates } from '@ez4/state';
 
-import { randomUUID } from 'node:crypto';
 import { equal, notEqual, ok, rejects } from 'node:assert/strict';
 import { setTimeout } from 'node:timers/promises';
 import { describe, it } from 'node:test';
@@ -12,7 +11,7 @@ import { deploy } from '@ez4/aws-common';
 import { SecretType } from '@ez4/vault';
 
 describe('parameters client', { timeout: 90000 }, () => {
-  const name = `ez4-test-parameters-client-${randomUUID()}/api-key`;
+  const name = 'ez4-test-parameters-client/api-key';
 
   let lastState: EntryStates | undefined;
   let parameterId: string | undefined;

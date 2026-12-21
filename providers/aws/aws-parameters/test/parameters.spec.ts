@@ -1,6 +1,5 @@
 import type { EntryState, EntryStates } from '@ez4/state';
 
-import { randomUUID } from 'node:crypto';
 import { deepEqual, equal, ok } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -30,7 +29,7 @@ const assertDeploy = async <E extends EntryState>(resourceId: string, newState: 
 };
 
 describe('parameters', { timeout: 90000 }, () => {
-  const name = `ez4-test-parameters-${randomUUID()}/api-key`;
+  const name = 'ez4-test-parameters/api-key';
 
   let lastState: EntryStates | undefined;
   let parameterId: string | undefined;
