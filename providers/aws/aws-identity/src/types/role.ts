@@ -16,7 +16,7 @@ export type RoleStatement = {
   Effect: 'Allow' | 'Deny';
   Action: string | string[];
   Resource?: string | string[];
-  Principal: PrincipalService | PrincipalAccount;
+  Principal?: PrincipalService | PrincipalAccount;
   Condition?: RoleStatementCondition;
 };
 
