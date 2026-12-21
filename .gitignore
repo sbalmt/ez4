@@ -13,4 +13,5 @@ bin/
 
 !.github
 !example.env
+!.npmignore
 !.husky
