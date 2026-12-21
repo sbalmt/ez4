@@ -34,8 +34,10 @@ export const createParameter = async (logger: OperationLogLine, request: CreateR
 
   const client = getSSMClient();
 
+  // If the parameter was deleted less than 30 seconds ago, the creation may fail.
+  // The `waitCreation` will keep retrying until max attempts.
   await waitCreation(
-    async () => {
+    () => {
       return client.send(
         new PutParameterCommand({
           Name: `/${name}`,

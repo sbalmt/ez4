@@ -9,7 +9,7 @@ export type WaitOptions = Wait.Options & {
   errors?: string[];
 };
 
-const DefaultRetryErrors = ['ConflictException', 'InvalidParameterValueException'];
+const DefaultRetryErrors = ['ConflictException', 'ResourceConflictException', 'InvalidParameterValueException'];
 
 /**
  * Try to create a resource using the given function, and if the creation fails,

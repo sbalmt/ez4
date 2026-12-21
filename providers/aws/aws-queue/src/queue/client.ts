@@ -69,7 +69,7 @@ export const createQueue = async (logger: OperationLogLine, request: CreateReque
   // If the queue was deleted less than 1 minute ago, the creation will fail.
   // The `waitCreation` will keep retrying until max attempts.
   const response = await waitCreation(
-    async () => {
+    () => {
       return client.send(
         new CreateQueueCommand({
           QueueName: queueName,
