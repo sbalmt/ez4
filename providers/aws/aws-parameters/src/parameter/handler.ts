@@ -123,7 +123,8 @@ const checkGeneralUpdates = async (
   const hasChanges = !deepEqual(newUpdates, oldUpdates, {
     exclude: {
       getParameterValue: true,
-      tags: true
+      tags: true,
+      ttl: true
     }
   });
 

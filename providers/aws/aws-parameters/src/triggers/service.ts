@@ -26,6 +26,7 @@ export const prepareServices = ({ state, service, options, context }: PrepareRes
       name: getParameterName(service, name, options),
       getParameterValue: () => secret.value,
       type: secret.type,
+      ttl: secret.ttl,
       tags: {
         ...service.tags,
         ...options.tags
