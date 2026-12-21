@@ -1,5 +1,5 @@
 import type { OperationLogLine } from '@ez4/aws-common';
-import type { StepHandler } from '@ez4/state';
+import type { StepContext, StepHandler } from '@ez4/state';
 import type { ParameterParameters, ParameterResult, ParameterState } from './types';
 
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
@@ -97,11 +97,18 @@ const cleanupResource = () => {
   return undefined;
 };
 
-const deleteResource = async (current: ParameterState) => {
-  const { entryName, result } = current;
+const deleteResource = async (current: ParameterState, context: StepContext) => {
+  const { entryName, result, parameters } = current;
 
   if (result) {
     return OperationLogger.logExecution(ParameterServiceName, entryName, 'deletion', async (logger) => {
+      const { allowDeletion } = parameters;
+
+      if (!allowDeletion && !context.force) {
+        context.addWarning(`Deletion of parameter '${result.name}' is denied`);
+        return;
+      }
+
       await deleteParameter(logger, result.name);
     });
   }
@@ -124,6 +131,7 @@ const checkGeneralUpdates = async (
     exclude: {
       getParameterValue: true,
       tags: true,
+      allowDeletion: true,
       ttl: true
     }
   });

@@ -171,7 +171,9 @@ describe('parameters client', { timeout: 90000 }, () => {
   it('assert :: destroy', async () => {
     ok(parameterId && lastState);
 
-    const { result } = await deploy(undefined, lastState);
+    const { result } = await deploy(undefined, lastState, {
+      force: true
+    });
 
     equal(result[parameterId], undefined);
   });

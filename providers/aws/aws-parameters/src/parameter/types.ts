@@ -6,6 +6,7 @@ export const ParameterServiceType = 'aws:ssm.parameter';
 
 export type ParameterParameters = Omit<CreateRequest, 'value'> & {
   getParameterValue: () => string;
+  allowDeletion?: boolean;
   ttl?: number;
 };
 
