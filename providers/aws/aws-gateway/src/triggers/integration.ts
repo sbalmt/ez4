@@ -94,7 +94,8 @@ const getIntegrationFunction = (
 
     const dependencies = arrayUnique([
       ...context.getDependencyFiles(handler.file),
-      ...allMiddlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+      ...allMiddlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+      ...(listener ? context.getDependencyFiles(listener.file) : [])
     ]);
 
     const logGroupState = createLogGroup(state, {

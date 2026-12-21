@@ -62,7 +62,8 @@ export const prepareBucketEvents = (
 
       const dependencies = arrayUnique([
         ...context.getDependencyFiles(handler.file),
-        ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+        ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+        ...(listener ? context.getDependencyFiles(listener.file) : [])
       ]);
 
       const logGroupState = createLogGroup(state, {
@@ -73,7 +74,7 @@ export const prepareBucketEvents = (
       });
 
       const references = handler.references
-        ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
+        ? arrayUnique(handler.references, listener?.references, ...middlewares.map(({ references }) => references))
         : undefined;
 
       handlerState = createBucketEventFunction(state, context.role, logGroupState, {

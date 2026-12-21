@@ -31,7 +31,7 @@ export const createIntegrationFunction = <E extends EntryState>(
   parameters: IntegrationFunctionParameters
 ) => {
   const { headersSchema, parametersSchema, querySchema, bodySchema, identitySchema, responseSchema } = parameters;
-  const { type, handler, middlewares = [], variables, debug, architecture, preferences, errorsMap } = parameters;
+  const { type, handler, listener, middlewares = [], variables, debug, architecture, preferences, errorsMap } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     sourceFile: handler.sourceFile,
@@ -64,6 +64,7 @@ export const createIntegrationFunction = <E extends EntryState>(
         getBundleTemplateFile(type),
         ...handler.dependencies,
         ...middlewares.map(({ sourceFile }) => sourceFile),
+        ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
       ];
     },
@@ -79,6 +80,7 @@ export const createIntegrationFunction = <E extends EntryState>(
         preferences,
         errorsMap,
         middlewares,
+        listener,
         debug
       });
     }

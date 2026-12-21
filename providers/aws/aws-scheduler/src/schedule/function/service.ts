@@ -18,7 +18,7 @@ export const createTargetFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: TargetFunctionParameters
 ) => {
-  const { handler, middlewares = [], variables, debug, architecture, eventSchema } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, architecture, eventSchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -51,6 +51,7 @@ export const createTargetFunction = <E extends EntryState>(
         getBundleTemplateFile(),
         ...handler.dependencies,
         ...middlewares.map(({ sourceFile }) => sourceFile),
+        ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
       ];
     },
@@ -59,6 +60,7 @@ export const createTargetFunction = <E extends EntryState>(
         architecture,
         eventSchema,
         middlewares,
+        listener,
         debug
       });
     }

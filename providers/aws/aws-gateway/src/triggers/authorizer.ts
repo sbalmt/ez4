@@ -56,7 +56,10 @@ export const getAuthorizerFunction = (
   const { provider, request } = authorizer;
 
   if (!authorizerState) {
-    const dependencies = context.getDependencyFiles(authorizer.file);
+    const dependencies = arrayUnique([
+      ...context.getDependencyFiles(authorizer.file),
+      ...(listener ? context.getDependencyFiles(listener.file) : [])
+    ]);
 
     const logGroupState = createLogGroup(state, {
       dependencies: [gatewayState.entryId],

@@ -58,7 +58,8 @@ export const prepareTableStream = (
 
     const dependencies = arrayUnique([
       ...context.getDependencyFiles(handler.file),
-      ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+      ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+      ...(listener ? context.getDependencyFiles(listener.file) : [])
     ]);
 
     const logGroupState = createLogGroup(state, {

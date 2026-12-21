@@ -18,7 +18,7 @@ export const createStreamFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: StreamFunctionParameters
 ) => {
-  const { handler, middlewares = [], variables, debug, architecture, tableSchema } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, architecture, tableSchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -52,6 +52,7 @@ export const createStreamFunction = <E extends EntryState>(
         getBundleTemplateFile(),
         ...handler.dependencies,
         ...middlewares.map(({ sourceFile }) => sourceFile),
+        ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
       ];
     },
@@ -60,6 +61,7 @@ export const createStreamFunction = <E extends EntryState>(
         architecture,
         tableSchema,
         middlewares,
+        listener,
         debug
       });
     }
