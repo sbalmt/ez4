@@ -10,8 +10,10 @@ import { getDistributionEdges, getDistributionNodes } from './distribution';
 import { getSchedulerEdges, getSchedulerNodes } from './scheduler';
 import { getQueueEdges, getQueueNodes } from './queue';
 import { getTopicEdges, getTopicNodes } from './topic';
+import { getCacheEdges, getCacheNodes } from './cache';
 import { getDatabaseEdges, getDatabaseNodes } from './database';
 import { getStorageEdges, getStorageNodes } from './storage';
+import { getVaultEdges, getVaultNodes } from './vault';
 import { getValidationEdges, getValidationNodes } from './validation';
 import { getFactoryEdges, getFactoryNodes } from './factory';
 
@@ -31,8 +33,10 @@ export namespace TopologyGenerator {
       ...getSchedulerNodes(sortedMetadata),
       ...getQueueNodes(sortedMetadata),
       ...getTopicNodes(sortedMetadata, getEdge),
+      ...getCacheNodes(sortedMetadata),
       ...getDatabaseNodes(sortedMetadata),
       ...getStorageNodes(sortedMetadata),
+      ...getVaultNodes(sortedMetadata),
       ...getValidationNodes(sortedMetadata),
       ...getFactoryNodes(sortedMetadata),
       ...getServiceEdges(sortedMetadata)
@@ -82,8 +86,10 @@ export namespace TopologyGenerator {
         getSchedulerEdges(id, target, source) ??
         getQueueEdges(id, target, source) ??
         getTopicEdges(id, target, source) ??
+        getCacheEdges(id, target, source) ??
         getDatabaseEdges(id, target, source) ??
         getStorageEdges(id, target, source) ??
+        getVaultEdges(id, target, source) ??
         getValidationEdges(id, target, source) ??
         getFactoryEdges(id, target, source)
       );

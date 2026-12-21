@@ -30,6 +30,8 @@ describe('topology documentation (mermaid output)', () => {
   it('assert :: topic', () => testFile('topic'));
   it('assert :: topic with queue', () => testFile('topic-queue'));
   it('assert :: cdn', () => testFile('cdn'));
+  it('assert :: cache', () => testFile('cache'));
+  it('assert :: vault', () => testFile('vault'));
   it('assert :: validation', () => testFile('validation'));
   it('assert :: factory', () => testFile('factory'));
 });
