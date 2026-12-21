@@ -10,8 +10,13 @@ import { ProviderEvent } from '../src/types/events';
 
 const schema = {
   type: SchemaType.Object,
-  properties: { value: { type: SchemaType.String } }
+  properties: {
+    value: {
+      type: SchemaType.String
+    }
+  }
 };
+
 const descriptor = {
   name: 'makeLocalService',
   module: '@ez4/local-queue/worker',
@@ -56,22 +61,32 @@ describe('local queue descriptors', () => {
     deepEqual(notifications, [
       {
         event: ProviderEvent.PutMessage,
-        payload: { message: { value: 'local' }, delay: 4 }
+        payload: {
+          delay: 4,
+          message: {
+            value: 'local'
+          }
+        }
       }
     ]);
+
     await rejects(first.sendMessage({}));
+
     equal(notifications.length, 1);
+
     throws(() => first.receiveMessage(), /isn't supported/);
   });
 
   it('assert :: preserves per-message delay overrides including zero', async () => {
     const notifications: unknown[] = [];
+
     const factory = await loadService<ServiceFactory>({}, descriptor, process.cwd(), () => ({
       notify: (_event, payload) => {
         notifications.push(payload);
       },
       request: async () => undefined
     }));
+
     const client = factory();
 
     await client.sendMessage({ value: 'zero' }, { delay: 0 });
@@ -109,6 +124,13 @@ describe('local queue descriptors', () => {
 
     await module.invoke({ value: 'worker' });
 
-    deepEqual(events, [{ message: { value: 'worker' }, delay: 0 }]);
+    deepEqual(events, [
+      {
+        delay: 0,
+        message: {
+          value: 'worker'
+        }
+      }
+    ]);
   });
 });

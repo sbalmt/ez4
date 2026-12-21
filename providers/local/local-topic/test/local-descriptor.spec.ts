@@ -10,8 +10,13 @@ import { ProviderEvent } from '../src/types/events';
 
 const schema = {
   type: SchemaType.Object,
-  properties: { value: { type: SchemaType.String } }
+  properties: {
+    value: {
+      type: SchemaType.String
+    }
+  }
 };
+
 const descriptor = {
   name: 'makeLocalService',
   module: '@ez4/local-topic/worker',
@@ -55,10 +60,16 @@ describe('local topic descriptors', () => {
     deepEqual(notifications, [
       {
         event: ProviderEvent.PublishEvent,
-        payload: { event: { value: 'local' } }
+        payload: {
+          event: {
+            value: 'local'
+          }
+        }
       }
     ]);
+
     await rejects(first.publishEvent({}));
+
     equal(notifications.length, 1);
   });
 
@@ -88,6 +99,10 @@ describe('local topic descriptors', () => {
 
     await module.invoke({ value: 'worker' });
 
-    deepEqual(events, [{ event: { value: 'worker' } }]);
+    deepEqual(events, [
+      {
+        event: { value: 'worker' }
+      }
+    ]);
   });
 });
