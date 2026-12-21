@@ -18,7 +18,7 @@ export const createSubscriptionFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: SubscriptionFunctionParameters
 ) => {
-  const { handler, listener, middlewares = [], variables, debug, architecture, eventSchema } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, references, architecture, eventSchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -58,6 +58,7 @@ export const createSubscriptionFunction = <E extends EntryState>(
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         eventSchema,
         middlewares,

@@ -6,6 +6,7 @@ import type { GatewayState } from '../gateway/types';
 
 import { arrayUnique, deepMerge } from '@ez4/utils';
 import { tryGetFunctionState } from '@ez4/aws-function';
+import { getContextReferences } from '@ez4/project/library';
 import { isHttpService } from '@ez4/gateway/library';
 import { isRoleState } from '@ez4/aws-identity';
 import { createLogGroup } from '@ez4/aws-logs';
@@ -68,9 +69,7 @@ export const getAuthorizerFunction = (
       tags: options.tags
     });
 
-    const references = authorizer.references
-      ? arrayUnique(authorizer.references, listener?.references)
-      : provider?.services && Object.keys(provider.services);
+    const references = getContextReferences(authorizer, listener) ?? (provider?.services && Object.keys(provider.services));
 
     authorizerState = createAuthorizerFunction(state, context.role, logGroupState, {
       functionName: authorizerName,

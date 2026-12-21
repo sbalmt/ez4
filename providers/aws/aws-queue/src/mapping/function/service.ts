@@ -18,7 +18,7 @@ export const createQueueFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: QueueFunctionParameters
 ) => {
-  const { handler, listener, middlewares = [], variables, debug, architecture, backoff, messageSchema } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, references, architecture, backoff, messageSchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -58,6 +58,7 @@ export const createQueueFunction = <E extends EntryState>(
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         messageSchema,
         middlewares,

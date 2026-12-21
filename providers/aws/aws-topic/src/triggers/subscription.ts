@@ -3,8 +3,8 @@ import type { DeployOptions, EventContext } from '@ez4/project/library';
 import type { EntryStates } from '@ez4/state';
 import type { TopicState } from '../topic/types';
 
-import { isLinkedContextVpcRequired, linkServiceContext } from '@ez4/project/library';
 import { getFunctionState, tryGetFunctionState } from '@ez4/aws-function';
+import { isLinkedContextVpcRequired, linkServiceContext, getContextReferences } from '@ez4/project/library';
 import { TopicSubscriptionType } from '@ez4/topic/library';
 import { InvalidParameterError } from '@ez4/aws-common';
 import { isRoleState } from '@ez4/aws-identity';
@@ -76,9 +76,7 @@ export const prepareSubscriptions = (
             tags
           });
 
-          const references = handler.references
-            ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-            : undefined;
+          const references = getContextReferences(handler, ...middlewares, listener);
 
           handlerState = createSubscriptionFunction(state, context.role, logGroupState, {
             functionName: subscriptionName,

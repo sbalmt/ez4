@@ -18,7 +18,7 @@ export const createTargetFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: TargetFunctionParameters
 ) => {
-  const { handler, listener, middlewares = [], variables, debug, architecture, eventSchema } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, references, architecture, eventSchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -57,6 +57,7 @@ export const createTargetFunction = <E extends EntryState>(
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         eventSchema,
         middlewares,

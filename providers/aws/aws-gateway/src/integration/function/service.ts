@@ -31,7 +31,7 @@ export const createIntegrationFunction = <E extends EntryState>(
   parameters: IntegrationFunctionParameters
 ) => {
   const { headersSchema, parametersSchema, querySchema, bodySchema, identitySchema, responseSchema } = parameters;
-  const { type, handler, listener, middlewares = [], variables, debug, architecture, preferences, errorsMap } = parameters;
+  const { type, handler, listener, middlewares = [], variables, debug, references, architecture, preferences, errorsMap } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     sourceFile: handler.sourceFile,
@@ -70,6 +70,7 @@ export const createIntegrationFunction = <E extends EntryState>(
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         headersSchema,
         parametersSchema,

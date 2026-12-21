@@ -3,8 +3,8 @@ import type { EmulateServiceContext, ServeOptions } from '@ez4/project/library';
 import type { AnyObject } from '@ez4/utils';
 
 import { QueueDefaults } from '@ez4/queue/library';
+import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
-import { arrayUnique } from '@ez4/utils';
 
 export const processLambdaMessage = async (
   service: QueueService | QueueImport,
@@ -16,9 +16,7 @@ export const processLambdaMessage = async (
   const { handler, middlewares = [], listener, memory, variables } = subscription;
   const { schema, services } = service;
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   const module = createModule({
     services: context.makeDescriptors(services),

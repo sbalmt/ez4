@@ -3,8 +3,8 @@ import type { EmulateServiceContext, ServeOptions } from '@ez4/project/library';
 import type { AnyObject } from '@ez4/utils';
 
 import { TopicDefaults } from '@ez4/topic/library';
+import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
-import { arrayUnique } from '@ez4/utils';
 
 export const processLambdaEvent = async (
   service: TopicService | TopicImport,
@@ -16,9 +16,7 @@ export const processLambdaEvent = async (
   const { handler, listener, middlewares = [], memory, timeout, variables } = subscription;
   const { services, schema } = service;
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map((current) => current.references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   const module = createModule({
     services: context.makeDescriptors(services),
