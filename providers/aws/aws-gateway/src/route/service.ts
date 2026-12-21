@@ -22,7 +22,7 @@ export const createRoute = <E extends EntryState>(
     dependencies.push(authorizerState.entryId);
   }
 
-  const routeEndpoint = parameters.routePath.replaceAll(' ', '/');
+  const routeEndpoint = parameters.routePath.replace(' ', '');
 
   return attachEntry<E | RouteState, RouteState>(state, {
     type: RouteServiceType,
