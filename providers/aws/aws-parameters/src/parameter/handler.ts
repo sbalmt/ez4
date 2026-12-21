@@ -81,16 +81,22 @@ const updateResource = (candidate: ParameterState, current: ParameterState): Pro
       throw new CorruptedResourceError(ParameterServiceName, entryName);
     }
 
-    const updatedResult = await checkGeneralUpdates(logger, result, parameters, current);
-
     await checkTagUpdates(logger, result.name, parameters, current.parameters);
 
-    return updatedResult;
+    return result;
   });
 };
 
-const rolloutResource = () => {
-  return undefined;
+const rolloutResource = (candidate: ParameterState, current: ParameterState): Promise<ParameterResult> => {
+  const { entryName, parameters, result } = candidate;
+
+  return OperationLogger.logExecution(ParameterServiceName, entryName, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(ParameterServiceName, entryName);
+    }
+
+    return checkGeneralUpdates(logger, result, parameters, current);
+  });
 };
 
 const cleanupResource = () => {
