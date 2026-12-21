@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { Tasks } from '@ez4/utils';
 
-describe('task queue utils', () => {
+describe('system task queue utils', () => {
   it('assert :: concurrency', async () => {
     const queue = new Tasks.Queue({
       concurrency: 2

@@ -7,6 +7,7 @@ export * from './common/object';
 export * from './encoding/base64';
 
 export * from './system/tasks';
+export * from './system/cache';
 
 export * from './array/check';
 export * from './array/unique';

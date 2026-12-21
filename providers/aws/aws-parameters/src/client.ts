@@ -1,5 +1,7 @@
-import type { Client as VaultClient, Vault } from '@ez4/vault';
 import type { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
+import type { Client as VaultClient, Vault } from '@ez4/vault';
+
+import { Cache } from '@ez4/utils';
 
 import { ParameterValueMissingError, SecretNotDeclaredError } from './parameter/errors';
 
@@ -16,18 +18,8 @@ export namespace Client {
     ttl?: number;
   };
 
-  type CachedParameter = {
-    readAt: number;
-    value: string;
-  };
-
-  type CacheEntry = {
-    cached?: CachedParameter;
-    pending?: Promise<string>;
-  };
-
   export const make = <T extends Vault.Service>(parameters: Record<keyof T['secrets'], Parameter>): VaultClient<T> => {
-    const parametersCache = new Map<keyof T['secrets'], CacheEntry>();
+    const parametersCache = new Cache.Async<keyof T['secrets'], string>();
 
     return {
       read(name, options) {
@@ -39,44 +31,9 @@ export namespace Client {
 
         const ttl = options?.ttl ?? parameter.ttl ?? 0;
 
-        if (!(ttl > 0)) {
-          return getParameterValue(parameter.name).then(({ value }) => value);
-        }
-
-        const entry = parametersCache.get(name) ?? {};
-        const cached = entry.cached;
-
-        if (cached && (performance.now() - cached.readAt) / 1000 < ttl) {
-          return Promise.resolve(cached.value);
-        }
-
-        if (entry.pending) {
-          return entry.pending;
-        }
-
-        const request: Promise<string> = getParameterValue(parameter.name)
-          .then((cached) => {
-            if (parametersCache.get(name) === entry) {
-              entry.cached = cached;
-            }
-
-            return cached.value;
-          })
-          .finally(() => {
-            if (parametersCache.get(name) === entry) {
-              delete entry.pending;
-
-              if (!entry.cached) {
-                parametersCache.delete(name);
-              }
-            }
-          });
-
-        entry.pending = request;
-
-        parametersCache.set(name, entry);
-
-        return request;
+        return parametersCache.get(name, ttl, () => {
+          return getParameterValue(parameter.name);
+        });
       }
     };
   };
@@ -96,10 +53,7 @@ const getParameterValue = async (name: string) => {
     throw new ParameterValueMissingError(name);
   }
 
-  return {
-    value: result.Parameter.Value,
-    readAt: performance.now()
-  };
+  return result.Parameter.Value;
 };
 
 const getClient = async () => {
