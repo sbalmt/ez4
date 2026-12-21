@@ -1,7 +1,7 @@
 import type { OperationLogLine, ResourceTags } from '@ez4/aws-common';
 import type { SecretType } from '@ez4/vault';
 
-import { getTagList } from '@ez4/aws-common';
+import { getTagList, waitCreation } from '@ez4/aws-common';
 
 import {
   PutParameterCommand,
@@ -32,17 +32,28 @@ export const createParameter = async (logger: OperationLogLine, request: CreateR
 
   const { name, value, type, tags } = request;
 
-  await getSSMClient().send(
-    new PutParameterCommand({
-      Name: `/${name}`,
-      Type: getParameterType(type),
-      Overwrite: false,
-      Value: value,
-      Tags: getTagList({
-        ...tags,
-        ManagedBy: 'EZ4'
-      })
-    })
+  const client = getSSMClient();
+
+  await waitCreation(
+    async () => {
+      return client.send(
+        new PutParameterCommand({
+          Name: `/${name}`,
+          Type: getParameterType(type),
+          Overwrite: false,
+          Value: value,
+          Tags: getTagList({
+            ...tags,
+            ManagedBy: 'EZ4'
+          })
+        })
+      );
+    },
+    {
+      errors: ['ParameterAlreadyExists'],
+      maxDelay: 10,
+      attempts: 7
+    }
   );
 
   return {
