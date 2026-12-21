@@ -107,11 +107,13 @@ jobs:
           -w @ez4/topic \
           -w @ez4/factory \
           -w @ez4/validation \
-          -w @ez4/email
+          -w @ez4/email \
+          -w @ez4/vault
 
       - name: Test libraries
         run: |
           npm test \
+          -w @ez4/http \
           -w @ez4/pgsql \
           -w @ez4/pgclient \
           -w @ez4/pgmigration
@@ -124,6 +126,7 @@ jobs:
           -w @ez4/local-cache \
           -w @ez4/local-scheduler \
           -w @ez4/local-storage \
+          -w @ez4/local-vault \
           -w @ez4/local-queue \
           -w @ez4/local-topic
 
