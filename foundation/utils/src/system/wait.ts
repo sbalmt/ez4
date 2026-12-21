@@ -90,9 +90,11 @@ export namespace Wait {
         return lastResult;
       }
 
-      const seconds = delay(attempt, attempts, minDelay, maxDelay);
+      if (attempt !== attempts) {
+        const seconds = delay(attempt, attempts, minDelay, maxDelay);
 
-      await scheduler.wait(seconds * 1000);
+        await scheduler.wait(seconds * 1000);
+      }
     }
 
     throw new WaitMaxAttemptsError();

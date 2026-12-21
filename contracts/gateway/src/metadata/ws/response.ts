@@ -32,11 +32,7 @@ export const getWsResponseMetadata = (type: AllType, parent: TypeModel, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getResponseType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getResponseType(declaration, parent, reflection, errorList);
 };
 
 const getResponseType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {

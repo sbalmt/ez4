@@ -18,7 +18,6 @@ import {
   getObjectMembers,
   getModelMembers,
   getReferenceType,
-  getPropertyTuple,
   getServiceListener,
   getServiceMiddlewares,
   getServiceArchitecture,
@@ -28,7 +27,7 @@ import {
   hasHeritageType
 } from '@ez4/common/library';
 
-import { IncompleteRouteError } from '../../errors/http/route';
+import { IncompleteRouteError, IncorrectRouteTypeError, InvalidRoutesTypeError, InvalidRouteTypeError } from '../../errors/http/route';
 import { MismatchParametersTypeError } from '../../errors/parameters';
 import { getAuthHandlerMetadata } from '../auth/handler';
 import { getFullTypeName } from '../utils/name';
@@ -38,7 +37,7 @@ import { getHttpHandlerMetadata } from './handler';
 import { getHttpErrorsMetadata } from './errors';
 import { HttpNamespaceType } from './types';
 
-export const isHttpRouteDeclaration = (type: AllType): type is TypeModel => {
+export const isHttpRouteDeclaration = (type: AllType) => {
   return isModelDeclaration(type) && hasHeritageType(type, getFullTypeName(HttpNamespaceType, 'Route'));
 };
 
@@ -64,15 +63,13 @@ const getHttpRoutes = (
   external: boolean,
   workspacePath?: string
 ) => {
-  if (!isTypeReference(member.value)) {
-    return getRouteFromTuple(getPropertyTuple(member) ?? [], parent, reflection, errorList, external, workspacePath);
-  }
+  const declaration = isTypeReference(member.value) ? getReferenceType(member.value, reflection) : member.value;
 
-  const declaration = getReferenceType(member.value, reflection);
-
-  if (declaration && isTypeTuple(declaration)) {
+  if (isTypeTuple(declaration)) {
     return getRouteFromTuple(getTupleElements(declaration), parent, reflection, errorList, external, workspacePath);
   }
+
+  errorList.push(new InvalidRoutesTypeError(parent.file));
 
   return undefined;
 };
@@ -112,11 +109,7 @@ const getTypeFromRoute = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getRouteType(declaration, parent, reflection, errorList, external, workspacePath);
-  }
-
-  return undefined;
+  return getRouteType(declaration, parent, reflection, errorList, external, workspacePath);
 };
 
 const isCompleteRoute = (type: Incomplete<HttpRoute>): type is HttpRoute => {
@@ -131,15 +124,21 @@ const getRouteType = (
   external: boolean,
   workspacePath?: string
 ) => {
-  if (isHttpRouteDeclaration(type)) {
-    return getTypeFromMembers(type, parent, getModelMembers(type), reflection, errorList, external, workspacePath);
-  }
-
   if (isTypeObject(type)) {
     return getTypeFromMembers(type, parent, getObjectMembers(type), reflection, errorList, external, workspacePath);
   }
 
-  return undefined;
+  if (!isModelDeclaration(type)) {
+    errorList.push(new InvalidRouteTypeError(parent.file));
+    return undefined;
+  }
+
+  if (!isHttpRouteDeclaration(type)) {
+    errorList.push(new IncorrectRouteTypeError(type.name, type.file));
+    return undefined;
+  }
+
+  return getTypeFromMembers(type, parent, getModelMembers(type), reflection, errorList, external, workspacePath);
 };
 
 const getTypeFromMembers = (

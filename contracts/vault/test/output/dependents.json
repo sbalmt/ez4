@@ -1,0 +1,49 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestConsumer": {
+    "type": "@ez4/factory",
+    "name": "TestConsumer",
+    "context": {},
+    "file": "test/input/output-dependents.ts",
+    "variables": {},
+    "services": {
+      "vault": {
+        "reference": "TestVault"
+      }
+    },
+    "handler": {
+      "name": "createConsumer",
+      "file": "test/input/output-dependents.ts",
+      "position": [
+        26,
+        1
+      ],
+      "references": [
+        "vault"
+      ]
+    }
+  },
+  "TestVault": {
+    "type": "@ez4/vault",
+    "name": "TestVault",
+    "context": {},
+    "file": "test/input/output-dependents.ts",
+    "variables": {},
+    "services": {},
+    "secrets": {
+      "token": {
+        "type": "secure",
+        "value": "test-secret"
+      }
+    }
+  }
+}

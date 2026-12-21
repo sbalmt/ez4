@@ -4,6 +4,7 @@ import type { EntryStates } from '@ez4/state';
 import type { TableState } from '../table/types';
 
 import { tryGetFunctionState } from '@ez4/aws-function';
+import { getContextReferences } from '@ez4/project/library';
 import { isRoleState } from '@ez4/aws-identity';
 import { createLogGroup } from '@ez4/aws-logs';
 import { arrayUnique } from '@ez4/utils';
@@ -58,7 +59,8 @@ export const prepareTableStream = (
 
     const dependencies = arrayUnique([
       ...context.getDependencyFiles(handler.file),
-      ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+      ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+      ...(listener ? context.getDependencyFiles(listener.file) : [])
     ]);
 
     const logGroupState = createLogGroup(state, {
@@ -68,9 +70,7 @@ export const prepareTableStream = (
       tags
     });
 
-    const references = handler.references
-      ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-      : undefined;
+    const references = getContextReferences(handler, ...middlewares, listener);
 
     handlerState = createStreamFunction(state, context.role, logGroupState, {
       functionName: streamName,

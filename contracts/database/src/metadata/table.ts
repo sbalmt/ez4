@@ -11,7 +11,6 @@ import {
   getObjectMembers,
   getPropertyString,
   getReferenceType,
-  getPropertyTuple,
   getTupleElements,
   hasHeritageType
 } from '@ez4/common/library';
@@ -19,7 +18,7 @@ import {
 import { isModelProperty, isTypeObject, isTypeReference, isTypeTuple } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
-import { IncompleteTableError, IncorrectTableTypeError, InvalidTableTypeError } from '../errors/table';
+import { IncompleteTableError, IncorrectTableTypeError, InvalidTableTypeError, InvalidTablesTypeError } from '../errors/table';
 import { InvalidIndexReferenceError } from '../errors/indexes';
 import { getTableRelationsMetadata } from './relations';
 import { getTableIndexesMetadata } from './indexes';
@@ -31,15 +30,13 @@ export const isDatabaseTableDeclaration = (type: TypeModel) => {
 };
 
 export const getDatabaseTablesMetadata = (member: ModelProperty, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
-  if (!isTypeReference(member.value)) {
-    return getTableFromTuple(getPropertyTuple(member) ?? [], parent, reflection, errorList);
-  }
+  const declaration = isTypeReference(member.value) ? getReferenceType(member.value, reflection) : member.value;
 
-  const declaration = getReferenceType(member.value, reflection);
-
-  if (declaration && isTypeTuple(declaration)) {
+  if (isTypeTuple(declaration)) {
     return getTableFromTuple(getTupleElements(declaration), parent, reflection, errorList);
   }
+
+  errorList.push(new InvalidTablesTypeError(parent.file));
 
   return undefined;
 };
@@ -65,11 +62,7 @@ const getTypeFromTable = (type: AllType, parent: TypeModel, reflection: Reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTableType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTableType(declaration, parent, reflection, errorList);
 };
 
 const isCompleteTable = (type: Incomplete<DatabaseTable>): type is DatabaseTable => {

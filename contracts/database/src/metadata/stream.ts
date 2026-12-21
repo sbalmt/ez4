@@ -40,11 +40,7 @@ export const getTableStreamMetadata = (type: AllType, parent: TypeModel, reflect
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeStream(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTypeStream(declaration, parent, reflection, errorList);
 };
 
 const isCompleteStream = (type: Incomplete<TableStream>): type is TableStream => {
@@ -91,7 +87,7 @@ const getTypeFromMembers = (
       }
 
       case 'handler': {
-        stream.handler = getStreamHandlerMetadata(member.value, reflection, errorList);
+        stream.handler = getStreamHandlerMetadata(member.value, reflection, errorList, type.file ?? parent.file);
         break;
       }
 

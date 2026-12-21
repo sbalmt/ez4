@@ -35,11 +35,7 @@ export const getHttpCorsMetadata = (type: AllType, parent: TypeModel, reflection
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getCorsType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getCorsType(declaration, parent, errorList);
 };
 
 const isCompleteCors = (type: Incomplete<HttpCors>): type is HttpCors => {

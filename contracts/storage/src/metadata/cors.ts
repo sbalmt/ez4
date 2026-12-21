@@ -29,11 +29,7 @@ export const getBucketCorsMetadata = (type: AllType, parent: TypeModel, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeCors(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeCors(declaration, parent, errorList);
 };
 
 const isCompleteCors = (type: Incomplete<BucketCors>): type is BucketCors => {

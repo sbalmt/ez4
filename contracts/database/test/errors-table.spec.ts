@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 
 import {
   IncompleteTableError,
+  IncompleteServiceError,
   IncorrectSchemaTypeError,
   IncorrectTableTypeError,
   InvalidSchemaTypeError,
   InvalidTableTypeError,
+  InvalidTablesTypeError,
   registerTriggers
 } from '@ez4/database/library';
 
@@ -37,6 +39,15 @@ describe('database service errors', () => {
 
     ok(error1 instanceof InvalidTableTypeError);
     equal(error1.baseType, 'Database.Table');
+  });
+
+  it('assert :: invalid tables type', () => {
+    const [error1, error2] = parseFile('invalid-tables-type', 2);
+
+    ok(error1 instanceof InvalidTablesTypeError);
+
+    ok(error2 instanceof IncompleteServiceError);
+    deepEqual(error2.properties, ['tables']);
   });
 
   it('assert :: invalid table (property)', () => {

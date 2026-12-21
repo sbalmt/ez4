@@ -28,11 +28,7 @@ export const getTableRelationsMetadata = (type: AllType, parent: TypeParent, ref
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeRelations(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeRelations(declaration, parent, errorList);
 };
 
 const getTypeRelations = (type: AllType, parent: TypeParent, errorList: Error[]) => {

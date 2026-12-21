@@ -22,11 +22,7 @@ export const getCronEventMetadata = (type: AllType, parent: TypeParent, reflecti
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeEvent(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTypeEvent(declaration, parent, reflection, errorList);
 };
 
 const getTypeEvent = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[]): CronEventSchema | undefined => {

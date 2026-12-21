@@ -34,4 +34,5 @@ export * from './types/options';
 export * from './storage/utils';
 
 export * from './utils/definitions';
+export * from './utils/references';
 export * from './utils/service';

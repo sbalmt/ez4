@@ -27,7 +27,7 @@ import {
 import { isModelProperty, isTypeObject, isTypeReference } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
-import { IncompleteEventError, IncorrectEventTypeError, InvalidEventTypeError } from '../errors/event';
+import { IncompleteEventError, IncorrectEventTypeError, InvalidEventTypeError, InvalidEventsTypeError } from '../errors/event';
 import { BucketEventType } from '../types/event';
 import { getEventHandlerMetadata } from './handler';
 
@@ -36,8 +36,13 @@ export const isBucketEventDeclaration = (type: TypeModel) => {
 };
 
 export const getBucketEventsMetadata = (member: ModelProperty, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
-  const eventItems = getPropertyTuple(member) ?? [];
+  const eventItems = getPropertyTuple(member, reflection);
   const resultList: BucketEvent[] = [];
+
+  if (!eventItems) {
+    errorList.push(new InvalidEventsTypeError(parent.file));
+    return resultList;
+  }
 
   for (const event of eventItems) {
     const result = getBucketEventMetadata(event, parent, reflection, errorList);
@@ -57,11 +62,7 @@ const getBucketEventMetadata = (type: AllType, parent: TypeModel, reflection: Re
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeEvent(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTypeEvent(declaration, parent, reflection, errorList);
 };
 
 const isCompleteEvent = (type: Incomplete<BucketEvent>): type is BucketEvent => {
@@ -118,7 +119,7 @@ const getTypeFromMembers = (
       }
 
       case 'handler': {
-        event.handler = getEventHandlerMetadata(member.value, errorList);
+        event.handler = getEventHandlerMetadata(member.value, errorList, type.file ?? parent.file);
         break;
       }
 

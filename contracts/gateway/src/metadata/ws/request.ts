@@ -42,11 +42,7 @@ export const getWsRequestMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getRequestType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getRequestType(declaration, parent, reflection, errorList);
 };
 
 const getRequestType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {

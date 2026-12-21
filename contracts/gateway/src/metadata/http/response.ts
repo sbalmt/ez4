@@ -37,11 +37,7 @@ export const getHttpResponseMetadata = (type: AllType, parent: TypeModel, reflec
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getResponseType(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getResponseType(declaration, parent, reflection, errorList);
 };
 
 const isCompleteResponse = (type: Incomplete<HttpResponse>): type is HttpResponse => {

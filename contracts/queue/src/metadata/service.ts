@@ -22,6 +22,7 @@ import { isObjectWith } from '@ez4/utils';
 
 import { createQueueService } from './types';
 import { IncompleteServiceError } from '../errors/service';
+import { IncorrectDeadLetterModeError, InvalidDeadLetterReferenceError, InvalidDeadLetterServiceError } from '../errors/deadletter';
 import { IncorrectFifoModePropertyError } from '../errors/fifomode';
 import { IncorrectFairModePropertyError } from '../errors/fairmode';
 import { attachValidatorLinkedServices } from './utils/validator';
@@ -91,7 +92,7 @@ export const getQueueServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
         case 'deadLetter': {
           if (!member.inherited) {
-            service.deadLetter = getQueueDeadLetterMetadata(member.value, declaration, reflection, errorList);
+            service.deadLetter = getQueueDeadLetterMetadata(member.value, declaration, reflection, errorList, workspacePath);
           }
           break;
         }
@@ -165,6 +166,8 @@ export const getQueueServicesMetadata = (reflection: ReflectionTypes, workspaceP
     allServices[declaration.name] = service;
   }
 
+  validateDeadLetterServices(allServices, errorList);
+
   return {
     services: allServices,
     errors: errorList
@@ -193,4 +196,32 @@ const validateModeProperties = (parent: TypeModel, service: QueueService) => {
   }
 
   return [];
+};
+
+const validateDeadLetterServices = (services: Record<string, QueueService>, errorList: Error[]) => {
+  for (const name in services) {
+    const service = services[name];
+    const reference = service.deadLetter?.service;
+
+    if (!reference) {
+      continue;
+    }
+
+    if (reference === service.name) {
+      errorList.push(new InvalidDeadLetterReferenceError(service.file));
+      continue;
+    }
+
+    const target = services[reference];
+
+    if (!target) {
+      errorList.push(new InvalidDeadLetterServiceError(reference, service.file));
+      continue;
+    }
+
+    if (!!service.fifoMode !== !!target.fifoMode) {
+      errorList.push(new IncorrectDeadLetterModeError(service.name, service.file));
+      continue;
+    }
+  }
 };

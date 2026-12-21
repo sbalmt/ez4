@@ -29,11 +29,7 @@ export const getCacheEngineMetadata = (type: AllType, parent: TypeModel, reflect
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeEngine(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeEngine(declaration, parent, errorList);
 };
 
 const isCompleteEngine = (type: Incomplete<CacheEngine>): type is CacheEngine => {

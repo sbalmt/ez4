@@ -38,11 +38,7 @@ export const getWebProviderMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getProviderType(declaration, parent, reflection, errorList, namespace, workspacePath);
-  }
-
-  return undefined;
+  return getProviderType(declaration, parent, reflection, errorList, namespace, workspacePath);
 };
 
 const isCompleteProvider = (type: Incomplete<WebProvider>): type is WebProvider => {

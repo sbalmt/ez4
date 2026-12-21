@@ -68,26 +68,33 @@ export const createQueue = async (logger: OperationLogLine, request: CreateReque
 
   // If the queue was deleted less than 1 minute ago, the creation will fail.
   // The `waitCreation` will keep retrying until max attempts.
-  const response = await waitCreation(async () => {
-    return client.send(
-      new CreateQueueCommand({
-        QueueName: queueName,
-        Attributes: {
-          ...upsertQueueAttributes(request),
-          ...(fifoMode && {
-            ContentBasedDeduplication: 'true',
-            DeduplicationScope: 'messageGroup',
-            FifoThroughputLimit: 'perMessageGroupId',
-            FifoQueue: 'true'
-          })
-        },
-        tags: {
-          ...request.tags,
-          ManagedBy: 'EZ4'
-        }
-      })
-    );
-  }, ['QueueDeletedRecently']);
+  const response = await waitCreation(
+    () => {
+      return client.send(
+        new CreateQueueCommand({
+          QueueName: queueName,
+          Attributes: {
+            ...upsertQueueAttributes(request),
+            ...(fifoMode && {
+              ContentBasedDeduplication: 'true',
+              DeduplicationScope: 'messageGroup',
+              FifoThroughputLimit: 'perMessageGroupId',
+              FifoQueue: 'true'
+            })
+          },
+          tags: {
+            ...request.tags,
+            ManagedBy: 'EZ4'
+          }
+        })
+      );
+    },
+    {
+      errors: ['QueueDeletedRecently'],
+      maxDelay: 10,
+      attempts: 13
+    }
+  );
 
   return {
     queueUrl: response.QueueUrl!

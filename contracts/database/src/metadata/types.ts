@@ -51,6 +51,7 @@ export type DatabaseEngine = {
 export type DatabaseScalability = {
   minCapacity: number;
   maxCapacity: number;
+  replicas?: number;
 };
 
 export type TableIndex = {

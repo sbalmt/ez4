@@ -32,7 +32,13 @@ describe('system wait utils', { timeout: 180000 }, () => {
   it('assert :: wait until (failure)', async () => {
     const callback = mock.fn((): Wait.Result<boolean> => Wait.RetryAttempt);
 
-    await rejects(() => Wait.until(callback, { attempts: 2 }), WaitMaxAttemptsError);
+    const result = Wait.until(callback, {
+      attempts: 2,
+      minDelay: 0,
+      maxDelay: 0
+    });
+
+    await rejects(result, WaitMaxAttemptsError);
   });
 
   it('assert :: retry delay (random time with boundaries)', async () => {

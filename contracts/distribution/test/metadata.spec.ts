@@ -32,5 +32,6 @@ describe('distribution metadata', () => {
   process.env.TEST_ENV_VAR = 'test-env-var-value';
 
   it('assert :: basic distribution', () => testFile('service'));
+  it('assert :: empty origin header', () => testFile('empty-origin-header'));
   it('assert :: rewrite rules', () => testFile('rewrite'));
 });

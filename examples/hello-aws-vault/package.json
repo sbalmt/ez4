@@ -1,0 +1,29 @@
+{
+  "name": "hello-aws-vault",
+  "description": "Example of a vault using AWS Systems Manager Parameter Store.",
+  "version": "0.0.0",
+  "author": "Silas B.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.21"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "deploy": "tsc && ez4 deploy -e local.env",
+    "destroy": "ez4 destroy -e local.env",
+    "serve": "ez4 serve -e local.env",
+    "output": "ez4 output -e local.env"
+  },
+  "dependencies": {
+    "@ez4/aws-gateway": "^0.61.0",
+    "@ez4/aws-parameters": "^0.61.0",
+    "@ez4/common": "^0.61.0",
+    "@ez4/gateway": "^0.61.0",
+    "@ez4/local-gateway": "^0.61.0",
+    "@ez4/local-vault": "^0.61.0",
+    "@ez4/project": "^0.61.0",
+    "@ez4/vault": "^0.61.0"
+  }
+}

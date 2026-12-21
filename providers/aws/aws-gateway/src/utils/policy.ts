@@ -6,8 +6,8 @@ export const getPolicyDocument = async () => {
 
   return createPolicyDocument([
     {
-      resourceIds: [buildGatewayArn(region, accountId, '*', 'POST'), buildGatewayArn(region, accountId, '*', 'DELETE')],
-      permissions: ['execute-api:ManageConnections']
+      permissions: ['execute-api:ManageConnections'],
+      resourceIds: [buildGatewayArn(region, accountId, '*', 'POST'), buildGatewayArn(region, accountId, '*', 'DELETE')]
     }
   ]);
 };

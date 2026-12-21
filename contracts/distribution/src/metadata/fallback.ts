@@ -18,15 +18,25 @@ import {
 import { isModelProperty, isTypeObject, isTypeReference } from '@ez4/reflection';
 import { isAnyNumber, isObjectWith } from '@ez4/utils';
 
-import { IncompleteFallbackError, IncorrectFallbackTypeError, InvalidFallbackTypeError } from '../errors/fallback';
+import {
+  IncompleteFallbackError,
+  IncorrectFallbackTypeError,
+  InvalidFallbackTypeError,
+  InvalidFallbacksTypeError
+} from '../errors/fallback';
 
 export const isCdnFallbackMetadata = (type: AllType) => {
   return isModelDeclaration(type) && hasHeritageType(type, 'Cdn.Fallback');
 };
 
 export const getCndFallbacksMetadata = (member: ModelProperty, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[]) => {
-  const fallbackItems = getPropertyTuple(member) ?? [];
+  const fallbackItems = getPropertyTuple(member, reflection);
   const resultList: CdnFallback[] = [];
+
+  if (!fallbackItems) {
+    errorList.push(new InvalidFallbacksTypeError(parent.file));
+    return resultList;
+  }
 
   for (const fallback of fallbackItems) {
     const result = getCdnFallback(fallback, parent, reflection, errorList);
@@ -46,11 +56,7 @@ const getCdnFallback = (type: AllType, parent: TypeModel, reflection: Reflection
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getFallbackType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getFallbackType(declaration, parent, errorList);
 };
 
 const isCompleteFallback = (type: Incomplete<CdnFallback>): type is CdnFallback => {

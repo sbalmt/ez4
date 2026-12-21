@@ -5,6 +5,7 @@ import {
   IncompleteRewriteRuleError,
   IncorrectRewriteRuleTypeError,
   InvalidRewriteRuleTypeError,
+  InvalidRewriteRulesTypeError,
   InvalidRewriteStatusError
 } from '@ez4/distribution/library';
 
@@ -50,5 +51,11 @@ describe('distribution rewrite metadata errors', () => {
 
     ok(error instanceof InvalidServicePropertyError);
     deepEqual(error.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid rewrite rules type', () => {
+    const [error] = parseFile('invalid-rewrite-rules-type', 1);
+
+    ok(error instanceof InvalidRewriteRulesTypeError);
   });
 });

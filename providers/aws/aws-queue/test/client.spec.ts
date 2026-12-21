@@ -34,14 +34,20 @@ describe('queue client', { timeout: 90000 }, () => {
 
     const { queueUrl } = resultResource.result;
 
-    queueClient = Client.make(queueUrl, {
-      type: SchemaType.Object,
-      properties: {
-        test: {
-          type: SchemaType.String
+    queueClient = Client.make(
+      queueUrl,
+      {
+        type: SchemaType.Object,
+        properties: {
+          test: {
+            type: SchemaType.String
+          }
         }
+      },
+      {
+        versionId: 'test-version'
       }
-    });
+    );
 
     lastState = result;
   });

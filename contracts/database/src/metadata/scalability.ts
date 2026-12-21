@@ -14,7 +14,7 @@ import {
 } from '@ez4/common/library';
 
 import { isModelProperty, isTypeObject, isTypeReference } from '@ez4/reflection';
-import { isAnyNumber, isObjectWith } from '@ez4/utils';
+import { isAnyInteger, isAnyNumber, isObjectWith } from '@ez4/utils';
 
 import { IncompleteScalabilityError, IncorrectScalabilityTypeError, InvalidScalabilityTypeError } from '../errors/scalability';
 
@@ -29,11 +29,7 @@ export const getDatabaseScalabilityMetadata = (type: AllType, parent: TypeModel,
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeScalability(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeScalability(declaration, parent, errorList);
 };
 
 const isCompleteScalability = (type: Incomplete<DatabaseScalability>): type is DatabaseScalability => {
@@ -74,13 +70,35 @@ const getTypeFromMembers = (type: TypeObject | TypeModel, parent: TypeModel, mem
         break;
       }
 
-      case 'minCapacity':
+      case 'minCapacity': {
+        const capacity = getPropertyNumber(member);
+
+        if (isAnyNumber(capacity) && capacity >= 0) {
+          scalability[member.name] = capacity;
+          properties.delete(member.name);
+        }
+
+        break;
+      }
+
       case 'maxCapacity': {
         const capacity = getPropertyNumber(member);
 
-        if (isAnyNumber(capacity)) {
+        if (isAnyNumber(capacity) && capacity > 0) {
           scalability[member.name] = capacity;
           properties.delete(member.name);
+        }
+
+        break;
+      }
+
+      case 'replicas': {
+        const replicas = getPropertyNumber(member);
+
+        if (!isAnyInteger(replicas) || replicas < 0) {
+          errorList.push(new InvalidServicePropertyError(parent.name, member.name, type.file));
+        } else {
+          scalability.replicas = replicas;
         }
 
         break;

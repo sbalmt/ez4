@@ -3,8 +3,8 @@ import type { CronService } from '@ez4/scheduler/library';
 import type { Cron } from '@ez4/scheduler';
 
 import { SchedulerDefaults } from '@ez4/scheduler/library';
+import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
-import { arrayUnique } from '@ez4/utils';
 
 export const processSchedulerEvent = async (
   service: CronService,
@@ -15,9 +15,7 @@ export const processSchedulerEvent = async (
   const { target, schema, services } = service;
   const { handler, middlewares = [], listener, memory, timeout, variables } = target;
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map((current) => current.references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   const module = createModule({
     services: context.makeDescriptors(services),

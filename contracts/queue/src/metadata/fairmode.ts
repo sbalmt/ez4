@@ -29,11 +29,7 @@ export const getQueueFairModeMetadata = (type: AllType, parent: TypeModel, refle
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getFairModeType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getFairModeType(declaration, parent, errorList);
 };
 
 const isCompleteFairMode = (type: Incomplete<QueueFairMode>): type is QueueFairMode => {

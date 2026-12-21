@@ -8,6 +8,7 @@ export type PrincipalAccount = {
 
 export type RoleStatementCondition = {
   StringEquals?: Record<string, string>;
+  Bool?: Record<string, string>;
 };
 
 export type RoleStatement = {
@@ -15,7 +16,7 @@ export type RoleStatement = {
   Effect: 'Allow' | 'Deny';
   Action: string | string[];
   Resource?: string | string[];
-  Principal: PrincipalService | PrincipalAccount;
+  Principal?: PrincipalService | PrincipalAccount;
   Condition?: RoleStatementCondition;
 };
 

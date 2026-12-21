@@ -61,6 +61,17 @@ deadLetter: Queue.UseDeadLetter<{
 }>;
 ```
 
+To use an existing queue instead of creating one automatically, reference it through
+the `service` field. The retention setting only applies to automatically created
+dead-letter queues.
+
+```ts
+deadLetter: Queue.UseDeadLetter<{
+  service: Environment.Service<MyDeadLetterQueue>;
+  maxAttempts: 3;
+}>;
+```
+
 #### FIFO Mode (ordered only)
 
 Defines the FIFO mode for ordered queues.

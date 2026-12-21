@@ -28,11 +28,7 @@ export const getWebQueryMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getQueryType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return getQueryType(declaration, parent, reflection, errorList, namespace);
 };
 
 const getQueryType = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[], namespace: string) => {

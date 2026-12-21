@@ -9,13 +9,14 @@ import { buildFunctionVersionArn } from '@ez4/aws-function';
 import { getScheduleState, getScheduleTargetState } from '../schedule/utils';
 import { RoleMissingError } from './errors';
 import { getInternalName } from './utils';
+import { Defaults } from './defaults';
 
 export const prepareLinkedClient = async (context: EventContext, service: CronService, options: DeployOptions): Promise<ContextSource> => {
   if (!context.role || !isRoleState(context.role)) {
     throw new RoleMissingError();
   }
 
-  const { target, schema, group, maxRetries, maxAge } = service;
+  const { target, schema, group, maxRetries = Defaults.MaxRetries, maxAge = Defaults.MaxAge } = service;
 
   const targetInternalName = getInternalName(service, target.handler.name);
   const targetFunctionState = getScheduleTargetState(context, targetInternalName, options);

@@ -2,7 +2,7 @@ import type { AllType, ReflectionTypes, TypeCallback, TypeFunction, TypeModel } 
 import type { Incomplete } from '@ez4/utils';
 import type { HttpHandler } from './types';
 
-import { getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
+import { InvalidHandlerTypeError, getFunctionReferences, getFunctionSignature, isFunctionSignature } from '@ez4/common/library';
 import { isTypeCallback, isTypeFunction } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
@@ -25,6 +25,7 @@ export const getHttpHandlerMetadata = (
   workspacePath?: string
 ) => {
   if (!isHttpHandlerDeclaration(type)) {
+    errorList.push(new InvalidHandlerTypeError(parent.file));
     return undefined;
   }
 

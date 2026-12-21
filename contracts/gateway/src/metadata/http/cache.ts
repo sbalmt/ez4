@@ -33,11 +33,7 @@ export const getHttpCacheMetadata = (type: AllType, parent: TypeModel, reflectio
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getCacheType(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getCacheType(declaration, parent, errorList);
 };
 
 const isCompleteCache = (type: Incomplete<HttpCache>): type is HttpCache => {

@@ -43,11 +43,7 @@ export const getAuthRequestMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getRequestType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return getRequestType(declaration, parent, reflection, errorList, namespace);
 };
 
 const getRequestType = (type: AllType, parent: TypeModel, reflection: ReflectionTypes, errorList: Error[], namespace: string) => {

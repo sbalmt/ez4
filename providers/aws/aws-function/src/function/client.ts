@@ -23,7 +23,7 @@ import {
   ListVersionsByFunctionCommand
 } from '@aws-sdk/client-lambda';
 
-import { waitCreation, waitDeletion } from '@ez4/aws-common';
+import { waitCreation, waitDeletion, waitUpdates } from '@ez4/aws-common';
 import { Tasks } from '@ez4/utils';
 
 import { getSafeDescription } from '../utils/description';
@@ -365,26 +365,38 @@ export const unpublishFunctions = async (logger: OperationLogLine, functionName:
 export const tagFunction = async (logger: OperationLogLine, functionArn: Arn, tags: ResourceTags) => {
   logger.update(`Tag function`);
 
-  await getLambdaClient().send(
-    new TagResourceCommand({
-      Resource: functionArn,
-      Tags: {
-        ...tags,
-        ManagedBy: 'EZ4'
-      }
-    })
-  );
+  const client = getLambdaClient();
+
+  // Concurrent updates on the function may make this request fail.
+  // The `waitUpdates` will keep retrying until max attempts.
+  await waitUpdates(() => {
+    return client.send(
+      new TagResourceCommand({
+        Resource: functionArn,
+        Tags: {
+          ...tags,
+          ManagedBy: 'EZ4'
+        }
+      })
+    );
+  });
 };
 
 export const untagFunction = async (logger: OperationLogLine, functionArn: Arn, tagKeys: string[]) => {
   logger.update(`Untag function`);
 
-  await getLambdaClient().send(
-    new UntagResourceCommand({
-      Resource: functionArn,
-      TagKeys: tagKeys
-    })
-  );
+  const client = getLambdaClient();
+
+  // Concurrent updates on the function may make this request fail.
+  // The `waitUpdates` will keep retrying until max attempts.
+  await waitUpdates(() => {
+    return client.send(
+      new UntagResourceCommand({
+        Resource: functionArn,
+        TagKeys: tagKeys
+      })
+    );
+  });
 };
 
 const getSourceZipFile = (sourceFiles: BundleFiles, additionalFiles?: string[], workspacePath?: string) => {

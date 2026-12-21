@@ -1,11 +1,18 @@
 import { ok, equal } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getRandomInteger, isAnyNumber } from '@ez4/utils';
+import { getRandomInteger, isAnyInteger, isAnyNumber } from '@ez4/utils';
 
 describe('number utils', () => {
   it('assert :: is any number', () => {
     ok(isAnyNumber(123));
+  });
+
+  it('assert :: is any integer', () => {
+    ok(isAnyInteger(123));
+    ok(!isAnyInteger(1.5));
+    ok(!isAnyInteger(Number.MAX_SAFE_INTEGER + 1));
+    ok(!isAnyInteger(NaN));
   });
 
   it('assert :: is not a number', () => {

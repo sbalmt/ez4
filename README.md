@@ -39,6 +39,7 @@ Each component exposes a **contract**, a strongly typed interface that describes
 | [Storage](./contracts/storage/)           | [Storage](./providers/local/local-storage/)     | [Bucket](./providers/aws/aws-bucket/)                                                | N/A                                 |
 | [Topic](./contracts/topic/)               | [Topic](./providers/local/local-topic/)         | [Topic](./providers/aws/aws-topic/)                                                  | N/A                                 |
 | [Queue](./contracts/queue/)               | [Queue](./providers/local/local-queue/)         | [Queue](./providers/aws/aws-queue/)                                                  | N/A                                 |
+| [Vault](./contracts/vault/)               | [Vault](./providers/local/local-vault/)         | [Parameters](./providers/aws/aws-parameters/)                                        | N/A                                 |
 | [Distribution](./contracts/distribution/) | N/A                                             | [CloudFront](./providers/aws/aws-cloudfront/)                                        | N/A                                 |
 | [Email](./contracts/email/)               | N/A                                             | [Email](./providers/aws/aws-email/)                                                  | N/A                                 |
 | [Validation](./contracts/validation/)     | N/A                                             | N/A                                                                                  | N/A                                 |
@@ -57,6 +58,7 @@ Read the [quick start](./documentation/quick-start.md) guide and explore the exa
 - [Get started with Queue](./examples/hello-aws-queue)
 - [Get started with Topic](./examples/hello-aws-topic)
 - [Get started with Email](./examples/hello-aws-email)
+- [Get started with Vault](./examples/hello-aws-vault)
 - [API Gateway authorizer](./examples/aws-gateway-authorizer)
 - [API Gateway websocket](./examples/aws-gateway-websocket)
 - [Aurora RDS CRUDL](./examples/aws-aurora-crudl)

@@ -4,7 +4,7 @@ import type { EntryStates } from '@ez4/state';
 import type { BucketState } from '../bucket/types';
 
 import { getFunctionState, tryGetFunctionState } from '@ez4/aws-function';
-import { isLinkedContextVpcRequired, linkServiceContext } from '@ez4/project/library';
+import { isLinkedContextVpcRequired, linkServiceContext, getContextReferences } from '@ez4/project/library';
 import { isRoleState } from '@ez4/aws-identity';
 import { BucketEventType } from '@ez4/storage';
 import { createLogGroup } from '@ez4/aws-logs';
@@ -62,7 +62,8 @@ export const prepareBucketEvents = (
 
       const dependencies = arrayUnique([
         ...context.getDependencyFiles(handler.file),
-        ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+        ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+        ...(listener ? context.getDependencyFiles(listener.file) : [])
       ]);
 
       const logGroupState = createLogGroup(state, {
@@ -72,9 +73,7 @@ export const prepareBucketEvents = (
         tags
       });
 
-      const references = handler.references
-        ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-        : undefined;
+      const references = getContextReferences(handler, listener, ...middlewares);
 
       handlerState = createBucketEventFunction(state, context.role, logGroupState, {
         functionName: eventName,

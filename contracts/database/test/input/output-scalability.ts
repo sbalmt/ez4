@@ -9,5 +9,6 @@ export declare class TestDatabase extends Database.Service<TestEngine> {
   scalability: Database.UseScalability<{
     maxCapacity: 100;
     minCapacity: 0;
+    replicas: 2;
   }>;
 }

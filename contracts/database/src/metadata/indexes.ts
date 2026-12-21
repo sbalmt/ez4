@@ -29,11 +29,7 @@ export const getTableIndexesMetadata = (type: AllType, parent: TypeParent, refle
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeIndexes(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeIndexes(declaration, parent, errorList);
 };
 
 const getTypeIndexes = (type: AllType, parent: TypeParent, errorList: Error[]) => {

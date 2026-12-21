@@ -59,7 +59,7 @@ export const getValidationServicesMetadata = (reflection: ReflectionTypes, works
         }
 
         case 'handler': {
-          if (!member.inherited && (service.handler = getValidationHandlerMetadata(member.value, errorList))) {
+          if (!member.inherited && (service.handler = getValidationHandlerMetadata(member.value, errorList, fileName))) {
             properties.delete(member.name);
           }
           break;

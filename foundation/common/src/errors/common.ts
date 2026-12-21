@@ -7,6 +7,12 @@ export class TypeError extends Error {
   }
 }
 
+export class InvalidHandlerTypeError extends TypeError {
+  constructor(fileName?: string) {
+    super('Invalid handler type, expected a function.', fileName);
+  }
+}
+
 export class TypeCollisionError extends TypeError {
   constructor(
     message: string,

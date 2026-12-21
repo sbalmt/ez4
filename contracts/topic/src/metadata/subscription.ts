@@ -45,7 +45,7 @@ export const getTopicSubscriptionsMetadata = (
   errorList: Error[],
   workspacePath?: string
 ) => {
-  const subscriptionItems = getPropertyTuple(member);
+  const subscriptionItems = getPropertyTuple(member, reflection);
   const resultList: TopicSubscription[] = [];
 
   if (!subscriptionItems) {
@@ -77,11 +77,7 @@ const getTopicSubscription = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getSubscriptionType(declaration, parent, reflection, errorList, workspacePath);
-  }
-
-  return undefined;
+  return getSubscriptionType(declaration, parent, reflection, errorList, workspacePath);
 };
 
 const isCompleteSubscription = (type: Incomplete<TopicSubscription>): type is TopicSubscription => {
@@ -167,7 +163,7 @@ const getLambdaSubscription = (
       }
 
       case 'handler': {
-        if ((subscription.handler = getSubscriptionHandlerMetadata(member.value, reflection, errorList))) {
+        if ((subscription.handler = getSubscriptionHandlerMetadata(member.value, reflection, errorList, type.file ?? parent.file))) {
           properties.delete(member.name);
         }
         break;

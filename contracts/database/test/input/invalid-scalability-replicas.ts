@@ -1,0 +1,12 @@
+import type { Database } from '@ez4/database';
+import type { TestEngine } from '../common/engines';
+
+export declare class TestDatabase extends Database.Service<TestEngine> {
+  scalability: Database.UseScalability<{
+    maxCapacity: 1;
+    minCapacity: 0;
+    replicas: 1.5;
+  }>;
+
+  tables: [];
+}

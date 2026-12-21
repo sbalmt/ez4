@@ -30,6 +30,12 @@ type MyTableSchema = {
 export declare class MyDb extends Database.Service<PostgresEngine> {
   client: Client<MyDb>;
 
+  scalability: Database.UseScalability<{
+    minCapacity: 0;
+    maxCapacity: 2;
+    replicas: 1;
+  }>;
+
   tables: [
     Database.UseTable<{
       name: 'test_table';
@@ -41,6 +47,9 @@ export declare class MyDb extends Database.Service<PostgresEngine> {
   ];
 }
 ```
+
+The replica count is optional and depends on the selected provider. In this
+example, Aurora provisions one read replica in addition to the primary instance.
 
 > See the database [service](./docs/database-service.md) documentation.
 

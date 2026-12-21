@@ -53,7 +53,7 @@ export const getFactoryServicesMetadata = (reflection: ReflectionTypes, workspac
         }
 
         case 'handler': {
-          if ((service.handler = getFactoryHandlerMetadata(member.value, errorList))) {
+          if ((service.handler = getFactoryHandlerMetadata(member.value, errorList, fileName))) {
             properties.delete(member.name);
           }
           break;

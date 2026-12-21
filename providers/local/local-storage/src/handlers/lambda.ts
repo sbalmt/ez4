@@ -3,8 +3,8 @@ import type { EmulateServiceContext, ServeOptions } from '@ez4/project/library';
 import type { Bucket } from '@ez4/storage';
 
 import { StorageDefaults } from '@ez4/storage/library';
+import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
-import { arrayUnique } from '@ez4/utils';
 
 export const processLambdaEvent = async (
   service: BucketService,
@@ -16,9 +16,7 @@ export const processLambdaEvent = async (
   const { handler, middlewares = [], listener, memory, timeout, variables } = event;
   const { services } = service;
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map((current) => current.references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   const module = createModule({
     services: context.makeDescriptors(services),

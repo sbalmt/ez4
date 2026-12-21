@@ -39,11 +39,7 @@ export const getAuthResponseMetadata = (
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getResponseType(declaration, parent, reflection, errorList, namespace);
-  }
-
-  return undefined;
+  return getResponseType(declaration, parent, reflection, errorList, namespace);
 };
 
 const isCompleteResponse = (type: Incomplete<AuthResponse>): type is AuthResponse => {

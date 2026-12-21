@@ -4,6 +4,7 @@ import type { EntryStates } from '@ez4/state';
 import type { GatewayState } from '../gateway/types';
 
 import { tryGetFunctionState } from '@ez4/aws-function';
+import { getContextReferences } from '@ez4/project/library';
 import { arrayUnique, deepMerge, isAnyObject } from '@ez4/utils';
 import { isRoleState } from '@ez4/aws-identity';
 import { createLogGroup } from '@ez4/aws-logs';
@@ -94,7 +95,8 @@ const getIntegrationFunction = (
 
     const dependencies = arrayUnique([
       ...context.getDependencyFiles(handler.file),
-      ...allMiddlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+      ...allMiddlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+      ...(listener ? context.getDependencyFiles(listener.file) : [])
     ]);
 
     const logGroupState = createLogGroup(state, {
@@ -104,9 +106,7 @@ const getIntegrationFunction = (
       tags
     });
 
-    const references = handler.references
-      ? arrayUnique(handler.references, ...allMiddlewares.map(({ references }) => references), listener?.references)
-      : provider?.services && Object.keys(provider.services);
+    const references = getContextReferences(handler, ...allMiddlewares, listener) ?? (provider?.services && Object.keys(provider.services));
 
     handlerState = createIntegrationFunction(state, context.role, logGroupState, {
       functionName: integrationName,

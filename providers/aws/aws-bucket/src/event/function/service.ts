@@ -18,7 +18,7 @@ export const createBucketEventFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: BucketEventFunctionParameters
 ) => {
-  const { handler, middlewares = [], variables, debug, architecture } = parameters;
+  const { handler, listener, middlewares = [], variables, debug, references, architecture } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
@@ -51,13 +51,16 @@ export const createBucketEventFunction = <E extends EntryState>(
         getBundleTemplateFile(),
         ...handler.dependencies,
         ...middlewares.map(({ sourceFile }) => sourceFile),
+        ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
       ];
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         middlewares,
+        listener,
         debug
       });
     }

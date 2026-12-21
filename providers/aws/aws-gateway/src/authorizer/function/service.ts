@@ -18,7 +18,7 @@ export const createAuthorizerFunction = <E extends EntryState>(
   logGroupState: LogGroupState,
   parameters: AuthorizerFunctionParameters
 ) => {
-  const { authorizer, variables, debug, architecture, preferences } = parameters;
+  const { authorizer, listener, variables, debug, references, architecture, preferences } = parameters;
   const { headersSchema, parametersSchema, querySchema } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
@@ -52,16 +52,19 @@ export const createAuthorizerFunction = <E extends EntryState>(
         authorizer.sourceFile,
         getBundleTemplateFile(),
         ...authorizer.dependencies,
+        ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
       ];
     },
     getFunctionHash: () => {
       return hashObject({
+        references,
         architecture,
         headersSchema,
         parametersSchema,
         querySchema,
         preferences,
+        listener,
         debug
       });
     }

@@ -42,11 +42,7 @@ export const getDatabaseEngineMetadata = (type: AllType, parent: TypeModel, refl
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeEngine(declaration, parent, errorList);
-  }
-
-  return undefined;
+  return getTypeEngine(declaration, parent, errorList);
 };
 
 const isCompleteEngine = (type: Incomplete<DatabaseEngine>): type is DatabaseEngine => {

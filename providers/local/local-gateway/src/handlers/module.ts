@@ -3,8 +3,8 @@ import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4
 import type { InvokerIncoming, InvokerOptions } from '../worker/invoker';
 
 import { GatewayDefaults } from '@ez4/gateway/library';
+import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
-import { arrayUnique } from '@ez4/utils';
 
 export type GatewayModuleOptions = {
   handler: FunctionSignature;
@@ -25,9 +25,7 @@ export const invokeGatewayModule = <T>(
 ) => {
   const { handler, middlewares = [], listener, services = {}, variables, invoker, timeout, memory } = module;
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   const instance = createModule<T>({
     services: context.makeDescriptors(services),

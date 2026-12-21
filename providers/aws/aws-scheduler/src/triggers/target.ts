@@ -2,8 +2,8 @@ import type { DeployOptions, EventContext } from '@ez4/project/library';
 import type { CronService } from '@ez4/scheduler/library';
 import type { EntryStates } from '@ez4/state';
 
-import { isLinkedContextVpcRequired, linkServiceContext } from '@ez4/project/library';
 import { getFunctionState, tryGetFunctionState } from '@ez4/aws-function';
+import { isLinkedContextVpcRequired, linkServiceContext, getContextReferences } from '@ez4/project/library';
 import { isRoleState } from '@ez4/aws-identity';
 import { createLogGroup } from '@ez4/aws-logs';
 import { arrayUnique } from '@ez4/utils';
@@ -48,7 +48,8 @@ export const prepareScheduleTarget = (state: EntryStates, service: CronService, 
 
   const dependencies = arrayUnique([
     ...context.getDependencyFiles(handler.file),
-    ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file))
+    ...middlewares.flatMap(({ file }) => context.getDependencyFiles(file)),
+    ...(listener ? context.getDependencyFiles(listener.file) : [])
   ]);
 
   const logGroupState = createLogGroup(state, {
@@ -57,9 +58,7 @@ export const prepareScheduleTarget = (state: EntryStates, service: CronService, 
     tags
   });
 
-  const references = handler.references
-    ? arrayUnique(handler.references, ...middlewares.map(({ references }) => references), listener?.references)
-    : undefined;
+  const references = getContextReferences(handler, ...middlewares, listener);
 
   handlerState = createTargetFunction(state, context.role, logGroupState, {
     functionName: targetName,

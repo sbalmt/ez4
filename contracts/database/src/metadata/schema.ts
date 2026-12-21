@@ -21,11 +21,7 @@ export const getTableSchemaMetadata = (type: AllType, parent: TypeParent, reflec
 
   const declaration = getReferenceType(type, reflection);
 
-  if (declaration) {
-    return getTypeSchema(declaration, parent, reflection, errorList);
-  }
-
-  return undefined;
+  return getTypeSchema(declaration, parent, reflection, errorList);
 };
 
 const getTypeSchema = (type: AllType, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[]): TableSchema | undefined => {

@@ -31,7 +31,8 @@
     "tables": [],
     "scalability": {
       "maxCapacity": 100,
-      "minCapacity": 0
+      "minCapacity": 0,
+      "replicas": 2
     }
   }
 }

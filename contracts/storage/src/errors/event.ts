@@ -1,4 +1,10 @@
-import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError } from '@ez4/common/library';
+import { IncompleteTypeError, IncorrectTypeError, InvalidTypeError, TypeError } from '@ez4/common/library';
+
+export class InvalidEventsTypeError extends TypeError {
+  constructor(fileName?: string) {
+    super('Invalid bucket events type, expected a tuple.', fileName);
+  }
+}
 
 export class IncompleteEventError extends IncompleteTypeError {
   constructor(properties: string[], fileName?: string) {

@@ -11,6 +11,7 @@ import {
   getModelMembers,
   getPropertyString,
   getReferenceName,
+  tryGetReferenceType,
   hasHeritageType
 } from '@ez4/common/library';
 
@@ -95,7 +96,11 @@ export const getHttpImportsMetadata = (reflection: ReflectionTypes, workspacePat
 
         case 'defaults': {
           if (member.inherited) {
-            service.defaults = getHttpDefaultsMetadata(member.value, declaration, reflection, errorList);
+            const defaults = isTypeReference(member.value) ? tryGetReferenceType(member.value, reflection) : member.value;
+
+            if (defaults) {
+              service.defaults = getHttpDefaultsMetadata(defaults, declaration, reflection, errorList);
+            }
           }
           break;
         }

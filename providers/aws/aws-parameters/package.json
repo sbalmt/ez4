@@ -1,0 +1,60 @@
+{
+  "name": "@ez4/aws-parameters",
+  "description": "EZ4: AWS Systems Manager Parameter Store vault provider",
+  "version": "0.61.0",
+  "author": "Silas B.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "ez4",
+    "vault",
+    "ssm",
+    "parameter-store",
+    "aws"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sbalmt/ez4.git",
+    "directory": "providers/aws/aws-parameters"
+  },
+  "engines": {
+    "node": ">=24.21"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "default": "./dist/main.mjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.mjs"
+    }
+  },
+  "sideEffects": [
+    "./dist/main.mjs"
+  ],
+  "workspaces": [
+    "foundation/*",
+    "contracts/*",
+    "providers/aws/*"
+  ],
+  "scripts": {
+    "lint": "eslint --cache",
+    "clean": "rm -rf dist/* *.tsbuildinfo .eslintcache",
+    "check": "tsc -p tsconfig.pack.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "build": "tsc -p tsconfig.pack.json && node tools/bundler.mjs",
+    "test": "npm run build && tsc -p tsconfig.test.json --noEmit && ez4 test -e ../../../local.env",
+    "local:publish": "npm run build && npm run clean:registry && npm publish --registry http://localhost:4873",
+    "clean:registry": "rm -rf ../../../.registry/@ez4/aws-parameters",
+    "live:publish": "npm run build && npm publish --access public"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ssm": "^3.1127.0",
+    "@ez4/aws-common": "^0.61.0",
+    "@ez4/aws-identity": "^0.61.0",
+    "@ez4/project": "^0.61.0",
+    "@ez4/state": "^0.61.0",
+    "@ez4/utils": "^0.61.0",
+    "@ez4/vault": "^0.61.0"
+  }
+}
