@@ -13,6 +13,7 @@
     "check": "tsc -p tsconfig.json",
     "deploy": "tsc && ez4 deploy -e local.env",
     "destroy": "ez4 destroy -e local.env",
+    "serve": "ez4 serve -e local.env",
     "output": "ez4 output -e local.env"
   },
   "dependencies": {
@@ -20,6 +21,8 @@
     "@ez4/aws-parameters": "^0.61.0",
     "@ez4/common": "^0.61.0",
     "@ez4/gateway": "^0.61.0",
+    "@ez4/local-gateway": "^0.61.0",
+    "@ez4/local-vault": "^0.61.0",
     "@ez4/project": "^0.61.0",
     "@ez4/vault": "^0.61.0"
   }

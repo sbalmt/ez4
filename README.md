@@ -39,9 +39,9 @@ Each component exposes a **contract**, a strongly typed interface that describes
 | [Storage](./contracts/storage/)           | [Storage](./providers/local/local-storage/)     | [Bucket](./providers/aws/aws-bucket/)                                                | N/A                                 |
 | [Topic](./contracts/topic/)               | [Topic](./providers/local/local-topic/)         | [Topic](./providers/aws/aws-topic/)                                                  | N/A                                 |
 | [Queue](./contracts/queue/)               | [Queue](./providers/local/local-queue/)         | [Queue](./providers/aws/aws-queue/)                                                  | N/A                                 |
+| [Vault](./contracts/vault/)               | [Vault](./providers/local/local-vault/)         | [Parameters](./providers/aws/aws-parameters/)                                        | N/A                                 |
 | [Distribution](./contracts/distribution/) | N/A                                             | [CloudFront](./providers/aws/aws-cloudfront/)                                        | N/A                                 |
 | [Email](./contracts/email/)               | N/A                                             | [Email](./providers/aws/aws-email/)                                                  | N/A                                 |
-| [Vault](./contracts/vault/)               | N/A                                             | [Parameters](./providers/aws/aws-parameters/)                                        | N/A                                 |
 | [Validation](./contracts/validation/)     | N/A                                             | N/A                                                                                  | N/A                                 |
 | [Factory](./contracts/factory/)           | N/A                                             | N/A                                                                                  | N/A                                 |
 

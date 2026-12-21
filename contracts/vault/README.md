@@ -64,6 +64,7 @@ export function createApiClient({ vault }: Service.Context<ApiFactory>): ApiClie
 
 ## Providers
 
+- [Local provider](../../providers/local/local-vault)
 - [AWS provider](../../providers/aws/aws-parameters)
 
 ## License

@@ -44,6 +44,7 @@
     "providers/local/local-database",
     "providers/local/local-cache",
     "providers/local/local-storage",
+    "providers/local/local-vault",
     "providers/local/local-gateway",
     "providers/local/local-queue",
     "providers/local/local-topic",

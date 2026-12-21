@@ -14,6 +14,14 @@ The AWS deployment identity needs permissions for API Gateway, Lambda, IAM, and 
 npm install
 ```
 
+#### Emulate
+
+```sh
+npm run serve
+```
+
+> This action runs the API and vault locally using the values in `local.env`, without accessing Parameter Store.
+
 #### Deploy
 
 ```sh
