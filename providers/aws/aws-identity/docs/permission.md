@@ -1,5 +1,7 @@
 # EZ4: AWS Identity: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -46,6 +48,25 @@ Ensure the user performing deployments has the permissions below:
           "iam:PassedToService": ["lambda.amazonaws.com", "scheduler.amazonaws.com"]
         }
       }
+    }
+  ]
+}
+```
+
+## Runtime permissions
+
+EZ4 execution roles trust the AWS services configured for the role and use `sts:AssumeRole`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": ["lambda.amazonaws.com", "scheduler.amazonaws.com"]
+      },
+      "Action": ["sts:AssumeRole"]
     }
   ]
 }
