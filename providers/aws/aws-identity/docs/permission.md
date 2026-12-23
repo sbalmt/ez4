@@ -12,6 +12,7 @@ Ensure the user performing deployments has the permissions below:
       "Sid": "PolicyManagement",
       "Effect": "Allow",
       "Action": [
+        "iam:GetPolicy",
         "iam:CreatePolicy",
         "iam:DeletePolicy",
         "iam:ListPolicyVersions",

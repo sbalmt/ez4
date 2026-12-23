@@ -1,12 +1,11 @@
 import type { Arn, OperationLogLine } from '@ez4/aws-common';
 import type { StepHandler } from '@ez4/state';
-import type { PolicyDocument } from '../types/policy';
 import type { PolicyState, PolicyResult, PolicyParameters } from './types';
 
 import { applyTagUpdates, CorruptedResourceError, OperationLogger, ReplaceResourceError } from '@ez4/aws-common';
 import { deepCompare, deepEqual } from '@ez4/utils';
 
-import { createPolicyVersion, createPolicy, deletePolicy, deletePolicyVersion, tagPolicy, untagPolicy, importPolicy } from './client';
+import { createPolicyVersion, createPolicy, deletePolicy, cleanupPolicyVersions, tagPolicy, untagPolicy, importPolicy } from './client';
 import { PolicyServiceName } from './types';
 
 export const getPolicyHandler = (): StepHandler<PolicyState> => ({
@@ -25,8 +24,17 @@ const equalsResource = (candidate: PolicyState, current: PolicyState) => {
 };
 
 const previewResource = (candidate: PolicyState, current: PolicyState) => {
-  const target = { ...candidate.parameters, dependencies: candidate.dependencies };
-  const source = { ...current.parameters, dependencies: current.dependencies };
+  const target = {
+    ...candidate.parameters,
+    dependencies: candidate.dependencies,
+    rollout: true
+  };
+
+  const source = {
+    ...current.parameters,
+    dependencies: current.dependencies,
+    rollout: !current.partial
+  };
 
   const changes = deepCompare(target, source);
 
@@ -54,23 +62,11 @@ const createResource = (candidate: PolicyState): Promise<PolicyResult> => {
   return OperationLogger.logExecution(PolicyServiceName, entryName, 'creation', async (logger) => {
     const importedPolicy = await importPolicy(logger, parameters.policyName);
 
-    if (importedPolicy) {
-      const { policyArn, currentVersion, versionHistory } = importedPolicy;
-
-      return {
-        versionHistory,
-        currentVersion,
-        policyArn
-      };
+    if (!importedPolicy) {
+      return createPolicy(logger, parameters);
     }
 
-    const response = await createPolicy(logger, parameters);
-
-    return {
-      versionHistory: [],
-      currentVersion: response.currentVersion,
-      policyArn: response.policyArn
-    };
+    return importedPolicy;
   });
 };
 
@@ -84,21 +80,38 @@ const updateResource = (candidate: PolicyState, current: PolicyState) => {
 
     await checkTagUpdates(logger, result.policyArn, candidate.parameters, current.parameters);
 
-    const newResult = await checkDocumentUpdates(logger, result, candidate.parameters, current.parameters);
-
     return {
-      ...result,
-      ...newResult
+      policyArn: result.policyArn
     };
   });
 };
 
-const rolloutResource = () => {
-  return undefined;
+const rolloutResource = (candidate: PolicyState, current: PolicyState) => {
+  const { entryName, parameters, result } = candidate;
+
+  return OperationLogger.logExecution(PolicyServiceName, entryName, 'rollout', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(PolicyServiceName, entryName);
+    }
+
+    if (current.partial || hasDocumentUpdates(parameters, current.parameters)) {
+      await createPolicyVersion(logger, result.policyArn, parameters.policyDocument);
+    }
+
+    return result;
+  });
 };
 
-const cleanupResource = () => {
-  return undefined;
+const cleanupResource = (candidate: PolicyState) => {
+  const { entryName, result } = candidate;
+
+  return OperationLogger.logExecution(PolicyServiceName, entryName, 'cleanup', async (logger) => {
+    if (!result) {
+      throw new CorruptedResourceError(PolicyServiceName, entryName);
+    }
+
+    await cleanupPolicyVersions(logger, result.policyArn);
+  });
 };
 
 const deleteResource = async (current: PolicyState) => {
@@ -106,34 +119,19 @@ const deleteResource = async (current: PolicyState) => {
 
   if (result) {
     return OperationLogger.logExecution(PolicyServiceName, entryName, 'deletion', async (logger) => {
-      // Can only remove the policy after deleting all its versions.
-      if (result.versionHistory.length) {
-        await deleteVersions(logger, result.policyArn, result.versionHistory);
-      }
-
+      await cleanupPolicyVersions(logger, result.policyArn);
       await deletePolicy(logger, result.policyArn);
     });
   }
 };
 
-const checkDocumentUpdates = async (
-  logger: OperationLogLine,
-  result: PolicyResult,
-  candidate: PolicyParameters,
-  current: PolicyParameters
-) => {
-  const hasChanges = !deepEqual(candidate, current, {
+const hasDocumentUpdates = (candidate: PolicyParameters, current: PolicyParameters) => {
+  return !deepEqual(candidate, current, {
     exclude: {
       policyName: true,
       tags: true
     }
   });
-
-  if (hasChanges) {
-    return createVersion(logger, result, candidate.policyDocument);
-  }
-
-  return result;
 };
 
 const checkTagUpdates = async (logger: OperationLogLine, policyArn: Arn, candidate: PolicyParameters, current: PolicyParameters) => {
@@ -143,34 +141,4 @@ const checkTagUpdates = async (logger: OperationLogLine, policyArn: Arn, candida
     (tags) => tagPolicy(logger, policyArn, tags),
     (tags) => untagPolicy(logger, policyArn, tags)
   );
-};
-
-const createVersion = async (logger: OperationLogLine, result: PolicyResult, policyDocument: PolicyDocument) => {
-  const { policyArn, currentVersion, versionHistory } = result;
-
-  // A managed policy can have up to 5 versions (1 current + 4 history)
-  // @see https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-versioning.html
-  if (versionHistory.length === 4) {
-    const oldestVersionId = versionHistory.shift();
-
-    if (oldestVersionId) {
-      await deletePolicyVersion(logger, policyArn, oldestVersionId);
-    }
-  }
-
-  const response = await createPolicyVersion(logger, policyArn, policyDocument);
-
-  return {
-    ...result,
-    currentVersion: response.versionId,
-    versionHistory: [...versionHistory, currentVersion]
-  };
-};
-
-const deleteVersions = async (logger: OperationLogLine, policyArn: Arn, versionHistory: string[]) => {
-  const operations = versionHistory.map((versionId) => {
-    return deletePolicyVersion(logger, policyArn, versionId);
-  });
-
-  await Promise.all(operations);
 };

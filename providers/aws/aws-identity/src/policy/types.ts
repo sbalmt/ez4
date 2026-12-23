@@ -7,9 +7,7 @@ export const PolicyServiceType = 'aws:iam.policy';
 
 export type PolicyParameters = CreateRequest;
 
-export type PolicyResult = ImportOrCreateResponse & {
-  versionHistory: string[];
-};
+export type PolicyResult = ImportOrCreateResponse;
 
 export type PolicyState = EntryState & {
   type: typeof PolicyServiceType;
