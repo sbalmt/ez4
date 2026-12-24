@@ -1,7 +1,7 @@
 import type { ObjectSchema } from '@ez4/schema';
 
-import 'monaco-editor/language/json/monaco.contribution.js';
-import { editor } from 'monaco-editor/editor/editor.api.js';
+import { editor } from 'monaco-editor';
+
 import stripJsonComments from 'strip-json-comments';
 
 import { registerEditorCommands } from './editor/commands';
