@@ -1,4 +1,4 @@
-import { editor, KeyCode, KeyMod } from 'monaco-editor/esm/vs/editor/editor.api.js';
+import { editor, KeyCode, KeyMod } from 'monaco-editor/editor/editor.api.js';
 
 export const registerEditorCommands = () => {
   editor.addKeybindingRules([
