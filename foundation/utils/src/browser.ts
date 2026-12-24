@@ -38,6 +38,7 @@ export * from './number/check';
 export * from './number/random';
 
 export * from './string/check';
+export * from './string/generics';
 export * from './string/case';
 export * from './string/capital';
 export * from './string/join';
