@@ -37,7 +37,7 @@ export const registerEditorCommands = () => {
     if (instance) {
       const text = await navigator.clipboard.readText();
 
-      instance.trigger('keyboard', 'type', {
+      instance.trigger('keyboard', 'paste', {
         text
       });
     }
