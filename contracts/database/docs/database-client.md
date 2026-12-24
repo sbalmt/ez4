@@ -50,6 +50,7 @@ const item = await myDb.items.insertOne({
 Finds one record by a primary or unique index and returns the selected record or `undefined`.
 
 The `select` object determines both the returned fields and the TypeScript result type.
+The `where` object must include direct values for every field of a primary or unique index. Other fields, including other indexed fields, can use filter operators.
 
 ```ts
 const item = await myDb.items.findOne({

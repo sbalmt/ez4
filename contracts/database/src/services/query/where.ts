@@ -90,16 +90,16 @@ type WhereRelationFilters<V extends AnyObject, E extends DatabaseEngine> = {
 
 type WhereIndexFields<I extends Database.Indexes> = PrimaryIndexes<I> & UniqueIndexes<I>;
 
-type WhereRequiredFilters<V extends AnyObject, I extends Database.Indexes> = {
-  [P in keyof WhereIndexFields<I>]: { [N in DecomposeIndexName<P>]: V[N] };
+type WhereRequiredFilters<V extends AnyObject, T extends TableMetadata, I extends Database.Indexes> = {
+  [P in keyof WhereIndexFields<I>]: { [N in DecomposeIndexName<P>]: V[N] } & WhereOptionalFilters<V, T, P>;
 }[keyof WhereIndexFields<I>];
 
-type WhereOptionalFilters<V extends AnyObject, T extends TableMetadata, I extends Database.Indexes> = {
-  [P in Exclude<keyof V, keyof WhereIndexFields<I>>]?: WhereField<V[P], T['engine']>;
+type WhereOptionalFilters<V extends AnyObject, T extends TableMetadata, I> = {
+  [P in Exclude<keyof V, DecomposeIndexName<I>>]?: WhereField<V[P], T['engine']>;
 };
 
 type WhereCommonFilters<V extends AnyObject, T extends TableMetadata, I extends Database.Indexes> =
-  IsObjectEmpty<I> extends true ? WhereObjectField<V, T['engine']> : WhereRequiredFilters<V, I> & WhereOptionalFilters<V, T, I>;
+  IsObjectEmpty<I> extends true ? WhereObjectField<V, T['engine']> : WhereRequiredFilters<V, T, I>;
 
 type WhereInputFilters<T extends TableMetadata, I extends Database.Indexes> = WhereCommonFilters<T['schema'], T, I> &
   (IsObjectEmpty<T['relations']['filters']> extends false ? WhereRelationFilters<T['relations']['filters'], T['engine']> : {});
