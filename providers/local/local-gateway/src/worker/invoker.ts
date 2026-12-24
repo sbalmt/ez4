@@ -15,7 +15,7 @@ import type { ModuleInvocation, ModuleInvoker } from '@ez4/emulator';
 import type { AnyObject } from '@ez4/utils';
 import type { IncomingRequest } from '../utils/request';
 
-import { resolveValidation } from '@ez4/gateway/utils';
+import { resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
@@ -62,7 +62,7 @@ export const makeInvoker = (options: InvokerOptions): ModuleInvoker => {
 
     Runtime.initialize('unknown');
 
-    const traceId = (type !== RequestType.WsMessage ? original.headers?.['x-trace-id'] : undefined) ?? getRandomUUID();
+    const traceId = resolveTraceId(type !== RequestType.WsMessage ? original.headers?.['x-trace-id'] : undefined);
 
     Runtime.setTraceId(traceId);
 

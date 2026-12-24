@@ -8,10 +8,10 @@ import type { Http } from '@ez4/gateway';
 import { HttpError, HttpInternalServerError } from '@ez4/gateway';
 import { isObjectSchema, isScalarSchema } from '@ez4/schema';
 import { ServiceEventType, Runtime, ServiceError } from '@ez4/runtime';
-import { getRandomUUID } from '@ez4/utils';
 
 import {
   resolveHeaders,
+  resolveTraceId,
   resolvePathParameters,
   resolveQueryStrings,
   resolveIdentity,
@@ -48,7 +48,7 @@ export async function httpRequestEntrypoint(event: RequestEvent, context: Contex
   const milliseconds = Math.max(0, context.getRemainingTimeInMillis() - 1000);
   const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
 
-  const traceId = event.headers['x-trace-id'] ?? getRandomUUID();
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
 
   const request: Http.Incoming<Http.Request> = {
     requestId: context.awsRequestId,

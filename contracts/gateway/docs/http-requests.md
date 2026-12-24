@@ -76,6 +76,8 @@ Typed HTTP headers expected by the route.
 - Unknown headers are excluded unless declared.
 - Automatically validated as strings.
 
+The optional `x-trace-id` header sets the trace ID propagated to supported resources. Values longer than 128 UTF-16 code units are truncated. If omitted, each invocation generates a trace ID. Truncation can split a Unicode character or cause different trace IDs to become identical.
+
 ```ts
 headers: {
   'x-request-id': string;

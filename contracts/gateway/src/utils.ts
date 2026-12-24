@@ -1,5 +1,6 @@
 export * from './utils/client';
 export * from './utils/headers';
+export * from './utils/tracing';
 export * from './utils/parameters';
 export * from './utils/query';
 export * from './utils/identity';
