@@ -243,8 +243,8 @@ Fields can be matched directly or with an operator object. Combine expressions w
 - **`isMissing`** - Missing from the stored record.
 - **`isNull`** - Equal to `null`.
 - **`isMissingOrNull`** - Missing or equal to `null`.
-- **`startsWith`** - Starts with the provided string.
-- **`contains`** - Contains the provided value or object fields.
+- **`startsWith`** - A string field starts with the provided string.
+- **`contains`** - A string or array field contains the provided value.
 - **`insensitive`** - Makes a supported string operation insensitive.
 
 ```ts

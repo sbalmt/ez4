@@ -1,4 +1,4 @@
-import type { AnyObject, IsObject, IsObjectEmpty, Prettify } from '@ez4/utils';
+import type { AnyObject, IsArray, IsObject, IsObjectEmpty, IsString, Prettify } from '@ez4/utils';
 import type { DecomposeIndexName, PrimaryIndexes, UniqueIndexes } from '../indexes';
 import type { InsensitiveModeUtils } from '../insensitive';
 import type { DatabaseEngine } from '../engine';
@@ -53,8 +53,8 @@ export type WhereOperators = keyof (WhereNegate<any, never> &
   WhereIsMissing &
   WhereIsNull &
   WhereIsMissingOrNull &
-  WhereStartsWith<never> &
-  WhereContains<any, never>);
+  WhereStartsWith<string, never> &
+  WhereContains<string, never>);
 
 type WhereOperations<V, E extends DatabaseEngine> =
   | WhereNegate<V, E>
@@ -68,7 +68,7 @@ type WhereOperations<V, E extends DatabaseEngine> =
   | WhereIsMissing
   | WhereIsNull
   | WhereIsMissingOrNull
-  | WhereStartsWith<E>
+  | WhereStartsWith<V, E>
   | WhereContains<V, E>;
 
 type WhereField<V, E extends DatabaseEngine> =
@@ -181,16 +181,17 @@ type WhereIsMissingOrNull = {
   isMissingOrNull: boolean;
 };
 
-type WhereStartsWith<E extends DatabaseEngine> = InsensitiveModeUtils.Input<E> & {
+type WhereStartsWith<V, E extends DatabaseEngine> = (IsString<V> extends true ? InsensitiveModeUtils.Input<E> : never) & {
   /**
    * Check whether the entity value starts with the given one.
    */
   startsWith: string;
 };
 
-type WhereContains<V, E extends DatabaseEngine> = (V extends string ? InsensitiveModeUtils.Input<E> : {}) & {
-  /**
-   * Check whether the entity value contains the given one.
-   */
-  contains: IsObject<V> extends true ? Partial<V> : V;
-};
+type WhereContains<V, E extends DatabaseEngine> = (IsString<V> extends true ? unknown : IsArray<V> extends true ? unknown : never) &
+  (V extends string ? InsensitiveModeUtils.Input<E> : unknown) & {
+    /**
+     * Check whether the entity value contains the given one.
+     */
+    contains: IsObject<V> extends true ? Partial<V> : V;
+  };
