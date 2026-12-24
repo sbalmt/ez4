@@ -28,6 +28,7 @@ export * from './formats/time';
 export * from './formats/date-time';
 export * from './formats/base64';
 
+export * from './errors/reference';
 export * from './errors/common';
 export * from './errors/boolean';
 export * from './errors/number';

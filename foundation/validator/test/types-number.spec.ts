@@ -53,4 +53,14 @@ describe('number type validation', () => {
     await assertError(NaN, schema, [ExpectedNumberTypeError]);
     await assertError('123', schema, [ExpectedNumberTypeError]);
   });
+
+  it('assert :: number (cast errors)', async () => {
+    const context = createValidatorContext({ cast: true });
+
+    const schema: AnySchema = {
+      type: SchemaType.Number
+    };
+
+    await assertError('abc', schema, [ExpectedNumberTypeError], context);
+  });
 });
