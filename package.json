@@ -24,6 +24,7 @@
     "foundation/validator",
     "foundation/transform",
     "libraries/http",
+    "libraries/jsonschema",
     "contracts/gateway",
     "contracts/database",
     "contracts/cache",
