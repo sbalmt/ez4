@@ -8,6 +8,11 @@ export type QueueRequest = {
   readonly requestId: string;
 
   /**
+   * Time the message was sent to the queue.
+   */
+  readonly sentAt: Date;
+
+  /**
    * Current attempt increased on every queue retry.
    */
   readonly attempt: number;
