@@ -3,6 +3,7 @@ export { HttpClient, HttpClientRequest, HttpClientResponse } from './services/ht
 export { WsClient } from './services/ws/client';
 
 export * from './runtime/errors';
+export * from './runtime/mcp';
 
 export * from './services/ws/contract';
 export * from './services/http/contract';
