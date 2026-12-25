@@ -8,10 +8,10 @@ import { resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
-import { getIncomingRequestHeaders } from '../../utils/request/headers';
-import { getIncomingRequestParameters } from '../../utils/request/parameters';
-import { getIncomingRequestQuery } from '../../utils/request/query';
+import { getIncomingRequestHeaders } from '../../utils/headers';
+import { getIncomingRequestParameters } from '../../utils/parameters';
 import { getHttpErrorResponse } from '../../utils/http/response';
+import { getIncomingRequestQuery } from '../../utils/query';
 
 export type HttpAuthorizerInvokerOptions = {
   request?: AuthRequest;

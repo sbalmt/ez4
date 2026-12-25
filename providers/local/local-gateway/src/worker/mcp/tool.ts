@@ -6,11 +6,13 @@ import type { Http } from '@ez4/gateway';
 import type { InvokerIncoming } from '../../types/invoker';
 
 import { resolveMcpToolResponse, resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
+import { McpInvalidParamsError } from '@ez4/gateway';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
+import { ServiceError } from '@ez4/runtime';
 
-import { getIncomingMcpIdentity } from '../../utils/mcp/identity';
 import { getIncomingMcpArguments } from '../../utils/mcp/arguments';
+import { getIncomingRequestIdentity } from '../../utils/identity';
 
 export type McpInvokerOptions = {
   request: McpRequest;
@@ -50,7 +52,20 @@ export const makeMcpToolInvoker = (options: McpInvokerOptions): ModuleInvoker<Ht
 
       const { arguments: argumentsSchema, identity } = options.request;
 
-      Object.assign(request, await getIncomingMcpIdentity(identity, original.identity, onCustomValidation));
+      Object.assign(
+        request,
+        await getIncomingRequestIdentity(identity, original.identity, onCustomValidation, (error) => {
+          if (error instanceof ServiceError) {
+            return new McpInvalidParamsError(error.message, error.context);
+          }
+
+          if (error instanceof Error) {
+            return new McpInvalidParamsError(error.message);
+          }
+
+          return error;
+        })
+      );
       Object.assign(request, await getIncomingMcpArguments(argumentsSchema, incoming.arguments, preferences, onCustomValidation));
 
       await invocation.ready(request);

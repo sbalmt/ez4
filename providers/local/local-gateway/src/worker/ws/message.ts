@@ -10,8 +10,8 @@ import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
 import { getWsErrorResponse, getWsSuccessResponse } from '../../utils/ws/response';
-import { getIncomingRequestIdentity } from '../../utils/request/identity';
-import { getIncomingRequestBody } from '../../utils/request/body';
+import { getIncomingRequestIdentity } from '../../utils/identity';
+import { getIncomingRequestBody } from '../../utils/body';
 
 export type WsMessageInvokerOptions = {
   request?: WsRequest | WsEvent;

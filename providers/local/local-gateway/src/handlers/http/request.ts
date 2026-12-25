@@ -3,7 +3,8 @@ import type { HttpService } from '@ez4/gateway/library';
 import type { Http } from '@ez4/gateway';
 import type { MatchingHttpRoute } from '../../utils/route';
 
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processHttpRequest = async (
   service: HttpService,
@@ -27,6 +28,7 @@ export const processHttpRequest = async (
       services: provider?.services,
       timeout: route.timeout ?? service.defaults?.timeout,
       memory: route.memory ?? service.defaults?.memory,
+      errors: reconstructGatewayError,
       variables: {
         ...service.variables,
         ...route.variables,

@@ -11,11 +11,11 @@ import { Runtime } from '@ez4/runtime';
 
 import { getHttpErrorResponse, getHttpSuccessResponse } from '../../utils/http/response';
 
-import { getIncomingRequestBody } from '../../utils/request/body';
-import { getIncomingRequestHeaders } from '../../utils/request/headers';
-import { getIncomingRequestIdentity } from '../../utils/request/identity';
-import { getIncomingRequestParameters } from '../../utils/request/parameters';
-import { getIncomingRequestQuery } from '../../utils/request/query';
+import { getIncomingRequestHeaders } from '../../utils/headers';
+import { getIncomingRequestIdentity } from '../../utils/identity';
+import { getIncomingRequestParameters } from '../../utils/parameters';
+import { getIncomingRequestQuery } from '../../utils/query';
+import { getIncomingRequestBody } from '../../utils/body';
 
 export type HttpRequestInvokerOptions = {
   request?: HttpRequest;

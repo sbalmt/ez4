@@ -3,8 +3,8 @@ import type { HttpService } from '@ez4/gateway/library';
 import type { Http } from '@ez4/gateway';
 import type { MatchingMcpRoute } from '../../utils/route';
 
-import { reconstructMcpError } from '../../utils/mcp/error';
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processMcpAuthorization = async (
   service: HttpService,
@@ -29,7 +29,7 @@ export const processMcpAuthorization = async (
       services: provider?.services,
       timeout: route.timeout ?? service.defaults?.timeout,
       memory: route.memory ?? service.defaults?.memory,
-      errors: reconstructMcpError,
+      errors: reconstructGatewayError,
       variables: {
         ...service.variables,
         ...route.variables,

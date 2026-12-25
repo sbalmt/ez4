@@ -8,9 +8,9 @@ import { resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
-import { getIncomingRequestHeaders } from '../../utils/request/headers';
-import { getIncomingRequestIdentity } from '../../utils/request/identity';
-import { getIncomingRequestQuery } from '../../utils/request/query';
+import { getIncomingRequestHeaders } from '../../utils/headers';
+import { getIncomingRequestIdentity } from '../../utils/identity';
+import { getIncomingRequestQuery } from '../../utils/query';
 
 export type WsConnectionInvokerOptions = {
   request?: WsEvent;

@@ -21,9 +21,9 @@ import {
 
 import { getMcpToolCallParameters } from '../../utils/mcp/parameters';
 import { getMcpEmptyResponse, getMcpErrorResponse, getMcpSuccessResponse } from '../../utils/mcp/response';
-import { reconstructMcpError } from '../../utils/mcp/error';
+import { reconstructMcpError } from '../../utils/mcp/errors';
+import { invokeGatewayModule } from '../../utils/module';
 import { parseJsonMessage } from '../../utils/parse';
-import { invokeGatewayModule } from '../module';
 
 type McpToolInvoker = (
   service: HttpService,

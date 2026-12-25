@@ -3,7 +3,8 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderConnection } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const enum WsConnectionType {
   Connect = 'connect',
@@ -36,6 +37,7 @@ export const processWsConnection = async (
       listener: target.listener ?? defaults?.listener,
       timeout: target.timeout ?? defaults?.timeout,
       memory: target.memory ?? defaults?.memory,
+      errors: reconstructGatewayError,
       services,
       variables: {
         ...service.variables,

@@ -3,7 +3,8 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderMessage } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processWsMessage = async (
   service: WsService,
@@ -27,6 +28,7 @@ export const processWsMessage = async (
       listener: route.listener ?? defaults?.listener,
       timeout: route.timeout ?? defaults?.timeout,
       memory: route.memory ?? defaults?.memory,
+      errors: reconstructGatewayError,
       services,
       variables: {
         ...service.variables,
