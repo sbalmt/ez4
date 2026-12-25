@@ -9,7 +9,7 @@ declare class TestRequest implements Http.McpRequest {
 declare class TestResponse implements Http.McpResponse {
   content: [];
   // @ts-expect-error MCP structured content must be a JSON object.
-  structuredContent: string;
+  output: string;
 }
 
 export declare class TestService extends Http.Service {
@@ -28,6 +28,6 @@ export declare class TestService extends Http.Service {
 function toolHandler(_request: TestRequest): TestResponse {
   return {
     content: [],
-    structuredContent: 'invalid'
+    output: 'invalid'
   };
 }

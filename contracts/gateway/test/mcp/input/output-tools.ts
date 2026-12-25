@@ -35,7 +35,6 @@ declare class EchoTool implements Http.McpTool<EchoRequest> {
 declare class TextResponse implements Http.McpResponse {
   content: [
     {
-      type: 'text';
       text: string;
     }
   ];
@@ -49,7 +48,6 @@ function addHandler({ arguments: input }: AddRequest): TextResponse {
   return {
     content: [
       {
-        type: 'text',
         text: String(input.first + input.second)
       }
     ]
@@ -64,7 +62,6 @@ function echoHandler({ arguments: input }: EchoRequest): TextResponse {
   return {
     content: [
       {
-        type: 'text',
         text: input.message
       }
     ]

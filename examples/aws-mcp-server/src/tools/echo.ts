@@ -12,12 +12,11 @@ declare class EchoRequest implements Http.McpRequest {
 declare class EchoResponse implements Http.McpResponse {
   content: [
     {
-      type: 'text';
       text: string;
     }
   ];
 
-  structuredContent: {
+  output: {
     /**
      * @description Echoed message.
      */
@@ -35,11 +34,10 @@ export function echoHandler(request: EchoRequest): EchoResponse {
   return {
     content: [
       {
-        type: 'text',
         text: message
       }
     ],
-    structuredContent: {
+    output: {
       message
     }
   };

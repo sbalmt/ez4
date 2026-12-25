@@ -17,12 +17,11 @@ declare class AddRequest implements Http.McpRequest {
 declare class AddResponse implements Http.McpResponse {
   content: [
     {
-      type: 'text';
       text: string;
     }
   ];
 
-  structuredContent: {
+  output: {
     /**
      * @description Sum of both numbers.
      */
@@ -42,11 +41,10 @@ export function addHandler(request: AddRequest): AddResponse {
   return {
     content: [
       {
-        type: 'text',
         text: `The result is: ${result}`
       }
     ],
-    structuredContent: {
+    output: {
       result
     }
   };

@@ -22,12 +22,11 @@ declare class TestRequest implements Http.McpRequest {
 declare class TestResponse implements Http.McpResponse {
   content: [
     {
-      type: 'text';
       text: string;
     }
   ];
 
-  structuredContent: {
+  output: {
     /**
      * @description Doubled value.
      */
@@ -41,11 +40,10 @@ function toolHandler({ arguments: input }: TestRequest): TestResponse {
   return {
     content: [
       {
-        type: 'text',
         text: String(result)
       }
     ],
-    structuredContent: {
+    output: {
       result
     }
   };

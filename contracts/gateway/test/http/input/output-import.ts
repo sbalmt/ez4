@@ -50,7 +50,6 @@ declare class ToolRequest implements Http.McpRequest {
 declare class ToolResponse implements Http.McpResponse {
   content: [
     {
-      type: 'text';
       text: string;
     }
   ];
@@ -60,7 +59,6 @@ function testTool({ arguments: { value } }: ToolRequest, _context: Service.Conte
   return {
     content: [
       {
-        type: 'text',
         text: value
       }
     ]

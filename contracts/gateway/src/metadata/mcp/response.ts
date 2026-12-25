@@ -81,7 +81,7 @@ const getTypeFromMembers = (
         break;
       }
 
-      case 'structuredContent': {
+      case 'output': {
         const schema = getAnySchema(member.value, reflection, undefined, description);
 
         if (!schema || !isObjectSchema(schema)) {

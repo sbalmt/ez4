@@ -43,8 +43,8 @@ describe('mcp response metadata errors', () => {
     deepEqual(error1.propertyName, 'invalid_property');
   });
 
-  it('assert :: invalid structured content schema', () => {
-    const [error1] = parseFile('invalid-structured-content', 1);
+  it('assert :: invalid output schema', () => {
+    const [error1] = parseFile('invalid-output', 1);
 
     ok(error1 instanceof InvalidResponseTypeError);
     equal(error1.baseType, 'Http.McpResponse');
