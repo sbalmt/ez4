@@ -3,7 +3,6 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderConnection } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { RequestType } from '../../worker/invoker';
 import { invokeGatewayModule } from '../module';
 
 export const enum WsConnectionType {
@@ -43,9 +42,11 @@ export const processWsConnection = async (
         ...target.variables
       },
       invoker: {
-        type: RequestType.WsConnection,
-        preferences: targetPreferences,
-        request: handler.request
+        name: 'makeWsConnectionInvoker',
+        options: {
+          preferences: targetPreferences,
+          request: handler.request
+        }
       }
     },
     {

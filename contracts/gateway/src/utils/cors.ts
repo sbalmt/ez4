@@ -1,6 +1,6 @@
-import type { HttpCors, HttpRoute } from '../metadata/http/types';
+import type { HttpAnyRoute, HttpCors } from '../metadata/http/types';
 
-export const getCorsConfiguration = (routes: HttpRoute[], cors: HttpCors): HttpCors => {
+export const getCorsConfiguration = (routes: HttpAnyRoute[], cors: HttpCors): HttpCors => {
   const allowHeaders = new Set<string>(cors.allowHeaders?.map((header) => header.toLowerCase()));
   const allowMethods = new Set<string>(cors.allowMethods);
 
@@ -32,12 +32,14 @@ export const getCorsConfiguration = (routes: HttpRoute[], cors: HttpCors): HttpC
   };
 };
 
-const getCorsHeaderNames = (route: HttpRoute) => {
-  const { authorizer, handler } = route;
+const getCorsHeaderNames = (route: HttpAnyRoute) => {
+  const { authorizer } = route;
+
+  const handler = 'handler' in route ? route.handler : undefined;
 
   const headerNames = Object.keys({
     ...authorizer?.request?.headers?.properties,
-    ...handler.request?.headers?.properties
+    ...handler?.request?.headers?.properties
   });
 
   return headerNames;

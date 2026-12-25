@@ -3,7 +3,6 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderMessage } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { RequestType } from '../../worker/invoker';
 import { invokeGatewayModule } from '../module';
 
 export const processWsMessage = async (
@@ -34,10 +33,12 @@ export const processWsMessage = async (
         ...route.variables
       },
       invoker: {
-        type: RequestType.WsMessage,
-        preferences: targetPreferences,
-        response: handler.response,
-        request: handler.request
+        name: 'makeWsMessageInvoker',
+        options: {
+          preferences: targetPreferences,
+          response: handler.response,
+          request: handler.request
+        }
       }
     },
     {

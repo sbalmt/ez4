@@ -8,3 +8,4 @@ export * from './utils/body';
 export * from './utils/validation';
 export * from './utils/errors';
 export * from './utils/mcp';
+export * from './utils/rpc';

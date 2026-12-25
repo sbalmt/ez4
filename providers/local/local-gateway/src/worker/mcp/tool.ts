@@ -1,0 +1,71 @@
+import type { HttpPreferences, McpRequest, McpResponse } from '@ez4/gateway/library';
+import type { ModuleInvocation, ModuleInvoker } from '@ez4/emulator';
+import type { ValidationCustomContext } from '@ez4/validator';
+import type { AnyObject } from '@ez4/utils';
+import type { Http } from '@ez4/gateway';
+import type { InvokerIncoming } from '../../types/invoker';
+
+import { resolveMcpToolResponse, resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
+import { getRandomUUID } from '@ez4/utils';
+import { Runtime } from '@ez4/runtime';
+
+import { getIncomingMcpIdentity } from '../../utils/mcp/identity';
+import { getIncomingMcpArguments } from '../../utils/mcp/arguments';
+
+export type McpInvokerOptions = {
+  request: McpRequest;
+  preferences?: HttpPreferences;
+  response: McpResponse;
+};
+
+export const makeMcpToolInvoker = (options: McpInvokerOptions): ModuleInvoker<Http.McpResponse> => {
+  const { preferences } = options;
+
+  return async (invocation: ModuleInvocation<Http.McpResponse>) => {
+    const original = invocation.request as InvokerIncoming;
+
+    Runtime.initialize('unknown');
+
+    const traceId = resolveTraceId(original.headers?.['x-trace-id']);
+
+    Runtime.setTraceId(traceId);
+
+    const request: AnyObject = {
+      requestId: getRandomUUID(),
+      timestamp: new Date(),
+      traceId
+    };
+
+    const incoming = {
+      ...original,
+      preferences
+    };
+
+    const onCustomValidation = (value: unknown, { type }: ValidationCustomContext) => {
+      return resolveValidation(value, invocation.context, type);
+    };
+
+    try {
+      await invocation.begin(request);
+
+      const { arguments: argumentsSchema, identity } = options.request;
+
+      Object.assign(request, await getIncomingMcpIdentity(identity, original.identity, onCustomValidation));
+      Object.assign(request, await getIncomingMcpArguments(argumentsSchema, incoming.arguments, preferences, onCustomValidation));
+
+      await invocation.ready(request);
+
+      const response = await invocation.invoke(request);
+
+      await invocation.done(request);
+
+      return resolveMcpToolResponse(options.response, response, preferences);
+    } catch (error) {
+      await invocation.error(error, request);
+
+      throw error;
+    } finally {
+      await invocation.end(request);
+    }
+  };
+};

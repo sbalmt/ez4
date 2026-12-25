@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { deepEqual, rejects } from 'node:assert';
 
 import { McpInvalidParamsError } from '@ez4/gateway';
-import { resolveMcpToolArguments, resolveMcpToolOutput } from '@ez4/gateway/utils';
+import { resolveMcpToolArguments, resolveMcpToolResponse } from '@ez4/gateway/utils';
 import { NamingStyle, SchemaType } from '@ez4/schema';
 
 describe('mcp tool utils', () => {
@@ -73,7 +73,7 @@ describe('mcp tool utils', () => {
     await rejects(() => resolveMcpToolArguments(argumentsInput, argumentsSchema), McpInvalidParamsError);
   });
 
-  it('assert :: get tool output', () => {
+  it('assert :: get tool response', () => {
     const outputSchema: ObjectSchema = {
       type: SchemaType.Object,
       properties: {
@@ -102,15 +102,65 @@ describe('mcp tool utils', () => {
       Qux: undefined
     };
 
-    const output = resolveMcpToolOutput(outputInput, outputSchema, {
-      namingStyle: NamingStyle.SnakeCase
-    });
-
-    deepEqual(output, {
-      foo_key: 'foo',
-      bar_key: {
-        baz_key: true
+    const response = resolveMcpToolResponse(
+      {
+        schema: outputSchema
+      },
+      {
+        content: [{ text: 'done' }],
+        output: outputInput
+      },
+      {
+        namingStyle: NamingStyle.SnakeCase
       }
+    );
+
+    deepEqual(response, {
+      content: [
+        {
+          type: 'text',
+          text: 'done'
+        }
+      ],
+      structuredContent: {
+        foo_key: 'foo',
+        bar_key: {
+          baz_key: true
+        }
+      }
+    });
+  });
+
+  it('assert :: get tool response without output', () => {
+    const response = resolveMcpToolResponse(
+      {},
+      {
+        content: [{ text: 'done' }]
+      }
+    );
+
+    deepEqual(response, {
+      content: [
+        {
+          type: 'text',
+          text: 'done'
+        }
+      ]
+    });
+  });
+
+  it('assert :: get tool response without schema', () => {
+    const response = resolveMcpToolResponse(
+      {},
+      {
+        output: {
+          fooKey: 'foo'
+        }
+      }
+    );
+
+    deepEqual(response, {
+      content: []
     });
   });
 });

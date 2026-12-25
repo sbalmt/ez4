@@ -1,5 +1,8 @@
 import type { ValidationCustomContext, ValidationCustomHandler } from '@ez4/validator';
 import type { AnySchema } from '@ez4/schema';
+import type { AnyObject } from '@ez4/utils';
+import type { McpResponse } from '../metadata/mcp/types';
+import type { McpToolResult } from '../types/mcp/result';
 import type { Http } from '../services/http/contract';
 
 import { createTransformContext, transform } from '@ez4/transform';
@@ -47,15 +50,36 @@ export const resolveMcpToolArguments = async <T extends Http.JsonBody>(
   return payload as T;
 };
 
-export const resolveMcpToolOutput = (output: unknown, schema: AnySchema, preferences?: Http.Preferences) => {
+export const resolveMcpToolResponse = (
+  metadata: McpResponse,
+  response: Http.McpResponse,
+  preferences?: Http.Preferences
+): McpToolResult => {
   const outputStyle = preferences?.namingStyle;
 
-  return transform(
-    output,
-    schema,
-    createTransformContext({
+  const { content: responseContent = [], output } = response;
+  const { schema } = metadata;
+
+  const content = responseContent.map(({ text }) => ({
+    type: 'text' as const,
+    text
+  }));
+
+  if (schema && output) {
+    const context = createTransformContext({
       convert: false,
       outputStyle
-    })
-  );
+    });
+
+    const structuredContent = transform(output, schema, context) as AnyObject;
+
+    return {
+      content,
+      structuredContent
+    };
+  }
+
+  return {
+    content
+  };
 };

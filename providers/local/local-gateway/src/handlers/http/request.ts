@@ -1,16 +1,15 @@
 import type { EmulateServiceContext, EmulatorResponse, ServeOptions } from '@ez4/project/library';
 import type { HttpService } from '@ez4/gateway/library';
 import type { Http } from '@ez4/gateway';
-import type { MatchingRoute } from '../../utils/route';
+import type { MatchingHttpRoute } from '../../utils/route';
 
-import { RequestType } from '../../worker/invoker';
 import { invokeGatewayModule } from '../module';
 
 export const processHttpRequest = async (
   service: HttpService,
   options: ServeOptions,
   context: EmulateServiceContext,
-  route: MatchingRoute,
+  route: MatchingHttpRoute,
   identity?: Http.Identity
 ) => {
   const { handler, preferences } = route;
@@ -34,13 +33,15 @@ export const processHttpRequest = async (
         ...provider?.variables
       },
       invoker: {
-        type: RequestType.HttpRequest,
-        request: handler.request,
-        response: handler.response,
-        preferences,
-        httpErrors: {
-          ...service.defaults?.httpErrors,
-          ...route.httpErrors
+        name: 'makeHttpRequestInvoker',
+        options: {
+          request: handler.request,
+          response: handler.response,
+          preferences,
+          httpErrors: {
+            ...service.defaults?.httpErrors,
+            ...route.httpErrors
+          }
         }
       }
     },

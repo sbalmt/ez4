@@ -7,6 +7,7 @@ describe('runtime', () => {
   it('assert :: exposes project metadata', () => {
     equal(Runtime.getProjectBranch(), 'unknown');
     equal(Runtime.getProjectPrefix(), 'unknown');
+    equal(Runtime.getProjectVersion(), 'unknown');
     equal(Runtime.getProjectName(), 'unknown');
   });
 

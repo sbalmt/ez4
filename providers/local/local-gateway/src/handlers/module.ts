@@ -1,6 +1,7 @@
 import type { EmulateServiceContext, EmulatorLinkedServices, LinkedVariables, ServeOptions } from '@ez4/project/library';
 import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
-import type { InvokerIncoming, InvokerOptions } from '../worker/invoker';
+import type { InvokerIncoming } from '../types/invoker';
+import type { AnyObject } from '@ez4/utils';
 
 import { GatewayDefaults } from '@ez4/gateway/library';
 import { getContextReferences } from '@ez4/project/library';
@@ -12,9 +13,12 @@ export type GatewayModuleOptions = {
   listener?: ServiceListener;
   services?: EmulatorLinkedServices;
   variables?: LinkedVariables | undefined;
-  invoker: InvokerOptions;
   timeout?: number;
   memory?: number;
+  invoker: {
+    name: string;
+    options?: AnyObject;
+  };
 };
 
 export const invokeGatewayModule = <T>(
@@ -35,9 +39,8 @@ export const invokeGatewayModule = <T>(
     middlewares,
     listener,
     invoker: {
-      name: 'makeInvoker',
-      module: '@ez4/local-gateway/worker',
-      options: invoker
+      ...invoker,
+      module: '@ez4/local-gateway/worker'
     },
     environment: {
       memory: memory ?? GatewayDefaults.Memory,

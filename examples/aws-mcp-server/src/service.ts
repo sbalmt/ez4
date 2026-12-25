@@ -5,6 +5,9 @@ import type { addHandler } from './tools/add';
 
 /**
  * Example of an MCP server deployed with EZ4.
+ *
+ * @summary Use the available tools for arithmetic, echoing text, and demonstrating tool errors.
+ * @description Use the available tools for arithmetic, echoing text, and demonstrating tool errors.
  */
 export declare class Mcp extends Http.Service {
   /**

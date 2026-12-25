@@ -3,7 +3,6 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderConnection } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { RequestType } from '../../worker/invoker';
 import { invokeGatewayModule } from '../module';
 
 export const processWsAuthorization = async (
@@ -38,9 +37,11 @@ export const processWsAuthorization = async (
         ...provider?.variables
       },
       invoker: {
-        type: RequestType.WsAuthorizer,
-        preferences: targetPreferences,
-        request: authorizer.request
+        name: 'makeWsAuthorizerInvoker',
+        options: {
+          preferences: targetPreferences,
+          request: authorizer.request
+        }
       }
     },
     {

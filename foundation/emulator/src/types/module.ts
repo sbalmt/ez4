@@ -5,14 +5,14 @@ export type ModuleInstance<T> = {
   invoke: (request: AnyObject) => Promise<T>;
 };
 
-export type ModuleInvoker = (invocation: ModuleInvocation) => Promise<unknown>;
+export type ModuleInvoker<T = unknown> = (invocation: ModuleInvocation<T>) => Promise<unknown>;
 
-export type ModuleInvocation = {
+export type ModuleInvocation<T = unknown> = {
   request: AnyObject;
   context: AnyObject;
   begin: (request: AnyObject) => Promise<void>;
   ready: (request: AnyObject) => Promise<void>;
-  invoke: (request: AnyObject) => Promise<unknown>;
+  invoke: (request: AnyObject) => Promise<T>;
   done: (request: AnyObject) => Promise<void>;
   error: (error: unknown, request: AnyObject) => Promise<void>;
   end: (request: AnyObject) => Promise<void>;

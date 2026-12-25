@@ -23,6 +23,12 @@ declare const EZ4_RESOURCE_NAME: string;
 declare const EZ4_PROJECT_NAME: string;
 
 /**
+ * Hold the deployed project version.
+ * !! IT MUST BE DEFINED BY THE BUNDLER !!
+ */
+declare const EZ4_PROJECT_VERSION: string;
+
+/**
  * Hold the project branch name.
  * !! IT MUST BE DEFINED BY THE BUNDLER !!
  */
@@ -86,15 +92,6 @@ export namespace Runtime {
   };
 
   /**
-   * Get the runtime resource name.
-   *
-   * @returns Returns the resource name.
-   */
-  export const getResourceName = () => {
-    return typeof EZ4_RESOURCE_NAME === 'string' ? EZ4_RESOURCE_NAME : 'unknown';
-  };
-
-  /**
    * Get the runtime resource ID.
    *
    * @returns Returns the resource ID.
@@ -104,12 +101,30 @@ export namespace Runtime {
   };
 
   /**
+   * Get the runtime resource name.
+   *
+   * @returns Returns the resource name.
+   */
+  export const getResourceName = () => {
+    return typeof EZ4_RESOURCE_NAME === 'string' ? EZ4_RESOURCE_NAME : 'unknown';
+  };
+
+  /**
    * Get the project name.
    *
    * @returns Returns the project name.
    */
   export const getProjectName = () => {
     return typeof EZ4_PROJECT_NAME === 'string' ? EZ4_PROJECT_NAME : 'unknown';
+  };
+
+  /**
+   * Get the deployed project version.
+   *
+   * @returns Returns the project version.
+   */
+  export const getProjectVersion = () => {
+    return typeof EZ4_PROJECT_VERSION === 'string' ? EZ4_PROJECT_VERSION : 'unknown';
   };
 
   /**

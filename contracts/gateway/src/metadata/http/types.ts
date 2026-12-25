@@ -24,6 +24,7 @@ export type HttpService = Omit<ServiceMetadata, 'variables' | 'services'> &
     file?: string;
     displayName?: string;
     description?: string;
+    summary?: string;
     defaults?: HttpDefaults;
     routes: HttpAnyRoute[];
     cache?: HttpCache;
@@ -136,9 +137,10 @@ export const isHttpService = (service: ServiceMetadata): service is HttpService 
   return service.type === HttpServiceType;
 };
 
-export const createHttpService = (name: string, file?: string, description?: string) => {
+export const createHttpService = (name: string, file?: string, description?: string, summary?: string) => {
   return {
     ...createServiceMetadata<HttpService>(HttpServiceType, name),
+    ...(summary && { summary }),
     ...(description && { description }),
     ...(file && { file }),
     variables: {},

@@ -99,23 +99,3 @@ export const routeMiddleware = (next: GatewayHandler): GatewayHandler => {
     };
   };
 };
-
-/**
- * Handler to test the WS connection.
- */
-export const connection = () => {};
-
-/**
- * Handler to test the WS message and client.
- */
-export const message = async ({ connectionId, body }: AnyObject, { ws }: AnyObject) => {
-  await ws.sendMessage(connectionId, {
-    echo: body.text
-  });
-
-  return {
-    body: {
-      text: body.text
-    }
-  };
-};

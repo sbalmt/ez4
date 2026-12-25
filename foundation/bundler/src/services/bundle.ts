@@ -97,9 +97,10 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
     define: {
       ...options.define,
       EZ4_RESOURCE_NAME: `'${options.resourceName}'`,
+      EZ4_PROJECT_NAME: JSON.stringify(options.projectName),
+      EZ4_PROJECT_VERSION: JSON.stringify(options.projectVersion ?? 'unknown'),
       EZ4_PROJECT_BRANCH: JSON.stringify(options.projectBranch),
       EZ4_PROJECT_PREFIX: JSON.stringify(options.projectPrefix),
-      EZ4_PROJECT_NAME: JSON.stringify(options.projectName),
       EZ4_IS_DEBUG_RUNTIME: `${!!debug}`,
       EZ4_IS_REMOTE_RUNTIME: 'true'
     }

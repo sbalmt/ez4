@@ -1,22 +1,96 @@
-import type { AuthHandler, HttpHandler, HttpErrors, HttpPreferences } from '@ez4/gateway/library';
+import type { AuthHandler, HttpHandler, HttpErrors, HttpPreferences, HttpService, McpTool } from '@ez4/gateway/library';
 import type { EmulatorRequestEvent, LinkedVariables } from '@ez4/project/library';
 import type { ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 
-export type RouteData = {
-  httpErrors?: HttpErrors | null;
+export const enum RouteType {
+  Http = 'http',
+  Mcp = 'mcp'
+}
+
+type BaseRouteData = {
+  disabled?: boolean;
   preferences?: HttpPreferences;
   variables?: LinkedVariables | null;
   authorizer?: AuthHandler | null;
   middlewares?: ServiceMiddleware[];
   listener?: ServiceListener | null;
-  handler: HttpHandler;
   timeout?: number;
   memory?: number;
 };
 
-export type MatchingRoute = RouteData & EmulatorRequestEvent & { parameters?: Record<string, string> };
+export type RouteData = BaseRouteData & {
+  type: RouteType.Http;
+  httpErrors?: HttpErrors | null;
+  handler: HttpHandler;
+};
 
-export const getMatchingRoute = (routes: Record<string, RouteData>, request: EmulatorRequestEvent): MatchingRoute | undefined => {
+export type McpRouteData = BaseRouteData & {
+  type: RouteType.Mcp;
+  tools: McpTool[];
+};
+
+export type MatchingHttpRoute = RouteData &
+  EmulatorRequestEvent & {
+    parameters?: Record<string, string>;
+  };
+
+export type MatchingMcpRoute = McpRouteData &
+  EmulatorRequestEvent & {
+    parameters?: Record<string, string>;
+  };
+
+export type MatchingRoute = MatchingHttpRoute | MatchingMcpRoute;
+
+export const buildRoutes = (service: HttpService) => {
+  const routes: Record<string, Record<string, RouteData | McpRouteData>> = {
+    ANY: {}
+  };
+
+  const defaultPreferences = service.defaults?.preferences;
+
+  for (const route of service.routes) {
+    if (route.disabled) {
+      continue;
+    }
+
+    const [method, path] = route.path.split(' ', 2);
+
+    routes[method] ??= {};
+
+    if ('tools' in route) {
+      routes[method][path] = {
+        type: RouteType.Mcp,
+        preferences: route.preferences ?? defaultPreferences,
+        variables: route.variables,
+        authorizer: route.authorizer,
+        middlewares: route.middlewares,
+        listener: route.listener,
+        tools: route.tools,
+        timeout: route.timeout,
+        memory: route.memory
+      };
+
+      continue;
+    }
+
+    routes[method][path] = {
+      type: RouteType.Http,
+      httpErrors: route.httpErrors,
+      preferences: route.preferences ?? defaultPreferences,
+      variables: route.variables,
+      authorizer: route.authorizer,
+      middlewares: route.middlewares,
+      listener: route.listener,
+      handler: route.handler,
+      timeout: route.timeout,
+      memory: route.memory
+    };
+  }
+
+  return routes;
+};
+
+export const getMatchingRoute = <T>(routes: Record<string, T>, request: EmulatorRequestEvent) => {
   for (const pattern in routes) {
     const route = matchRoutePath(pattern, request.path);
 
