@@ -1,0 +1,67 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "file": "test/mcp/input/output-request.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "path": "POST /mcp",
+        "tools": [
+          {
+            "handler": {
+              "name": "toolHandler",
+              "file": "test/mcp/input/output-request.ts",
+              "position": [
+                38,
+                1
+              ],
+              "request": {
+                "identity": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string"
+                    }
+                  },
+                  "identity": 1,
+                  "definitions": {
+                    "extensible": true
+                  }
+                },
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Message value.",
+                      "definitions": {
+                        "minLength": 1,
+                        "maxLength": 10,
+                        "trim": true
+                      }
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

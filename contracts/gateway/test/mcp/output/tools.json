@@ -1,0 +1,79 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "file": "test/mcp/input/output-tools.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "path": "POST /mcp",
+        "tools": [
+          {
+            "name": "add",
+            "handler": {
+              "name": "addHandler",
+              "file": "test/mcp/input/output-tools.ts",
+              "position": [
+                48,
+                1
+              ],
+              "description": "Add two numbers.",
+              "summary": "Add Numbers",
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "first": {
+                      "type": "number"
+                    },
+                    "second": {
+                      "type": "number"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          },
+          {
+            "handler": {
+              "name": "echoHandler",
+              "file": "test/mcp/input/output-tools.ts",
+              "position": [
+                63,
+                1
+              ],
+              "description": "Echo a message.",
+              "summary": "Echo Message",
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

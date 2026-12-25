@@ -3,12 +3,12 @@ import type { MemberType } from '@ez4/common/library';
 import type { AuthRequest } from '../auth/types';
 
 import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } from '@ez4/reflection';
-
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
   hasHeritageType,
   getDeclarationDescription,
+  getIntersectionMembers,
   getObjectMembers,
   getModelMembers,
   getReferenceType
@@ -33,8 +33,10 @@ export const getAuthRequestMetadata = (
   errorList: Error[],
   namespace: string
 ): AuthRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
-    return getAuthRequestMetadata(type.elements[0], parent, reflection, errorList, namespace);
+  if (isTypeIntersection(type)) {
+    const members = getIntersectionMembers(type, reflection);
+
+    return getTypeFromMembers(type, parent, members, reflection, errorList, namespace);
   }
 
   if (!isTypeReference(type)) {

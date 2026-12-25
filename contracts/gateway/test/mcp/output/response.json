@@ -1,0 +1,60 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "file": "test/mcp/input/output-response.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "path": "POST /mcp",
+        "tools": [
+          {
+            "handler": {
+              "name": "toolHandler",
+              "file": "test/mcp/input/output-response.ts",
+              "position": [
+                38,
+                1
+              ],
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "number",
+                      "description": "Doubled value."
+                    }
+                  },
+                  "identity": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

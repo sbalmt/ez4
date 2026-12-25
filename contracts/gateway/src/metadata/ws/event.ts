@@ -33,7 +33,7 @@ export const getWsEventMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): WsEvent | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getWsEventMetadata(type.elements[0], parent, reflection, errorList);
   }
 

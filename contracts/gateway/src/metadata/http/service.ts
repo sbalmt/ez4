@@ -18,10 +18,10 @@ import {
 import { isModelProperty } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
 
-import { IncompleteServiceError } from '../../errors/service';
-import { attachProviderLinkedServices } from '../utils/provider';
 import { getFullTypeName } from '../utils/name';
-import { createHttpService, HttpNamespaceType } from './types';
+import { attachProviderLinkedServices } from '../utils/provider';
+import { IncompleteServiceError } from '../../errors/service';
+import { createHttpService, HttpNamespaceType, isHttpMcpRoute } from './types';
 import { getHttpDefaultsMetadata } from './defaults';
 import { getHttpAccessMetadata } from './access';
 import { getHttpCacheMetadata } from './cache';
@@ -136,10 +136,17 @@ const attachLinkedServices = (
   workspacePath?: string
 ) => {
   for (const route of service.routes) {
-    attachProviderLinkedServices(route.handler, service.services, reflection, errorList, fileName, workspacePath);
-
     if (route.authorizer) {
       attachProviderLinkedServices(route.authorizer, service.services, reflection, errorList, fileName, workspacePath);
+    }
+
+    if (!isHttpMcpRoute(route)) {
+      attachProviderLinkedServices(route.handler, service.services, reflection, errorList, fileName, workspacePath);
+      continue;
+    }
+
+    for (const { handler } of route.tools) {
+      attachProviderLinkedServices(handler, service.services, reflection, errorList, fileName, workspacePath);
     }
   }
 };

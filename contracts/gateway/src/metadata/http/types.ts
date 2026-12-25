@@ -1,10 +1,11 @@
 import type { ArraySchema, NamingStyle, ObjectSchema, ScalarSchema, UnionSchema } from '@ez4/schema';
-import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { AuthorizationType } from '../../services/http/authorization';
 import type { HttpPath } from '../../services/http/path';
 import type { AuthHandler } from '../auth/types';
+import type { McpRoute } from '../mcp/types';
 import type { WebProvider } from '../types';
 
 import { createServiceMetadata } from '@ez4/project/library';
@@ -24,7 +25,7 @@ export type HttpService = Omit<ServiceMetadata, 'variables' | 'services'> &
     displayName?: string;
     description?: string;
     defaults?: HttpDefaults;
-    routes: HttpRoute[];
+    routes: HttpAnyRoute[];
     cache?: HttpCache;
     access?: HttpAccess;
     cors?: HttpCors;
@@ -39,7 +40,7 @@ export type HttpImport = ServiceMetadata & {
   description?: string;
   defaults?: HttpDefaults;
   authorization?: HttpAuthorization;
-  routes: HttpRoute[];
+  routes: HttpAnyRoute[];
 };
 
 export type HttpPreferences = {
@@ -76,6 +77,8 @@ export type HttpHandler = FunctionSignature & {
 export type HttpErrors = {
   [name: string]: number;
 };
+
+export type HttpAnyRoute = HttpRoute | McpRoute;
 
 export type HttpRoute = HttpDefaults & {
   name?: string;
@@ -119,6 +122,14 @@ export type HttpCors = {
   exposeHeaders?: string[];
   allowHeaders?: string[];
   maxAge?: number;
+};
+
+export const isHttpMcpRoute = (route: HttpAnyRoute): route is McpRoute => {
+  return 'tools' in route;
+};
+
+export const getHttpRoutes = (routes: HttpAnyRoute[]): HttpRoute[] => {
+  return routes.filter((route): route is HttpRoute => !isHttpMcpRoute(route));
 };
 
 export const isHttpService = (service: ServiceMetadata): service is HttpService => {

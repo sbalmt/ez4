@@ -1,5 +1,10 @@
 import type { Service as CommonService } from '@ez4/common';
 import type { LinkedVariables } from '@ez4/project/library';
+import type { McpRequest as HttpMcpRequest } from '../mcp/request';
+import type { McpResponse as HttpMcpResponse } from '../mcp/response';
+import type { McpHandler as HttpMcpHandler } from '../mcp/handler';
+import type { McpRoute as HttpMcpRoute } from '../mcp/route';
+import type { McpTool as HttpMcpTool } from '../mcp/tool';
 import type { AuthProvider as HttpAuthProvider } from '../auth/provider';
 import type { AuthResponse as HttpAuthResponse } from '../auth/response';
 import type { AuthIncoming as HttpAuthIncoming } from '../auth/incoming';
@@ -18,13 +23,13 @@ import type { HttpProvider } from './provider';
 import type { HttpListener } from './listener';
 import type { HttpMiddleware } from './middleware';
 import type { HttpIncoming } from './incoming';
-import type { HttpResponse } from './response';
 import type { HttpRequest } from './request';
+import type { HttpResponse } from './response';
 import type { HttpHandler } from './handler';
+import type { HttpRoute } from './route';
 import type { HttpClient } from './client';
 import type { HttpAccess } from './access';
 import type { HttpErrors } from './errors';
-import type { HttpRoute } from './route';
 import type { HttpCors } from './cors';
 
 /**
@@ -39,31 +44,36 @@ export namespace Http {
   export type JsonBody = WebJsonBody;
   export type RawBody = WebRawBody;
 
-  export type Authorization = HttpAuthorization;
-  export type Access = HttpAccess;
-
   export type Preferences = WebPreferences;
   export type Cache = AuthCache;
 
-  export type Request = HttpRequest;
-  export type Response = HttpResponse;
-  export type Provider = HttpProvider;
-
-  export type AuthRequest = HttpAuthRequest;
-  export type AuthResponse = HttpAuthResponse;
-  export type AuthProvider = HttpAuthProvider;
-
+  export type Access = HttpAccess;
+  export type Authorization = HttpAuthorization;
   export type Errors = HttpErrors;
   export type Cors = HttpCors;
 
-  export type AuthIncoming<T extends AuthRequest> = HttpAuthIncoming<T>;
+  export type Request = HttpRequest;
+  export type AuthRequest = HttpAuthRequest;
+  export type McpRequest = HttpMcpRequest;
+
+  export type Response = HttpResponse;
+  export type AuthResponse = HttpAuthResponse;
+  export type McpResponse = HttpMcpResponse;
+
+  export type Provider = HttpProvider;
+  export type AuthProvider = HttpAuthProvider;
+
   export type Incoming<T extends Request> = HttpIncoming<T>;
+  export type AuthIncoming<T extends AuthRequest> = HttpAuthIncoming<T>;
 
   export type Handler<T extends Request> = HttpHandler<T>;
+  export type McpHandler<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> = HttpMcpHandler<T, U>;
+
   export type Middleware<T extends Request> = HttpMiddleware<T>;
   export type Listener<T extends Request> = HttpListener<T>;
 
   export type Route<T extends Request = Request, U extends AuthRequest = AuthRequest> = HttpRoute<T, U>;
+  export type McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = AuthRequest> = HttpMcpRoute<T, U>;
 
   export type Defaults<T extends Request = Request> = HttpDefaults<T>;
 
@@ -72,6 +82,18 @@ export namespace Http {
   export type SuccessEmptyResponse<S extends HttpSuccessStatuses = 204> = HttpSuccessEmptyResponse<S>;
   export type SuccessResponse<S extends HttpSuccessStatuses, T extends JsonBody | RawBody> = HttpSuccessResponse<S, T>;
   export type EmptyRequest = HttpEmptyRequest;
+
+  export type McpTool<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> = HttpMcpTool<T, U>;
+
+  /**
+   * MCP Route definition.
+   */
+  export type UseMcpRoute<T extends McpRoute<any, any>> = T;
+
+  /**
+   * MCP Tool definition.
+   */
+  export type UseMcpTool<T extends McpTool<any, any>> = T;
 
   /**
    * HTTP Route definition.
@@ -115,7 +137,7 @@ export namespace Http {
     /**
      * All routes associated to the gateway.
      */
-    abstract readonly routes: Route<any, any>[];
+    abstract readonly routes: (Route<any, any> | McpRoute<any, any>)[];
 
     /**
      * Display name for the service.

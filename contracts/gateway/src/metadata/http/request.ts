@@ -35,7 +35,7 @@ export const getHttpRequestMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): HttpRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getHttpRequestMetadata(type.elements[0], parent, reflection, errorList);
   }
 

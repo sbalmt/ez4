@@ -1,0 +1,39 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "file": "test/mcp/input/output-route.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "path": "POST /mcp",
+        "tools": [],
+        "runtime": "node24",
+        "logLevel": "debug",
+        "logRetention": 7,
+        "architecture": "arm",
+        "timeout": 30,
+        "memory": 512,
+        "debug": false,
+        "disabled": true,
+        "cors": true,
+        "vpc": true,
+        "variables": {
+          "TEST_VAR": "test-value"
+        }
+      }
+    ]
+  }
+}
