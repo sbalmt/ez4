@@ -5,7 +5,6 @@ import type { Http, McpToolResult } from '@ez4/gateway';
 import type { MatchingMcpRoute } from '../../utils/route';
 
 import { isJsonRpcRequest } from '@ez4/gateway/utils';
-import { isAnyNumber, isAnyObject } from '@ez4/utils';
 import { getJsonSchema } from '@ez4/jsonschema';
 import { Runtime } from '@ez4/runtime';
 
@@ -22,6 +21,7 @@ import {
 
 import { getMcpToolCallParameters } from '../../utils/mcp/parameters';
 import { getMcpEmptyResponse, getMcpErrorResponse, getMcpSuccessResponse } from '../../utils/mcp/response';
+import { reconstructMcpError } from '../../utils/mcp/error';
 import { parseJsonMessage } from '../../utils/parse';
 import { invokeGatewayModule } from '../module';
 
@@ -161,18 +161,12 @@ const processToolCall = async (
       throw error;
     }
 
-    if (isAnyObject(error) && isAnyNumber(error.code) && error.code <= -32000 && error.code >= -32768) {
-      throw Object.assign(new McpError(error.code, error.message), error);
-    }
-
-    const toolError = error instanceof McpToolError || (isAnyObject(error) && error.name === 'McpToolError') ? error : undefined;
-
     return {
       isError: true,
       content: [
         {
           type: 'text',
-          text: toolError?.message ?? 'Tool execution failed.'
+          text: error instanceof McpToolError ? error.message : 'Tool execution failed.'
         }
       ]
     };
@@ -196,6 +190,7 @@ const invokeMcpTool: McpToolInvoker = async (service, options, context, route, t
       services: provider?.services,
       timeout: route.timeout ?? service.defaults?.timeout,
       memory: route.memory ?? service.defaults?.memory,
+      errors: reconstructMcpError,
       variables: {
         ...service.variables,
         ...route.variables,

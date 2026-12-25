@@ -1,5 +1,6 @@
 import type { AnyObject } from '@ez4/utils';
 import type { AnyServiceDescriptor, ServiceDescriptors, ServiceReferences } from './service';
+import type { WorkerErrorHandler } from './error';
 
 export type ModuleInstance<T> = {
   invoke: (request: AnyObject) => Promise<T>;
@@ -37,6 +38,7 @@ export type ModuleOptions = {
   services?: ServiceDescriptors;
   references?: ServiceReferences;
   invoker: AnyServiceDescriptor;
+  errors?: WorkerErrorHandler;
   listener?: ModuleEntrypoint;
   middlewares?: ModuleEntrypoint[];
   handler: ModuleEntrypoint;

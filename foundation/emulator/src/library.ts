@@ -13,3 +13,4 @@ export * from './errors/signal';
 export * from './types/module';
 export * from './types/provider';
 export * from './types/service';
+export * from './types/error';

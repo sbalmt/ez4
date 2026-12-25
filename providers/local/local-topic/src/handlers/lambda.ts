@@ -6,6 +6,8 @@ import { TopicDefaults } from '@ez4/topic/library';
 import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
 
+import { reconstructTopicError } from '../utils/error';
+
 export const processLambdaEvent = async (
   service: TopicService | TopicImport,
   options: ServeOptions,
@@ -22,6 +24,7 @@ export const processLambdaEvent = async (
     services: context.makeDescriptors(services),
     references: context.makeReferences(services, references),
     workspacePath: options.workspacePath,
+    errors: reconstructTopicError,
     handler,
     middlewares,
     listener,

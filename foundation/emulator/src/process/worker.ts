@@ -8,7 +8,7 @@ import { dispatch } from '../process/dispatcher';
 import { getServiceVariables } from './variables';
 
 export const createWorker = (options: WorkerOptions): WorkerInstance => {
-  const { environment, invoker, handler, listener, middlewares, services = {}, references = {}, workspacePath = process.cwd() } = options;
+  const { workspacePath, environment, invoker, errors, handler, listener, middlewares, services = {}, references = {} } = options;
 
   const variables = getServiceVariables(handler.name, services);
 
@@ -24,17 +24,23 @@ export const createWorker = (options: WorkerOptions): WorkerInstance => {
   });
 
   const initialize = async () => {
-    await dispatch(worker, {
-      signal: WorkerSignal.Start,
-      timeout: environment.timeout,
-      services,
-      references,
-      workspacePath,
-      listener,
-      middlewares,
-      handler,
-      invoker
-    });
+    await dispatch(
+      worker,
+      {
+        signal: WorkerSignal.Start,
+        workspacePath: workspacePath ?? process.cwd(),
+        timeout: environment.timeout,
+        services,
+        references,
+        listener,
+        middlewares,
+        handler,
+        invoker
+      },
+      {
+        errors
+      }
+    );
   };
 
   const terminate = async () => {
@@ -42,10 +48,16 @@ export const createWorker = (options: WorkerOptions): WorkerInstance => {
   };
 
   const invoke = (request: AnyObject) => {
-    return dispatch(worker, {
-      signal: WorkerSignal.Invoke,
-      request
-    });
+    return dispatch(
+      worker,
+      {
+        signal: WorkerSignal.Invoke,
+        request
+      },
+      {
+        errors
+      }
+    );
   };
 
   return {

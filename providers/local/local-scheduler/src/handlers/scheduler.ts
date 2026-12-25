@@ -6,6 +6,8 @@ import { SchedulerDefaults } from '@ez4/scheduler/library';
 import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
 
+import { reconstructSchedulerError } from '../utils/error';
+
 export const processSchedulerEvent = async (
   service: CronService,
   options: ServeOptions,
@@ -21,6 +23,7 @@ export const processSchedulerEvent = async (
     services: context.makeDescriptors(services),
     references: context.makeReferences(services, references),
     workspacePath: options.workspacePath,
+    errors: reconstructSchedulerError,
     handler,
     middlewares,
     listener,

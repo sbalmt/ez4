@@ -1,5 +1,6 @@
 import type { AnyObject } from '@ez4/utils';
 import type { AnyServiceDescriptor, ServiceDescriptors, ServiceReferences } from './service';
+import type { WorkerErrorHandler } from './error';
 
 export type WorkerInstance = {
   initialize: () => Promise<void>;
@@ -25,6 +26,7 @@ export type WorkerOptions = {
   services?: ServiceDescriptors;
   references?: ServiceReferences;
   invoker: AnyServiceDescriptor;
+  errors?: WorkerErrorHandler;
   listener?: WorkerEntrypoint;
   middlewares?: WorkerEntrypoint[];
   handler: WorkerEntrypoint;

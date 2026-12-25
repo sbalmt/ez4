@@ -1,5 +1,6 @@
 import type { Worker } from 'node:worker_threads';
 import type { WorkerErrorSignal, WorkerEventSignal, WorkerLogSignal, WorkerSignals } from '../types/signal';
+import type { WorkerErrorHandler } from '../types/error';
 
 import { isAnyObject } from '@ez4/utils';
 
@@ -12,13 +13,25 @@ import { WorkerSignal } from '../types/signal';
 import { notifyProvider } from './provider';
 
 /**
- * Dispatch a signal message to the worker and awaits for a response.
+ * Worker dispatch configuration.
+ */
+export type DispatchOptions = {
+  /**
+   * Reconstruct a serialized worker error.
+   * Returning `undefined` preserves the emulator fallback error.
+   */
+  errors?: WorkerErrorHandler;
+};
+
+/**
+ * Dispatch a signal message to the worker and await its response.
  *
- * @param worker Worker instace.
+ * @param worker Worker instance.
  * @param signal Signal to send.
+ * @param options Optional dispatch configuration.
  * @returns Returns the signal output received from the worker.
  */
-export const dispatch = (worker: Worker, signal: WorkerSignals) => {
+export const dispatch = (worker: Worker, signal: WorkerSignals, options?: DispatchOptions) => {
   return new Promise((resolve, reject) => {
     const cleanupListeners = () => {
       worker.off('error', onError);
@@ -63,7 +76,7 @@ export const dispatch = (worker: Worker, signal: WorkerSignals) => {
           }
 
           case WorkerSignal.Error: {
-            onError(handleError(data));
+            onError(handleError(data, options?.errors));
             break;
           }
         }
@@ -121,17 +134,27 @@ const handleEvent = async (worker: Worker, { provider, event, payload, id }: Wor
   }
 };
 
-const handleError = ({ error }: WorkerErrorSignal) => {
-  const localError = isServiceError(error)
-    ? new ServiceNotFoundError(error.message)
-    : isEntrypointError(error)
-      ? new EntrypointNotFoundError(error.message)
-      : new Error(error.message);
+const handleError = ({ error }: WorkerErrorSignal, errors?: WorkerErrorHandler) => {
+  if (isEntrypointError(error)) {
+    return new EntrypointNotFoundError(error.message);
+  }
 
-  localError.name = error.name;
-  localError.stack = error.stack;
+  if (isServiceError(error)) {
+    return new ServiceNotFoundError(error.message);
+  }
 
-  Object.assign(localError, error.data);
+  const localError = errors?.(error);
+
+  if (!localError) {
+    const genericError = new Error(error.message);
+
+    genericError.name = error.name;
+    genericError.stack = error.stack;
+
+    Object.assign(genericError, error.data);
+
+    return genericError;
+  }
 
   return localError;
 };

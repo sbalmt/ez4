@@ -1,6 +1,7 @@
 import type { AnyObject } from '@ez4/utils';
 import type { AnyServiceDescriptor, ServiceDescriptors, ServiceReferences } from './service';
 import type { WorkerEntrypoint } from './worker';
+import type { WorkerError } from './error';
 
 export enum WorkerSignal {
   Start = 'start',
@@ -60,10 +61,5 @@ export type WorkerLogSignal = {
 export type WorkerErrorSignal = {
   signal: WorkerSignal.Error;
   id?: string;
-  error: {
-    name: string;
-    message: string;
-    data?: AnyObject;
-    stack?: string;
-  };
+  error: WorkerError;
 };
