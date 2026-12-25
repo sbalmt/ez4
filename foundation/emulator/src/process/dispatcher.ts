@@ -121,16 +121,19 @@ const handleEvent = async (worker: Worker, { provider, event, payload, id }: Wor
   }
 };
 
-const handleError = ({ error: data }: WorkerErrorSignal) => {
-  const error = isServiceError(data)
-    ? new ServiceNotFoundError(data.message)
-    : isEntrypointError(data)
-      ? new EntrypointNotFoundError(data.message)
-      : new Error(data.message);
+const handleError = ({ error }: WorkerErrorSignal) => {
+  const localError = isServiceError(error)
+    ? new ServiceNotFoundError(error.message)
+    : isEntrypointError(error)
+      ? new EntrypointNotFoundError(error.message)
+      : new Error(error.message);
 
-  error.stack = data.stack;
+  localError.name = error.name;
+  localError.stack = error.stack;
 
-  return error;
+  Object.assign(localError, error.data);
+
+  return localError;
 };
 
 const sendReply = (worker: Worker, id: string, response: unknown) => {

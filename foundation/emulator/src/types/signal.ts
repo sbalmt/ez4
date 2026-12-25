@@ -63,6 +63,7 @@ export type WorkerErrorSignal = {
   error: {
     name: string;
     message: string;
+    data?: AnyObject;
     stack?: string;
   };
 };
