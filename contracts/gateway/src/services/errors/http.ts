@@ -61,6 +61,15 @@ export class HttpConflictError extends HttpError {
 }
 
 /**
+ * HTTP Gone error.
+ */
+export class HttpGoneError extends HttpError {
+  constructor(message?: string, context?: ServiceErrorContext) {
+    super(410, message || 'Gone', context);
+  }
+}
+
+/**
  * HTTP Unsupported Media Type error.
  */
 export class HttpUnsupportedMediaTypeError extends HttpError {
@@ -79,6 +88,15 @@ export class HttpUnprocessableEntityError extends HttpError {
 }
 
 /**
+ * HTTP Too Many Requests error.
+ */
+export class HttpTooManyRequestsError extends HttpError {
+  constructor(message?: string, context?: ServiceErrorContext) {
+    super(429, message || 'Too many requests', context);
+  }
+}
+
+/**
  * HTTP Internal Server error.
  */
 export class HttpInternalServerError extends HttpError {
@@ -86,3 +104,13 @@ export class HttpInternalServerError extends HttpError {
     super(500, message || 'Internal server error', context);
   }
 }
+
+/**
+ * HTTP Service Unavailable error.
+ */
+export class HttpServiceUnavailableError extends HttpError {
+  constructor(message?: string, context?: ServiceErrorContext) {
+    super(503, message || 'Service unavailable', context);
+  }
+}
+

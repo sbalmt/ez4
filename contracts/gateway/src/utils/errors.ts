@@ -5,9 +5,19 @@ import {
   HttpUnauthorizedError,
   HttpForbiddenError,
   HttpNotFoundError,
+  HttpMethodNotAllowedError,
+  HttpRequestTimeoutError,
+  HttpGoneError,
+  HttpPayloadTooLargeError,
   HttpConflictError,
   HttpUnsupportedMediaTypeError,
   HttpUnprocessableEntityError,
+  HttpTooManyRequestsError,
+  HttpInternalServerError,
+  HttpNotImplementedError,
+  HttpBadGatewayError,
+  HttpServiceUnavailableError,
+  HttpGatewayTimeoutError,
   HttpError
 } from '@ez4/gateway';
 
@@ -49,14 +59,44 @@ export const getHttpException = (status: number, message: string, context?: Serv
     case 404:
       return new HttpNotFoundError(message, context);
 
+    case 405:
+      return new HttpMethodNotAllowedError(message, context);
+
+    case 408:
+      return new HttpRequestTimeoutError(message, context);
+
     case 409:
       return new HttpConflictError(message, context);
+
+    case 410:
+      return new HttpGoneError(message, context);
+
+    case 413:
+      return new HttpPayloadTooLargeError(message, context);
 
     case 415:
       return new HttpUnsupportedMediaTypeError(message, context);
 
     case 422:
       return new HttpUnprocessableEntityError(message, context);
+
+    case 429:
+      return new HttpTooManyRequestsError(message, context);
+
+    case 500:
+      return new HttpInternalServerError(message, context);
+
+    case 501:
+      return new HttpNotImplementedError(message, context);
+
+    case 502:
+      return new HttpBadGatewayError(message, context);
+
+    case 503:
+      return new HttpServiceUnavailableError(message, context);
+
+    case 504:
+      return new HttpGatewayTimeoutError(message, context);
 
     default:
       return new HttpError(status, message, context);

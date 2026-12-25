@@ -6,4 +6,5 @@ export * from './runtime/errors';
 
 export * from './services/ws/contract';
 export * from './services/http/contract';
-export * from './services/errors';
+export * from './services/errors/http';
+export * from './services/errors/mcp';
