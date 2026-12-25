@@ -1,6 +1,6 @@
 # AWS MCP Server
 
-This example showcases a stateless MCP server deployed as an AWS API Gateway HTTP endpoint. It exposes `add` and `echo` tools using JSON-RPC request and response messages.
+This example showcases an MCP server declared with `Http.McpRoute`. It exposes typed `add` and `echo` tools, with EZ4 generating the MCP catalog, protocol handling, and JSON Schema metadata.
 
 ## Getting started
 
