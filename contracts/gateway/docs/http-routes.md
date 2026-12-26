@@ -30,6 +30,10 @@ export declare class MyServer extends Http.Service {
 
 > The route type is always an extension of the base `Http.Route` interface.
 
+## Route labels
+
+Handler documentation labels control the generated route description. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Route fields
 
 The following fields define the behavior, infrastructure, and runtime configuration of a gateway route.

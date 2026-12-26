@@ -37,6 +37,10 @@ export declare class MyServer extends Ws.Service<MyMessages> {
 
 > The generic `MyMessages` defines the typed message payloads exchanged over the WebSocket connection.
 
+## Route labels
+
+Handler documentation labels control generated route descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Route fields
 
 The following fields define the behavior, infrastructure, and runtime configuration of a gateway route. Unless otherwise noted, fields apply to connect, message, and disconnect routes.

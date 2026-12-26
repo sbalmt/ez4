@@ -2,6 +2,10 @@
 
 Storage handlers define the business logic executed when a bucket receives an object event. Each handler receives a typed incoming event, a storage service context, and returns void.
 
+## Handler labels
+
+Handler documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Handler implementation
 
 Use `Bucket.Incoming` to access the validated object event.
