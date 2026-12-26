@@ -14,6 +14,7 @@ export type BundlerOptions = {
   workspacePath?: string;
   entrypointFile?: string;
   exportName: string;
+  bundleFile: string;
   resourceName: string;
   projectName: string;
   projectVersion?: string;
@@ -21,8 +22,7 @@ export type BundlerOptions = {
   projectBranch: string;
   listener?: BundlerEntrypoint;
   middlewares?: BundlerEntrypoint[];
-  handler: BundlerEntrypoint;
-  additionalHandlers?: BundlerEntrypoint[];
+  handlers: [BundlerEntrypoint, ...BundlerEntrypoint[]];
   context?: Record<string, LinkedContext>;
   define?: Record<string, string>;
   external?: string[];

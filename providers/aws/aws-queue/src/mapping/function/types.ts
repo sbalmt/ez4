@@ -20,7 +20,7 @@ export type QueueBackoff = {
 
 export type QueueFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   handler: QueueEntrypoint;
   middlewares?: QueueFunction[];

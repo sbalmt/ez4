@@ -41,12 +41,11 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
     return cacheFiles;
   }
 
-  const { handler, filePrefix, target, external, debug } = options;
-  const { sourceFile, functionName } = handler;
+  const { bundleFile, resourceName, filePrefix, target, external, debug } = options;
 
-  const { dir: targetPath, name: targetName } = parse(sourceFile);
+  const { dir: targetPath, name: targetName } = parse(bundleFile);
 
-  const handlerName = toKebabCase(functionName);
+  const handlerName = toKebabCase(resourceName);
   const storagePath = join(targetPath, `${filePrefix}.${targetName}.${handlerName}`, cacheEntry);
   const wrapperFile = options.entrypointFile && resolve(workspacePath, options.entrypointFile);
 
@@ -121,7 +120,7 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
   errors.forEach((message) => Logger.error(`[${provider}]: ${message}`));
 
   if (errors.length) {
-    throw new SourceFileError(sourceFile);
+    throw new SourceFileError(bundleFile);
   }
 
   const outputs = result.metafile?.outputs ?? {};
@@ -133,7 +132,7 @@ const getBundleFile = async (provider: string, options: BundlerOptions) => {
       .filter((file) => file !== outputFile)
   ];
 
-  await assertNoUnresolvedDefinitions(sourceFile, bundleFiles);
+  await assertNoUnresolvedDefinitions(bundleFile, bundleFiles);
 
   assertEntrypointExport(options.entrypointFile ?? options.templateFile, outputFile, outputs, options.exportName);
 

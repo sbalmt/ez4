@@ -14,7 +14,7 @@ export type StreamEntrypoint = StreamFunction & {
 
 export type StreamFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   handler: StreamEntrypoint;
   middlewares?: StreamFunction[];

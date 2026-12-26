@@ -42,8 +42,7 @@ export const createIntegrationFunction = <E extends EntryState>(
   const { headersSchema, parametersSchema, querySchema, bodySchema, identitySchema, responseSchema } = parameters;
   const {
     type,
-    handler,
-    additionalHandlers = [],
+    handlers,
     listener,
     middlewares = [],
     variables,
@@ -57,8 +56,8 @@ export const createIntegrationFunction = <E extends EntryState>(
   } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
-    sourceFile: handler.sourceFile,
     handlerName: HANDLER_NAMES[type],
+    sourceFiles: handlers.map(({ sourceFile }) => sourceFile),
     dependencies: parameters.dependencies,
     functionName: parameters.functionName,
     description: parameters.description,
@@ -83,10 +82,8 @@ export const createIntegrationFunction = <E extends EntryState>(
     },
     getFunctionFiles: () => {
       return [
-        handler.sourceFile,
         getBundleTemplateFile(type),
-        ...handler.dependencies,
-        ...additionalHandlers.flatMap(({ sourceFile, dependencies }) => [sourceFile, ...dependencies]),
+        ...handlers.flatMap(({ sourceFile, dependencies }) => [sourceFile, ...dependencies]),
         ...middlewares.map(({ sourceFile }) => sourceFile),
         ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
@@ -102,7 +99,7 @@ export const createIntegrationFunction = <E extends EntryState>(
         bodySchema,
         identitySchema,
         responseSchema,
-        additionalHandlers,
+        handlers,
         mcpTools,
         mcpInfo,
         preferences,

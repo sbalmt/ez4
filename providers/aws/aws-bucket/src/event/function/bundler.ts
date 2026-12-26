@@ -1,5 +1,5 @@
 import type { EntryState } from '@ez4/state';
-import type { BucketEventFunctionParameters } from './types';
+import type { BucketEventEntrypoint, BucketEventFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
@@ -27,24 +27,30 @@ export const bundleBucketEventFunction = (exportName: string, parameters: Bucket
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const handlers: [BucketEventEntrypoint] = [handler];
+  const define = getDefinitionsObject(connections);
+
+  const projectVersion = release?.version;
 
   return getFunctionBundle(MappingServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(),
+    bundleFile: handler.sourceFile,
     resourceName: functionName,
-    define: definitions,
     filePrefix: 's3',
     workspacePath,
     entrypointFile,
     exportName,
     projectPrefix,
     projectBranch,
+    projectVersion,
     projectName,
-    handler,
+    define,
+    handlers,
     middlewares,
     listener,
     debug

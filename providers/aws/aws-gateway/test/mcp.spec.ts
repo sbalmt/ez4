@@ -42,12 +42,12 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
       memory: 128,
       timeout: 5,
       workspacePath: process.cwd(),
-      handler: {
-        sourceFile,
-        functionName: 'add',
-        dependencies: []
-      },
-      additionalHandlers: [
+      handlers: [
+        {
+          sourceFile,
+          functionName: 'add',
+          dependencies: []
+        },
         {
           sourceFile,
           functionName: 'echo',

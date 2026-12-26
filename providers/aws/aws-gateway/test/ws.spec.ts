@@ -31,7 +31,7 @@ describe('gateway ws integration', { timeout: 60000 }, () => {
 
     const sourceFile = join('test/files', 'ws-handlers.ts');
 
-    const base: Omit<IntegrationFunctionParameters, 'functionName' | 'handler'> = {
+    const base: Omit<IntegrationFunctionParameters, 'functionName' | 'handlers'> = {
       projectName: 'ez4-test',
       projectPrefix: 'ez4',
       projectBranch: '',
@@ -72,11 +72,13 @@ describe('gateway ws integration', { timeout: 60000 }, () => {
       const resource = createIntegrationFunction(state, role, logs, {
         ...base,
         functionName: `ez4-test-gateway-ws-${handler}-runtime`,
-        handler: {
-          sourceFile,
-          functionName: handler,
-          dependencies: []
-        }
+        handlers: [
+          {
+            sourceFile,
+            functionName: handler,
+            dependencies: []
+          }
+        ]
       });
 
       const [bundle] = await resource.parameters.getFunctionBundle(mockStepContext());
@@ -138,11 +140,13 @@ describe('gateway ws integration', { timeout: 60000 }, () => {
       memory: 128,
       timeout: 5,
       workspacePath: process.cwd(),
-      handler: {
-        sourceFile: join('test/files', 'ws-handlers.ts'),
-        functionName: 'message',
-        dependencies: []
-      },
+      handlers: [
+        {
+          sourceFile: join('test/files', 'ws-handlers.ts'),
+          functionName: 'message',
+          dependencies: []
+        }
+      ],
       identitySchema: {
         type: SchemaType.Object,
         properties: {

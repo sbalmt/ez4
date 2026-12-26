@@ -40,11 +40,13 @@ describe('gateway http integration', { timeout: 60000 }, () => {
       memory: 128,
       timeout: 5,
       workspacePath: process.cwd(),
-      handler: {
-        sourceFile: join('test/files', 'http-handlers.ts'),
-        functionName: 'request',
-        dependencies: []
-      },
+      handlers: [
+        {
+          sourceFile: join('test/files', 'http-handlers.ts'),
+          functionName: 'request',
+          dependencies: []
+        }
+      ],
       headersSchema: {
         type: SchemaType.Object,
         properties: {

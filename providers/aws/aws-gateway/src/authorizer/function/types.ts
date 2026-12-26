@@ -15,7 +15,7 @@ export type AuthorizerEntrypoint = AuthorizerFunction & {
 
 export type AuthorizerFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   authorizer: AuthorizerEntrypoint;
   listener?: AuthorizerFunction;

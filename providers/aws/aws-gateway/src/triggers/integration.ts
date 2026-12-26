@@ -114,8 +114,7 @@ export const getIntegrationMcpRequestFunction = (
       debug,
       tags,
       vpc,
-      handler: toEntrypoint(firstTool.handler),
-      additionalHandlers: otherTools.map(({ handler }) => toEntrypoint(handler)),
+      handlers: [toEntrypoint(firstTool.handler), ...otherTools.map(({ handler }) => toEntrypoint(handler))],
       middlewares: allMiddlewares.map((middleware) => ({
         functionName: middleware.name,
         sourceFile: middleware.file,
@@ -277,12 +276,14 @@ const getIntegrationFunction = (
         ...('httpErrors' in defaults && isAnyObject(defaults.httpErrors) && defaults.httpErrors),
         ...('httpErrors' in target && isAnyObject(target.httpErrors) && target.httpErrors)
       },
-      handler: {
-        sourceFile: handler.file,
-        functionName: handler.name,
-        module: handler.module,
-        dependencies
-      },
+      handlers: [
+        {
+          sourceFile: handler.file,
+          functionName: handler.name,
+          module: handler.module,
+          dependencies
+        }
+      ],
       middlewares: allMiddlewares.map((middleware) => ({
         functionName: middleware.name,
         sourceFile: middleware.file,

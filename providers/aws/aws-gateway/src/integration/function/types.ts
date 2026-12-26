@@ -16,11 +16,10 @@ export type IntegrationEntrypoint = IntegrationFunction & {
 
 export type IntegrationFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   type: IntegrationFunctionType;
-  handler: IntegrationEntrypoint;
-  additionalHandlers?: IntegrationEntrypoint[];
+  handlers: [IntegrationEntrypoint, ...IntegrationEntrypoint[]];
   middlewares?: IntegrationFunction[];
   listener?: IntegrationFunction;
   preferences?: HttpPreferences;

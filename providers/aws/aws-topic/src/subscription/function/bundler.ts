@@ -1,5 +1,5 @@
 import type { EntryState } from '@ez4/state';
-import type { SubscriptionFunctionParameters } from './types';
+import type { SubscriptionEntrypoint, SubscriptionFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
@@ -28,14 +28,23 @@ export const bundleSubscriptionFunction = (exportName: string, parameters: Subsc
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const handlers: [SubscriptionEntrypoint] = [handler];
+
+  const projectVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_SCHEMA: eventSchema ? JSON.stringify(eventSchema) : 'undefined'
+  };
 
   return getFunctionBundle(MappingServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(),
+    bundleFile: handler.sourceFile,
     resourceName: functionName,
     filePrefix: 'sns',
     workspacePath,
@@ -43,14 +52,12 @@ export const bundleSubscriptionFunction = (exportName: string, parameters: Subsc
     exportName,
     projectPrefix,
     projectBranch,
+    projectVersion,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_SCHEMA: eventSchema ? JSON.stringify(eventSchema) : 'undefined'
-    },
-    handler,
-    listener,
+    define,
+    handlers,
     middlewares,
+    listener,
     debug
   });
 };
