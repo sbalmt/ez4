@@ -1,32 +1,31 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-authorizer.ts",
     "context": {},
+    "labels": {
+      "description": "Service for testing route authorizers."
+    },
+    "file": "test/http/input/output-authorizer.ts",
     "variables": {},
     "services": {
       "selfClient": {
         "reference": "TestService"
       }
     },
-    "description": "Service for testing route authorizers.",
     "routes": [
       {
         "path": "ANY /test-route-a",
-        "preferences": {
-          "namingStyle": "kebab"
-        },
         "authorizer": {
           "name": "testQueryAuthorizer",
           "file": "test/http/input/output-authorizer.ts",
@@ -37,25 +36,25 @@
           "request": {
             "query": {
               "type": "object",
-              "description": "Authorizer query strings.",
-              "identity": 1,
               "properties": {
                 "apiKey": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Authorizer query strings."
             }
           },
           "response": {
             "identity": {
               "type": "object",
-              "description": "Authorization identity.",
-              "identity": 1,
               "properties": {
                 "id": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Authorization identity."
             }
           }
         },
@@ -69,18 +68,21 @@
           "request": {
             "identity": {
               "type": "object",
-              "description": "Authorization identity.",
-              "identity": 1,
               "properties": {
                 "id": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Authorization identity."
             }
           },
           "response": {
             "status": 204
           }
+        },
+        "preferences": {
+          "namingStyle": "kebab"
         }
       },
       {
@@ -88,45 +90,45 @@
         "authorizer": {
           "name": "testHeaderAuthorizer",
           "file": "test/http/input/output-authorizer.ts",
-          "isolated": true,
           "position": [
             75,
             1
           ],
-          "provider": {
-            "name": "TestAuthProvider",
-            "file": "test/http/input/output-authorizer.ts",
-            "services": {
-              "selfClient": {
-                "reference": "TestService"
-              }
-            },
-            "variables": {
-              "TEST_VAR": "test-literal-value"
-            }
-          },
           "request": {
             "headers": {
               "type": "object",
-              "description": "Authorizer headers.",
-              "identity": 1,
               "properties": {
                 "x-api-key": {
                   "type": "string"
                 }
+              },
+              "identity": 1,
+              "description": "Authorizer headers."
+            }
+          },
+          "provider": {
+            "name": "TestAuthProvider",
+            "file": "test/http/input/output-authorizer.ts",
+            "variables": {
+              "TEST_VAR": "test-literal-value"
+            },
+            "services": {
+              "selfClient": {
+                "reference": "TestService"
               }
             }
           },
+          "isolated": true,
           "response": {
             "identity": {
               "type": "object",
-              "description": "Authorization identity.",
-              "identity": 1,
               "properties": {
                 "id": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Authorization identity."
             }
           }
         },
@@ -140,13 +142,13 @@
           "request": {
             "identity": {
               "type": "object",
-              "description": "Authorization identity.",
-              "identity": 1,
               "properties": {
                 "id": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Authorization identity."
             }
           },
           "response": {

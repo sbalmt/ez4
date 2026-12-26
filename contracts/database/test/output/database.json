@@ -12,9 +12,11 @@
   "TestDatabase1": {
     "type": "@ez4/database",
     "name": "TestDatabase1",
-    "file": "test/input/output-database.ts",
-    "description": "Test database 1.",
     "context": {},
+    "labels": {
+      "description": "Test database 1."
+    },
+    "file": "test/input/output-database.ts",
     "variables": {},
     "services": {
       "testClient": {
@@ -28,8 +30,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "unsupported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -38,8 +40,9 @@
   "TestDatabase2": {
     "type": "@ez4/database",
     "name": "TestDatabase2",
-    "file": "test/input/output-database.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-database.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -52,8 +55,8 @@
       "undefinedMode": "supported",
       "paginationMode": "cursor",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "unsupported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -62,8 +65,9 @@
   "TestDatabase3": {
     "type": "@ez4/database",
     "name": "TestDatabase3",
-    "file": "test/input/output-database.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-database.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -73,8 +77,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "index",
       "streamMode": "unsupported",
+      "orderMode": "index",
       "lockMode": "unsupported",
       "name": "test"
     },

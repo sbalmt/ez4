@@ -52,7 +52,6 @@
     "type": "@ez4/import:topic",
     "name": "TestImport1Topic",
     "file": "test/input/output-import.ts",
-    "description": "Import topic assigning handler.",
     "project": "name from project in ez4.project.js",
     "reference": "TestUnorderedTopic",
     "context": {},
@@ -86,13 +85,15 @@
           "type": "string"
         }
       }
+    },
+    "labels": {
+      "description": "Import topic assigning handler."
     }
   },
   "TestImport2Topic": {
     "type": "@ez4/import:topic",
     "name": "TestImport2Topic",
     "file": "test/input/output-import.ts",
-    "description": "Import topic with no assigned handler.",
     "project": "name from project in ez4.project.js",
     "reference": "TestOrderedTopic",
     "subscriptions": [],
@@ -117,6 +118,9 @@
           "type": "string"
         }
       }
+    },
+    "labels": {
+      "description": "Import topic with no assigned handler."
     }
   }
 }

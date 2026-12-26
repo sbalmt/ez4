@@ -12,8 +12,9 @@
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-relations.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-relations.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -23,8 +24,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -55,20 +56,20 @@
         },
         "relations": [
           {
-            "sourceColumn": "id_b",
-            "sourceIndex": "primary",
             "sourceTable": "tableB",
+            "sourceColumn": "id_b",
             "targetColumn": "relation_1_id",
-            "targetIndex": "secondary",
-            "targetAlias": "relation_1"
+            "targetAlias": "relation_1",
+            "sourceIndex": "primary",
+            "targetIndex": "secondary"
           },
           {
-            "sourceColumn": "unique_2_id",
-            "sourceIndex": "unique",
             "sourceTable": "tableC",
+            "sourceColumn": "unique_2_id",
             "targetColumn": "relation_2_id",
-            "targetIndex": "secondary",
-            "targetAlias": "relation_2"
+            "targetAlias": "relation_2",
+            "sourceIndex": "unique",
+            "targetIndex": "secondary"
           }
         ],
         "indexes": [
@@ -111,20 +112,20 @@
         },
         "relations": [
           {
-            "sourceColumn": "relation_1_id",
-            "sourceIndex": "secondary",
             "sourceTable": "tableA",
+            "sourceColumn": "relation_1_id",
             "targetColumn": "id_b",
-            "targetIndex": "primary",
-            "targetAlias": "relations"
+            "targetAlias": "relations",
+            "sourceIndex": "secondary",
+            "targetIndex": "primary"
           },
           {
-            "sourceColumn": "unique_1_id",
-            "sourceIndex": "unique",
             "sourceTable": "tableC",
+            "sourceColumn": "unique_1_id",
             "targetColumn": "id_b",
-            "targetIndex": "primary",
-            "targetAlias": "relation"
+            "targetAlias": "relation",
+            "sourceIndex": "unique",
+            "targetIndex": "primary"
           }
         ],
         "indexes": [
@@ -163,20 +164,20 @@
         },
         "relations": [
           {
-            "sourceColumn": "id_b",
-            "sourceIndex": "primary",
             "sourceTable": "tableB",
+            "sourceColumn": "id_b",
             "targetColumn": "unique_1_id",
-            "targetIndex": "unique",
-            "targetAlias": "relation"
+            "targetAlias": "relation",
+            "sourceIndex": "primary",
+            "targetIndex": "unique"
           },
           {
-            "sourceColumn": "relation_2_id",
-            "sourceIndex": "secondary",
             "sourceTable": "tableA",
+            "sourceColumn": "relation_2_id",
             "targetColumn": "unique_2_id",
-            "targetIndex": "unique",
-            "targetAlias": "relations"
+            "targetAlias": "relations",
+            "sourceIndex": "secondary",
+            "targetIndex": "unique"
           }
         ],
         "indexes": [

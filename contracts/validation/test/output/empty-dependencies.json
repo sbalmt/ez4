@@ -13,6 +13,7 @@
     "type": "@ez4/validation",
     "name": "TestValidation",
     "context": {},
+    "labels": {},
     "file": "test/input/output-empty-dependencies.ts",
     "variables": {},
     "services": {

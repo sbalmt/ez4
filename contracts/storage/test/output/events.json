@@ -12,8 +12,9 @@
   "TestStorage": {
     "type": "@ez4/bucket",
     "name": "TestStorage",
-    "file": "test/input/output-events.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-events.ts",
     "variables": {},
     "services": {
       "selfClient": {
@@ -23,41 +24,45 @@
     "events": [
       {
         "path": "uploads/",
-        "triggers": [
-          "create"
-        ],
         "handler": {
-          "description": "Test storage event.",
           "name": "eventHandler",
           "file": "test/input/output-events.ts",
           "position": [
             36,
             1
-          ]
+          ],
+          "labels": {
+            "description": "Test storage event."
+          }
         },
         "files": [
           "path/to/file-a.txt",
           "path/to/file-b.json"
+        ],
+        "triggers": [
+          "create"
         ]
       },
       {
         "path": "others/",
-        "runtime": "node24",
-        "architecture": "arm",
-        "logLevel": "warning",
-        "logRetention": 14,
-        "memory": 128,
-        "timeout": 5,
-        "debug": true,
         "handler": {
-          "description": "Test storage event.",
           "name": "eventHandler",
           "file": "test/input/output-events.ts",
           "position": [
             36,
             1
-          ]
-        }
+          ],
+          "labels": {
+            "description": "Test storage event."
+          }
+        },
+        "architecture": "arm",
+        "runtime": "node24",
+        "logLevel": "warning",
+        "logRetention": 14,
+        "memory": 128,
+        "timeout": 5,
+        "debug": true
       }
     ]
   }

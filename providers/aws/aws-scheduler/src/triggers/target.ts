@@ -62,7 +62,7 @@ export const prepareScheduleTarget = (state: EntryStates, service: CronService, 
 
   handlerState = createTargetFunction(state, context.role, logGroupState, {
     functionName: targetName,
-    description: handler.summary ?? handler.description,
+    description: handler.labels?.summary ?? handler.labels?.description,
     eventSchema: service.schema,
     variables: [options.variables, service.variables, variables],
     workspacePath: options.workspacePath,

@@ -1,5 +1,5 @@
 import type { ArraySchema, NamingStyle, ObjectSchema, ScalarSchema, UnionSchema } from '@ez4/schema';
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { AuthHandler } from '../auth/types';
@@ -84,10 +84,9 @@ export const isWsService = (service: ServiceMetadata): service is WsService => {
   return service.type === WsServiceType;
 };
 
-export const createWsService = (name: string, file?: string, description?: string) => {
+export const createWsService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<WsService>(WsServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<WsService>(WsServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

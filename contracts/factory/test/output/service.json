@@ -1,20 +1,22 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestServiceAFactory": {
     "type": "@ez4/factory",
     "name": "TestServiceAFactory",
-    "file": "test/input/output-service.ts",
-    "description": "Test service factory.",
     "context": {},
+    "labels": {
+      "description": "Test service factory."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {
       "TEST_VAR": "test-var"
     },
@@ -38,8 +40,9 @@
   "TestServiceBFactory": {
     "type": "@ez4/factory",
     "name": "TestServiceBFactory",
-    "file": "test/input/output-service.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-service.ts",
     "variables": {},
     "services": {
       "serviceA": {

@@ -1,4 +1,7 @@
-import { createServiceMetadata, type ServiceMetadata } from '@ez4/project/library';
+import type { DeclarationLabels } from '@ez4/common/library';
+import type { ServiceMetadata } from '@ez4/project/library';
+
+import { createServiceMetadata } from '@ez4/project/library';
 
 export const ServiceType = '@ez4/cdn';
 
@@ -8,7 +11,7 @@ export type CdnService = ServiceMetadata & {
   file?: string;
   aliases: string[];
   certificate?: CdnCertificate;
-  description?: string;
+  labels?: DeclarationLabels;
   defaultOrigin: CdnOrigin;
   defaultIndex?: string;
   origins?: CdnOrigin[];
@@ -77,10 +80,9 @@ export const isCdnService = (service: ServiceMetadata): service is CdnService =>
   return service.type === ServiceType;
 };
 
-export const createCdnService = (name: string, file?: string, description?: string) => {
+export const createCdnService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<CdnService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<CdnService>(ServiceType, name, labels),
     ...(file && { file })
   };
 };

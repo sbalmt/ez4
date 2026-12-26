@@ -2,10 +2,10 @@ import type { AllType, EnumMember, TypeEnum } from '@ez4/reflection';
 import type { EnumSchema, EnumSchemaOption } from '../types/type-enum';
 import type { SchemaDefinitions } from '../types/common';
 
+import { getDeclarationLabels } from '@ez4/common/library';
 import { isTypeEnum } from '@ez4/reflection';
 
 import { SchemaType } from '../types/common';
-import { getDeclarationDescription } from '@ez4/common/library';
 
 export type RichTypeEnum = TypeEnum & {
   definitions?: SchemaDefinitions;
@@ -48,7 +48,7 @@ const getAnySchemaFromMembers = (members: EnumMember[]) => {
   const options: EnumSchemaOption[] = [];
 
   for (const member of members) {
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     options.push({
       value: member.value,

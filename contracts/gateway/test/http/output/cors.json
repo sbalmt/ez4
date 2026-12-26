@@ -1,19 +1,19 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-cors.ts",
     "context": {},
+    "file": "test/http/input/output-cors.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -33,7 +33,6 @@
       },
       {
         "path": "PATCH /test-route-2",
-        "cors": true,
         "handler": {
           "name": "testRoute",
           "file": "test/http/input/output-cors.ts",
@@ -44,7 +43,8 @@
           "response": {
             "status": 204
           }
-        }
+        },
+        "cors": true
       }
     ],
     "cors": {

@@ -20,7 +20,6 @@
         "reference": "TestQueue"
       }
     },
-    "description": "Queue to test subscriptions.",
     "schema": {
       "type": "object",
       "identity": 1,
@@ -76,6 +75,9 @@
           ]
         }
       }
-    ]
+    ],
+    "labels": {
+      "description": "Queue to test subscriptions."
+    }
   }
 }

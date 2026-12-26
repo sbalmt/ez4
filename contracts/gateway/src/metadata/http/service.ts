@@ -9,8 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
-  getDeclarationSummary,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyString,
   hasHeritageType
@@ -46,14 +45,8 @@ export const getHttpServicesMetadata = (reflection: ReflectionTypes, workspacePa
 
     const { file: fileName } = declaration;
 
+    const service = createHttpService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['routes']);
-
-    const service = createHttpService(
-      declaration.name,
-      fileName,
-      getDeclarationDescription(declaration),
-      getDeclarationSummary(declaration)
-    );
 
     for (const member of getModelMembers(declaration)) {
       if (!isModelProperty(member) || member.inherited) {

@@ -2,16 +2,17 @@ import type { TypeCallback, TypeFunction, TypeParameter } from '@ez4/reflection'
 import type { AnyObject } from '@ez4/utils';
 
 import { isObjectWith } from '@ez4/utils';
+import { isEmptyObject } from '@ez4/utils';
 
-import { getDeclarationDescription, getDeclarationSummary } from './declaration';
+import { getDeclarationLabels } from './declaration';
+import type { DeclarationLabels } from './declaration';
 
 export type FunctionSignature = {
   name: string;
   file: string;
   position: [number, number];
   references?: string[];
-  description?: string;
-  summary?: string;
+  labels?: DeclarationLabels;
   module?: string;
 };
 
@@ -22,15 +23,13 @@ export const isFunctionSignature = (type: AnyObject): type is FunctionSignature 
 export const getFunctionSignature = (type: TypeCallback | TypeFunction) => {
   const { name, file, position, module } = type;
 
-  const description = getDeclarationDescription(type);
-  const summary = getDeclarationSummary(type);
+  const labels = getDeclarationLabels(type);
 
   const metadata = {
     ...(name && { name }),
     ...(file && { file }),
     ...(position && { position: [position.line, position.character] }),
-    ...(description && { description }),
-    ...(summary && { summary }),
+    ...(!isEmptyObject(labels) && { labels }),
     ...(module && { module })
   };
 

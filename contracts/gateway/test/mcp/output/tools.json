@@ -29,8 +29,10 @@
                 47,
                 1
               ],
-              "description": "Add two numbers.",
-              "summary": "Add Numbers",
+              "labels": {
+                "summary": "Add Numbers",
+                "description": "Add two numbers."
+              },
               "request": {
                 "arguments": {
                   "type": "object",
@@ -56,8 +58,10 @@
                 61,
                 1
               ],
-              "description": "Echo a message.",
-              "summary": "Echo Message",
+              "labels": {
+                "summary": "Echo Message",
+                "description": "Echo a message."
+              },
               "request": {
                 "arguments": {
                   "type": "object",

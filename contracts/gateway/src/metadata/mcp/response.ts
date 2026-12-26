@@ -8,7 +8,7 @@ import { isObjectSchema } from '@ez4/schema';
 
 import {
   InvalidServicePropertyError,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getObjectMembers,
   getReferenceType,
@@ -69,7 +69,7 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

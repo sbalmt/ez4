@@ -12,8 +12,9 @@
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-schema.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-schema.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -23,8 +24,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -33,7 +34,6 @@
         "name": "inlineTestTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "inline_1": {
               "type": "string"
@@ -44,7 +44,8 @@
             "inline_3": {
               "type": "number"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": []
       },
@@ -52,7 +53,6 @@
         "name": "testTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "literal_1": {
               "type": "string"
@@ -90,8 +90,8 @@
             },
             "nullish_1": {
               "type": "string",
-              "optional": true,
-              "nullable": true
+              "nullable": true,
+              "optional": true
             },
             "nullish_2": {
               "type": "number",
@@ -99,17 +99,15 @@
             },
             "json_1": {
               "type": "object",
-              "identity": 2,
               "properties": {
                 "nested_1": {
                   "type": "boolean"
                 }
-              }
+              },
+              "identity": 2
             },
             "json_2": {
               "type": "object",
-              "identity": 3,
-              "properties": {},
               "additional": {
                 "property": {
                   "type": "string"
@@ -117,9 +115,12 @@
                 "value": {
                   "type": "number"
                 }
-              }
+              },
+              "properties": {},
+              "identity": 3
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": []
       }

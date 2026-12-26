@@ -12,8 +12,9 @@
   "TestServiceFactory": {
     "type": "@ez4/factory",
     "name": "TestServiceFactory",
-    "file": "test/input/output-empty-dependencies.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-empty-dependencies.ts",
     "variables": {},
     "services": {
       "selfFactory": {

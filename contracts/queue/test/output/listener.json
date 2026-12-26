@@ -16,7 +16,6 @@
     "context": {},
     "variables": {},
     "services": {},
-    "description": "Queue to test subscription listener.",
     "schema": {
       "type": "object",
       "identity": 1,
@@ -45,6 +44,9 @@
           ]
         }
       }
-    ]
+    ],
+    "labels": {
+      "description": "Queue to test subscription listener."
+    }
   }
 }

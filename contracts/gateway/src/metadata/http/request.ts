@@ -7,7 +7,7 @@ import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } fr
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getObjectMembers,
   getModelMembers,
   getReferenceType,
@@ -80,7 +80,7 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

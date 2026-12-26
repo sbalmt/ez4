@@ -12,8 +12,9 @@
   "TestScheduler": {
     "type": "@ez4/cron",
     "name": "TestScheduler",
-    "file": "test/input/output-vpc.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-vpc.ts",
     "variables": {},
     "services": {},
     "schema": {

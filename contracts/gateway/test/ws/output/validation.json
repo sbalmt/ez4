@@ -1,19 +1,20 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestValidationA": {
     "type": "@ez4/validation",
     "name": "TestValidationA",
-    "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
+    "file": "test/common/validations.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -31,8 +32,9 @@
   "TestValidationB": {
     "type": "@ez4/validation",
     "name": "TestValidationB",
-    "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
+    "file": "test/common/validations.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -50,8 +52,9 @@
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-validation.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-validation.ts",
     "variables": {},
     "services": {
       "@TestValidationA": {
@@ -77,8 +80,6 @@
         "request": {
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -90,12 +91,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "parameters": {
             "type": "object",
-            "description": "Path parameters.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -107,12 +108,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Path parameters."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -124,7 +125,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         },
         "response": {
@@ -150,8 +153,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -163,12 +164,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -180,12 +181,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -197,7 +198,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         }
       }
@@ -213,8 +216,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -226,12 +227,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -243,12 +244,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -260,7 +261,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         }
       }
@@ -276,8 +279,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -289,12 +290,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "body": {
             "type": "object",
-            "description": "Body payload.",
-            "identity": 1,
             "properties": {
               "yay": {
                 "type": "string",
@@ -306,7 +307,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Body payload."
           }
         }
       }

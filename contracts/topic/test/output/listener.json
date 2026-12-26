@@ -16,7 +16,6 @@
     "context": {},
     "variables": {},
     "services": {},
-    "description": "Topic to test subscription listener.",
     "schema": {
       "type": "object",
       "identity": 1,
@@ -46,6 +45,9 @@
           ]
         }
       }
-    ]
+    ],
+    "labels": {
+      "description": "Topic to test subscription listener."
+    }
   }
 }

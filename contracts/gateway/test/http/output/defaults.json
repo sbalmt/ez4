@@ -1,26 +1,23 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-defaults.ts",
     "context": {},
+    "file": "test/http/input/output-defaults.ts",
     "variables": {},
     "services": {},
     "routes": [],
     "defaults": {
-      "runtime": "node22",
-      "architecture": "x86",
-      "debug": true,
       "listener": {
         "name": "testListener",
         "file": "test/http/input/output-defaults.ts",
@@ -29,17 +26,20 @@
           1
         ]
       },
-      "httpErrors": {
-        "CustomError": 400
-      },
       "files": [
         "path/to/file-a.txt",
         "path/to/file-b.json"
       ],
+      "architecture": "x86",
+      "runtime": "node22",
       "logLevel": "error",
       "logRetention": 14,
       "timeout": 15,
-      "memory": 192
+      "memory": 192,
+      "debug": true,
+      "httpErrors": {
+        "CustomError": 400
+      }
     }
   }
 }

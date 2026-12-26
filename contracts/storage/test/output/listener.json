@@ -12,26 +12,27 @@
   "TestStorage": {
     "type": "@ez4/bucket",
     "name": "TestStorage",
-    "file": "test/input/output-listener.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-listener.ts",
     "variables": {},
     "services": {},
     "events": [
       {
         "path": "*",
-        "listener": {
-          "name": "eventListener",
-          "file": "test/input/output-listener.ts",
-          "position": [
-            13,
-            1
-          ]
-        },
         "handler": {
           "name": "eventHandler",
           "file": "test/input/output-listener.ts",
           "position": [
             17,
+            1
+          ]
+        },
+        "listener": {
+          "name": "eventListener",
+          "file": "test/input/output-listener.ts",
+          "position": [
+            13,
             1
           ]
         }

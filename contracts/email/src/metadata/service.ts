@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyString,
   hasHeritageType
@@ -38,7 +38,7 @@ export const getEmailServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
     const { file: fileName } = declaration;
 
-    const service = createEmailService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createEmailService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['domain']);
 
     for (const member of getModelMembers(declaration)) {

@@ -61,7 +61,6 @@
     "type": "@ez4/import:queue",
     "name": "TestImport1Queue",
     "file": "test/input/output-import.ts",
-    "description": "Import queue assigning handler.",
     "project": "name from project in ez4.project.js",
     "reference": "TestUnorderedQueue",
     "context": {},
@@ -98,13 +97,15 @@
           ]
         }
       }
-    ]
+    ],
+    "labels": {
+      "description": "Import queue assigning handler."
+    }
   },
   "TestImport2Queue": {
     "type": "@ez4/import:queue",
     "name": "TestImport2Queue",
     "file": "test/input/output-import.ts",
-    "description": "Import queue with no assigned handler.",
     "project": "name from project in ez4.project.js",
     "reference": "TestOrderedQueue",
     "context": {},
@@ -129,6 +130,9 @@
         }
       }
     },
-    "subscriptions": []
+    "subscriptions": [],
+    "labels": {
+      "description": "Import queue with no assigned handler."
+    }
   }
 }

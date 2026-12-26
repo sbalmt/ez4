@@ -1,25 +1,26 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-query.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-query.ts",
     "variables": {},
     "services": {},
     "schema": {
       "type": "object",
-      "identity": 1,
-      "properties": {}
+      "properties": {},
+      "identity": 1
     },
     "connect": {
       "handler": {
@@ -32,13 +33,13 @@
         "request": {
           "query": {
             "type": "object",
-            "description": "Connect query strings.",
-            "identity": 1,
             "properties": {
               "secret": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Connect query strings."
           }
         }
       }

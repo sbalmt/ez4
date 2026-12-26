@@ -5,7 +5,7 @@ import type { VaultService } from './types';
 import {
   DuplicateServiceError,
   InvalidServicePropertyError,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getServiceTags,
   hasHeritageType,
@@ -37,7 +37,7 @@ export const getVaultServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
     const { file: fileName } = declaration;
 
-    const service = createVaultService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createVaultService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['secrets']);
 
     for (const member of getModelMembers(declaration)) {

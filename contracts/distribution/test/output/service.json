@@ -2,16 +2,11 @@
   "TestCdn": {
     "type": "@ez4/cdn",
     "name": "TestCdn",
-    "file": "test/input/output-service.ts",
     "context": {},
-    "description": "Test distribution service.",
-    "disabled": true,
-    "defaultIndex": "index.html",
-    "defaultOrigin": {
-      "type": "bucket",
-      "bucket": "TestBucket",
-      "location": "/site"
+    "labels": {
+      "description": "Test distribution service."
     },
+    "file": "test/input/output-service.ts",
     "aliases": [
       "test-1.ez4.dev",
       "test-2.ez4.dev"
@@ -19,13 +14,18 @@
     "certificate": {
       "domain": "ez4.dev"
     },
+    "defaultIndex": "index.html",
+    "defaultOrigin": {
+      "bucket": "TestBucket",
+      "type": "bucket",
+      "location": "/site"
+    },
     "origins": [
       {
+        "domain": "ez4.default",
         "type": "regular",
         "path": "default/regular/*",
-        "domain": "ez4.default",
         "cache": {
-          "name": "TestCache",
           "ttl": 300,
           "minTTL": 1,
           "maxTTL": 3600,
@@ -41,33 +41,33 @@
           "queries": [
             "query1",
             "query2"
-          ]
+          ],
+          "name": "TestCache"
         }
       },
       {
-        "type": "bucket",
         "bucket": "TestBucket",
+        "type": "bucket",
         "path": "default/bucket/*"
       },
       {
+        "domain": "ez4.additional",
         "type": "regular",
         "path": "regular/*",
-        "domain": "ez4.additional",
         "location": "internal",
         "protocol": "http",
-        "port": 8080,
         "headers": {
           "authorization": "Bearer test-token",
           "x-api-key": "test-env-var-value"
-        }
+        },
+        "port": 8080
       },
       {
-        "type": "bucket",
         "bucket": "TestBucket",
+        "type": "bucket",
         "location": "internal",
         "path": "bucket/*",
         "cache": {
-          "name": "TestCache",
           "ttl": 300,
           "minTTL": 1,
           "maxTTL": 3600,
@@ -83,24 +83,26 @@
           "queries": [
             "query1",
             "query2"
-          ]
+          ],
+          "name": "TestCache"
         }
       },
       {
-        "type": "regular",
         "domain": "test-env-var-value",
+        "type": "regular",
         "path": "inline/*"
       }
     ],
     "fallbacks": [
       {
-        "code": 404,
         "location": "/index.html",
+        "code": 404,
         "ttl": 3600
       }
     ],
     "invalidations": [
       "/path2/*"
-    ]
+    ],
+    "disabled": true
   }
 }

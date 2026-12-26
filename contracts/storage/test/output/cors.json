@@ -12,8 +12,9 @@
   "TestStorage": {
     "type": "@ez4/bucket",
     "name": "TestStorage",
-    "file": "test/input/output-cors.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-cors.ts",
     "variables": {},
     "services": {},
     "cors": {

@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { ObjectSchema, UnionSchema } from '@ez4/schema';
@@ -14,7 +14,7 @@ export type TopicService = Omit<ServiceMetadata, 'variables' | 'services'> &
     type: typeof ServiceType;
     name: string;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     schema: TopicEventSchema;
     subscriptions: TopicSubscription[];
     fifoMode?: TopicFifoMode;
@@ -28,7 +28,7 @@ export type TopicImport = Omit<ServiceMetadata, 'variables' | 'services'> &
     file?: string;
     reference: string;
     project: string;
-    description?: string;
+    labels?: DeclarationLabels;
     schema: TopicEventSchema;
     subscriptions: TopicSubscription[];
     fifoMode?: TopicFifoMode;
@@ -76,10 +76,9 @@ export const isTopicService = (service: ServiceMetadata): service is TopicServic
   return service.type === ServiceType;
 };
 
-export const createTopicService = (name: string, file?: string, description?: string) => {
+export const createTopicService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<TopicService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<TopicService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}
@@ -90,10 +89,9 @@ export const isTopicImport = (service: ServiceMetadata): service is TopicImport 
   return service.type === ImportType;
 };
 
-export const createTopicImport = (name: string, file?: string, description?: string) => {
+export const createTopicImport = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<TopicImport>(ImportType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<TopicImport>(ImportType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

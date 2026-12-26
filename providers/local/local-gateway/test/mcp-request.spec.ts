@@ -13,7 +13,9 @@ const service = {
   type: '@ez4/http',
   name: 'TestMcpService',
   displayName: 'Test MCP Service',
-  summary: 'Use the available MCP tools.',
+  labels: {
+    summary: 'Use the available MCP tools.'
+  },
   description: 'Test MCP instructions.',
   context: {},
   file: 'test.ts',
@@ -33,8 +35,10 @@ const tool = {
     name: 'add',
     file: 'test.ts',
     position: [1, 1],
-    summary: 'Add',
-    description: 'Adds a value.',
+    labels: {
+      summary: 'Add',
+      description: 'Adds a value.'
+    },
     request: {
       arguments: {
         type: SchemaType.Object,

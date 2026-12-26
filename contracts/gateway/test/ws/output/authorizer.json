@@ -1,19 +1,20 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-authorizer.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-authorizer.ts",
     "variables": {},
     "services": {
       "selfClient": {
@@ -22,8 +23,8 @@
     },
     "schema": {
       "type": "object",
-      "identity": 1,
-      "properties": {}
+      "properties": {},
+      "identity": 1
     },
     "connect": {
       "handler": {
@@ -36,58 +37,58 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       },
       "authorizer": {
         "name": "authorizerHandler",
         "file": "test/ws/input/output-authorizer.ts",
-        "isolated": true,
         "position": [
           49,
           1
         ],
-        "provider": {
-          "name": "AuthorizerProvider",
-          "file": "test/ws/input/output-authorizer.ts",
-          "services": {
-            "selfClient": {
-              "reference": "TestService"
-            }
-          },
-          "variables": {
-            "TEST_VAR": "test-literal-value"
-          }
-        },
         "request": {
           "query": {
             "type": "object",
-            "description": "Authorizer query strings.",
-            "identity": 1,
             "properties": {
               "apiKey": {
                 "type": "string"
               }
+            },
+            "identity": 1,
+            "description": "Authorizer query strings."
+          }
+        },
+        "provider": {
+          "name": "AuthorizerProvider",
+          "file": "test/ws/input/output-authorizer.ts",
+          "variables": {
+            "TEST_VAR": "test-literal-value"
+          },
+          "services": {
+            "selfClient": {
+              "reference": "TestService"
             }
           }
         },
+        "isolated": true,
         "response": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       }
@@ -103,13 +104,13 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       }
@@ -125,9 +126,9 @@
         "request": {
           "body": {
             "type": "object",
-            "description": "JSON payload.",
+            "properties": {},
             "identity": 1,
-            "properties": {}
+            "description": "JSON payload."
           }
         }
       }

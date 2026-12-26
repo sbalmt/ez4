@@ -20,7 +20,6 @@
         "reference": "TestTopic"
       }
     },
-    "description": "Topic to test subscriptions.",
     "schema": {
       "type": "object",
       "identity": 1,
@@ -75,7 +74,10 @@
         "type": "queue",
         "service": "TestUnorderedQueue"
       }
-    ]
+    ],
+    "labels": {
+      "description": "Topic to test subscriptions."
+    }
   },
   "TestOrderedQueue": {
     "type": "@ez4/queue",

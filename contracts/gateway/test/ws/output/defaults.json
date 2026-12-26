@@ -1,30 +1,23 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-defaults.ts",
-    "displayName": "Test Service",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-defaults.ts",
     "variables": {},
     "services": {},
     "defaults": {
-      "runtime": "node24",
-      "architecture": "arm",
-      "logLevel": "warning",
-      "logRetention": 14,
-      "timeout": 15,
-      "memory": 192,
-      "debug": true,
       "listener": {
         "name": "testListener",
         "file": "test/ws/input/output-defaults.ts",
@@ -37,14 +30,22 @@
         "path/to/file-a.txt",
         "path/to/file-b.json"
       ],
+      "architecture": "arm",
+      "runtime": "node24",
+      "logLevel": "warning",
+      "logRetention": 14,
+      "timeout": 15,
+      "memory": 192,
+      "debug": true,
       "preferences": {
         "namingStyle": "camel"
       }
     },
+    "displayName": "Test Service",
     "schema": {
       "type": "object",
-      "identity": 1,
-      "properties": {}
+      "properties": {},
+      "identity": 1
     },
     "connect": {
       "handler": {

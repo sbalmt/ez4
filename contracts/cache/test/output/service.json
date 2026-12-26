@@ -1,22 +1,24 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestCache": {
     "type": "@ez4/cache",
     "name": "TestCache",
-    "file": "test/input/output-service.ts",
     "context": {},
+    "labels": {
+      "description": "Test cache service."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {},
     "services": {},
-    "description": "Test cache service.",
     "engine": {
       "name": "test"
     }

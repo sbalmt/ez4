@@ -23,7 +23,7 @@ export namespace HttpManifest {
 
     return {
       actions: getHttpRoutes(routes).map(({ path, handler, authorizer, preferences }) => {
-        const { description, provider, request, response } = handler;
+        const { labels, provider, request, response } = handler;
 
         const namingStyle = preferences?.namingStyle ?? defaultNamingStyle;
 
@@ -40,10 +40,10 @@ export namespace HttpManifest {
 
         return {
           path: endpoint,
-          type: METHOD_ACTION_TYPES[method] ?? ManifestActionType.None,
-          group: provider?.name,
           name: handler.name,
-          description,
+          type: METHOD_ACTION_TYPES[method] ?? ManifestActionType.None,
+          description: labels?.summary ?? labels?.description,
+          group: provider?.name,
           sources,
           request: {
             identity: request?.identity,

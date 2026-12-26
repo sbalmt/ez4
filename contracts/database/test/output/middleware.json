@@ -13,6 +13,7 @@
     "type": "@ez4/database",
     "name": "TestDatabase",
     "context": {},
+    "labels": {},
     "file": "test/input/output-middleware.ts",
     "variables": {},
     "services": {},

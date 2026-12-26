@@ -12,8 +12,9 @@
   "TestQueue": {
     "type": "@ez4/queue",
     "name": "TestQueue",
-    "file": "test/input/output-tags.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-tags.ts",
     "variables": {},
     "services": {},
     "schema": {

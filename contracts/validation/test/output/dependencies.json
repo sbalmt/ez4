@@ -12,8 +12,9 @@
   "TestValidation": {
     "type": "@ez4/validation",
     "name": "TestValidation",
-    "file": "test/input/output-dependencies.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-dependencies.ts",
     "variables": {},
     "services": {
       "selfOptions": {

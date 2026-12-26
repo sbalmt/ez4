@@ -12,16 +12,17 @@
   "TestValidation": {
     "type": "@ez4/validation",
     "name": "TestValidation",
+    "context": {},
+    "labels": {},
     "file": "test/http/input/output-dependencies.ts",
+    "variables": {},
+    "services": {},
     "schema": {
       "type": "string"
     },
-    "context": {},
-    "variables": {},
-    "services": {},
     "handler": {
-      "file": "test/http/input/output-dependencies.ts",
       "name": "performValidation",
+      "file": "test/http/input/output-dependencies.ts",
       "position": [
         9,
         1
@@ -31,8 +32,8 @@
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-dependencies.ts",
     "context": {},
+    "file": "test/http/input/output-dependencies.ts",
     "variables": {},
     "services": {
       "selfOptions": {
@@ -51,7 +52,6 @@
         "handler": {
           "name": "testRoute",
           "file": "test/http/input/output-dependencies.ts",
-          "isolated": true,
           "position": [
             30,
             1
@@ -80,6 +80,7 @@
               }
             }
           },
+          "isolated": true,
           "response": {
             "status": 204
           }

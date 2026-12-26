@@ -1,25 +1,26 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
     "context": {}
   },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {}
+  },
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-identity.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-identity.ts",
     "variables": {},
     "services": {},
     "schema": {
       "type": "object",
-      "identity": 1,
-      "properties": {}
+      "properties": {},
+      "identity": 1
     },
     "connect": {
       "handler": {
@@ -32,13 +33,13 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       }
@@ -54,13 +55,13 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       }
@@ -76,13 +77,13 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "id": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           }
         }
       }

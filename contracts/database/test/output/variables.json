@@ -12,8 +12,9 @@
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-variables.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-variables.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -30,8 +31,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },

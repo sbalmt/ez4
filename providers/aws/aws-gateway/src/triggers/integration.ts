@@ -46,6 +46,7 @@ export const getIntegrationMcpRequestFunction = (
   }
 
   const defaults = deepMerge(options.defaults ?? {}, service.defaults ?? {});
+
   const {
     runtime = defaults.runtime ?? Defaults.Runtime,
     architecture = defaults.architecture ?? Defaults.Architecture,
@@ -87,16 +88,16 @@ export const getIntegrationMcpRequestFunction = (
       return {
         sourceFile: handler.file,
         functionName: handler.name,
-        module: handler.module,
-        dependencies: context.getDependencyFiles(handler.file)
+        dependencies: context.getDependencyFiles(handler.file),
+        module: handler.module
       };
     };
 
     handlerState = createIntegrationFunction(state, context.role, logGroupState, {
       functionName: integrationName,
-      description: service.description,
-      timeout: Math.max(5, timeout - 1),
+      description: service.labels?.summary ?? service.labels?.description,
       variables: [options.variables, service.variables, target.variables],
+      timeout: Math.max(5, timeout - 1),
       context: service.context,
       dependencies: [gatewayState.entryId],
       workspacePath: options.workspacePath,
@@ -133,13 +134,13 @@ export const getIntegrationMcpRequestFunction = (
       mcpInfo: {
         name: service.name,
         title: service.displayName,
-        description: service.description,
-        instructions: service.summary
+        description: service.labels?.summary ?? service.labels?.description,
+        instructions: service.labels?.instructions
       },
       mcpTools: target.tools.map(({ name, handler }) => ({
         name: name ?? handler.name,
-        title: handler.summary,
-        description: handler.description,
+        title: handler.labels?.title,
+        description: handler.labels?.summary ?? handler.labels?.description,
         arguments: handler.request.arguments,
         identity: handler.request.identity,
         output: handler.response.schema
@@ -164,7 +165,7 @@ export const getIntegrationMcpRequestFunction = (
   return (
     getIntegration(state, gatewayState, handlerState) ??
     createIntegration(state, gatewayState, handlerState, {
-      description: service.description,
+      description: service.labels?.summary ?? service.labels?.description,
       timeout: handlerState.parameters.timeout,
       fromService: integrationName
     })
@@ -254,7 +255,7 @@ const getIntegrationFunction = (
 
     handlerState = createIntegrationFunction(state, context.role, logGroupState, {
       functionName: integrationName,
-      description: handler.summary ?? handler.description,
+      description: handler.labels?.summary ?? handler.labels?.description,
       ...(request && {
         ...('headers' in request && { headersSchema: request.headers }),
         ...('query' in request && { querySchema: request.query }),
@@ -327,7 +328,7 @@ const getIntegrationFunction = (
   return (
     getIntegration(state, gatewayState, handlerState) ??
     createIntegration(state, gatewayState, handlerState, {
-      description: handler.summary ?? handler.description,
+      description: handler.labels?.summary ?? handler.labels?.description,
       timeout: handlerState.parameters.timeout,
       fromService: integrationName
     })

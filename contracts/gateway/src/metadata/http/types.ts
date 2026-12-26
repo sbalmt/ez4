@@ -1,5 +1,5 @@
 import type { ArraySchema, NamingStyle, ObjectSchema, ScalarSchema, UnionSchema } from '@ez4/schema';
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { AuthorizationType } from '../../services/http/authorization';
@@ -9,6 +9,7 @@ import type { McpRoute } from '../mcp/types';
 import type { WebProvider } from '../types';
 
 import { createServiceMetadata } from '@ez4/project/library';
+import { isEmptyObject } from '@ez4/utils';
 
 export const HttpServiceType = '@ez4/http';
 
@@ -23,8 +24,7 @@ export type HttpService = Omit<ServiceMetadata, 'variables' | 'services'> &
     type: typeof HttpServiceType;
     file?: string;
     displayName?: string;
-    description?: string;
-    summary?: string;
+    labels?: DeclarationLabels;
     defaults?: HttpDefaults;
     routes: HttpAnyRoute[];
     cache?: HttpCache;
@@ -137,11 +137,10 @@ export const isHttpService = (service: ServiceMetadata): service is HttpService 
   return service.type === HttpServiceType;
 };
 
-export const createHttpService = (name: string, file?: string, description?: string, summary?: string) => {
+export const createHttpService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
     ...createServiceMetadata<HttpService>(HttpServiceType, name),
-    ...(summary && { summary }),
-    ...(description && { description }),
+    ...(labels && !isEmptyObject(labels) && { labels }),
     ...(file && { file }),
     variables: {},
     services: {}
@@ -152,10 +151,9 @@ export const isHttpImport = (service: ServiceMetadata): service is HttpImport =>
   return service.type === HttpImportType;
 };
 
-export const createHttpImport = (name: string, file?: string, description?: string) => {
+export const createHttpImport = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<HttpImport>(HttpImportType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<HttpImport>(HttpImportType, name, labels),
     ...(file && { file })
   };
 };

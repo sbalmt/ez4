@@ -1,19 +1,19 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-headers.ts",
     "context": {},
+    "file": "test/http/input/output-headers.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -29,13 +29,13 @@
           "request": {
             "headers": {
               "type": "object",
-              "description": "Validated headers.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Validated headers."
             }
           },
           "response": {
@@ -55,13 +55,13 @@
           "request": {
             "headers": {
               "type": "object",
-              "description": "Validated headers.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Validated headers."
             }
           },
           "response": {

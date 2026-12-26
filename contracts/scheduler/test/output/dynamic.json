@@ -12,17 +12,23 @@
   "TestScheduler": {
     "type": "@ez4/cron",
     "name": "TestScheduler",
-    "file": "test/input/output-dynamic.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-dynamic.ts",
     "variables": {},
     "services": {
       "testCron": {
         "reference": "TestScheduler"
       }
     },
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "identity": 1
+    },
     "group": "test-group",
-    "expression": "dynamic",
     "maxRetries": 5,
+    "expression": "dynamic",
     "target": {
       "handler": {
         "name": "targetHandler",
@@ -32,11 +38,6 @@
           1
         ]
       }
-    },
-    "schema": {
-      "type": "object",
-      "identity": 1,
-      "properties": {}
     }
   }
 }

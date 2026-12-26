@@ -12,8 +12,9 @@
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-indexes.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-indexes.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -23,8 +24,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -33,7 +34,6 @@
         "name": "inlineTestTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "foo": {
               "type": "string"
@@ -44,45 +44,46 @@
             "ttl": {
               "type": "number"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": [
           {
-            "type": "primary",
             "name": "foo",
             "columns": [
               "foo"
-            ]
+            ],
+            "type": "primary"
           },
           {
-            "type": "secondary",
             "name": "bar",
             "columns": [
               "bar"
-            ]
+            ],
+            "type": "secondary"
           },
           {
-            "type": "ttl",
             "name": "ttl",
             "columns": [
               "ttl"
-            ]
+            ],
+            "type": "ttl"
           },
           {
-            "type": "primary",
             "name": "foo:ttl",
             "columns": [
               "foo",
               "ttl"
-            ]
+            ],
+            "type": "primary"
           },
           {
-            "type": "secondary",
             "name": "bar:foo",
             "columns": [
               "bar",
               "foo"
-            ]
+            ],
+            "type": "secondary"
           }
         ]
       },
@@ -90,7 +91,6 @@
         "name": "testTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "baz": {
               "type": "string"
@@ -101,45 +101,46 @@
             "ttl": {
               "type": "number"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": [
           {
-            "type": "primary",
             "name": "baz",
             "columns": [
               "baz"
-            ]
+            ],
+            "type": "primary"
           },
           {
-            "type": "secondary",
             "name": "qux",
             "columns": [
               "qux"
-            ]
+            ],
+            "type": "secondary"
           },
           {
-            "type": "ttl",
             "name": "ttl",
             "columns": [
               "ttl"
-            ]
+            ],
+            "type": "ttl"
           },
           {
-            "type": "primary",
             "name": "baz:ttl",
             "columns": [
               "baz",
               "ttl"
-            ]
+            ],
+            "type": "primary"
           },
           {
-            "type": "secondary",
             "name": "qux:baz",
             "columns": [
               "qux",
               "baz"
-            ]
+            ],
+            "type": "secondary"
           }
         ]
       }

@@ -12,8 +12,9 @@
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
-    "file": "test/input/output-tags.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-tags.ts",
     "variables": {},
     "services": {},
     "schema": {

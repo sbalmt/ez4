@@ -1,19 +1,19 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-parameters.ts",
     "context": {},
+    "file": "test/http/input/output-parameters.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -29,8 +29,6 @@
           "request": {
             "parameters": {
               "type": "object",
-              "description": "Validated path parameters.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
@@ -38,7 +36,9 @@
                 "bar": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Validated path parameters."
             }
           },
           "response": {
@@ -58,8 +58,6 @@
           "request": {
             "parameters": {
               "type": "object",
-              "description": "Validated path parameters.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
@@ -67,7 +65,9 @@
                 "bar": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Validated path parameters."
             }
           },
           "response": {

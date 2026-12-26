@@ -77,7 +77,7 @@ export const prepareBucketEvents = (
 
       handlerState = createBucketEventFunction(state, context.role, logGroupState, {
         functionName: eventName,
-        description: handler.summary ?? handler.description,
+        description: handler.labels?.summary ?? handler.labels?.description,
         variables: [options.variables, service.variables, variables],
         dependencies: [bucketState.entryId],
         workspacePath: options.workspacePath,

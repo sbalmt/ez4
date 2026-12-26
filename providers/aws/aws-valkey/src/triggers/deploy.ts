@@ -14,12 +14,10 @@ export const prepareServices = (event: PrepareResourceEvent) => {
     return false;
   }
 
-  const { description } = service;
-
   const cacheState = createCache(state, {
     name: getCacheName(service, options),
-    tags: options.tags,
-    description
+    description: service.labels?.summary ?? service.labels?.description,
+    tags: options.tags
   });
 
   context.setServiceState(service, options, cacheState);

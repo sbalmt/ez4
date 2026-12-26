@@ -93,7 +93,9 @@
     "type": "@ez4/import:http",
     "name": "TestImport",
     "context": {},
-    "description": "Import API gateway.",
+    "labels": {
+      "description": "Import API gateway."
+    },
     "file": "test/http/input/output-import.ts",
     "reference": "TestService",
     "authorization": {

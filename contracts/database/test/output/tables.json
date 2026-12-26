@@ -12,8 +12,9 @@
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-tables.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-tables.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -23,8 +24,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -33,7 +34,6 @@
         "name": "inlineTestTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "id": {
               "type": "string"
@@ -41,7 +41,8 @@
             "foo": {
               "type": "string"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": []
       },
@@ -49,7 +50,6 @@
         "name": "testTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "id": {
               "type": "string"
@@ -57,7 +57,8 @@
             "bar": {
               "type": "string"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": []
       }

@@ -30,6 +30,7 @@ export type ServiceStates = Record<string, EntryState>;
 export type ServiceMetadata = {
   type: string;
   name: string;
+  labels?: Record<string, string>;
   context: Record<string, LinkedContext>;
   options?: LinkedOptions;
   variables?: LinkedVariables;
@@ -52,6 +53,11 @@ export const isServiceMetadata = (value: unknown): value is ServiceMetadata => {
   return isAnyObject(value) && isObjectWith(value, ['type', 'name']);
 };
 
-export const createServiceMetadata = <T extends AnyObject>(type: string, name: string) => {
-  return { type, name, context: {} } as ServiceMetadata & Incomplete<T>;
+export const createServiceMetadata = <T extends AnyObject>(type: string, name: string, labels?: Record<string, string>) => {
+  return {
+    type,
+    name,
+    context: {},
+    ...(labels && { labels })
+  } as ServiceMetadata & Incomplete<T>;
 };

@@ -1,19 +1,19 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-response.ts",
     "context": {},
+    "file": "test/http/input/output-response.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -30,13 +30,13 @@
             "status": 204,
             "body": {
               "type": "object",
-              "description": "JSON response.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON response."
             }
           }
         }
@@ -54,7 +54,6 @@
             "status": 204,
             "body": {
               "type": "union",
-              "description": "Union response.",
               "elements": [
                 {
                   "type": "boolean"
@@ -62,7 +61,8 @@
                 {
                   "type": "string"
                 }
-              ]
+              ],
+              "description": "Union response."
             }
           }
         }
@@ -79,17 +79,14 @@
           "response": {
             "status": 204,
             "body": {
-              "description": "Scalar response.",
-              "type": "number"
+              "type": "number",
+              "description": "Scalar response."
             }
           }
         }
       },
       {
         "path": "ANY /test-route-d",
-        "preferences": {
-          "namingStyle": "snake"
-        },
         "handler": {
           "name": "testRouteD",
           "file": "test/http/input/output-response.ts",
@@ -101,18 +98,21 @@
             "status": 204,
             "body": {
               "type": "object",
-              "description": "JSON response with `NamingStyle` transformation.",
-              "identity": 1,
               "properties": {
-                "barBaz": {
-                  "type": "number"
-                },
                 "fooBar": {
                   "type": "string"
+                },
+                "barBaz": {
+                  "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON response with `NamingStyle` transformation."
             }
           }
+        },
+        "preferences": {
+          "namingStyle": "snake"
         }
       },
       {

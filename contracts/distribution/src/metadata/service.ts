@@ -7,7 +7,7 @@ import {
   InvalidServicePropertyError,
   isExternalDeclaration,
   isClassDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyBoolean,
   getPropertyStringList,
@@ -42,7 +42,7 @@ export const getCdnServicesMetadata = (reflection: ReflectionTypes, workspacePat
 
     const { file: fileName } = declaration;
 
-    const service = createCdnService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createCdnService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['defaultOrigin']);
 
     for (const member of getModelMembers(declaration)) {

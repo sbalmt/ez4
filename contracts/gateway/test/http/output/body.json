@@ -1,19 +1,19 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
     "context": {}
   },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-body.ts",
     "context": {},
+    "file": "test/http/input/output-body.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -49,8 +49,6 @@
           "request": {
             "body": {
               "type": "object",
-              "description": "JSON payload.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
@@ -58,7 +56,9 @@
                 "bar": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON payload."
             }
           },
           "response": {
@@ -78,19 +78,19 @@
           "request": {
             "body": {
               "type": "union",
-              "description": "Optional JSON payload.",
               "optional": true,
               "elements": [
                 {
                   "type": "object",
-                  "identity": 1,
                   "properties": {
                     "foo": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "identity": 1
                 }
-              ]
+              ],
+              "description": "Optional JSON payload."
             }
           },
           "response": {
@@ -100,9 +100,6 @@
       },
       {
         "path": "GET /test-route-d",
-        "preferences": {
-          "namingStyle": "snake"
-        },
         "handler": {
           "name": "testRouteD",
           "file": "test/http/input/output-body.ts",
@@ -113,8 +110,6 @@
           "request": {
             "body": {
               "type": "object",
-              "description": "JSON payload with `NamingStyle` transformation.",
-              "identity": 1,
               "properties": {
                 "fooKey": {
                   "type": "string"
@@ -122,12 +117,17 @@
                 "barKey": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON payload with `NamingStyle` transformation."
             }
           },
           "response": {
             "status": 204
           }
+        },
+        "preferences": {
+          "namingStyle": "snake"
         }
       }
     ]
