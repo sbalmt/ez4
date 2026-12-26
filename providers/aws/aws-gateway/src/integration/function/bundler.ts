@@ -56,7 +56,7 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     release
   } = parameters;
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -79,9 +79,9 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,
@@ -112,7 +112,7 @@ export const bundleConnectionFunction = (exportName: string, parameters: Integra
     release
   } = parameters;
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -131,9 +131,9 @@ export const bundleConnectionFunction = (exportName: string, parameters: Integra
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,
@@ -163,7 +163,7 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
     mcpInfo
   } = parameters;
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -181,9 +181,9 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,
@@ -214,7 +214,7 @@ export const bundleMessageFunction = (exportName: string, parameters: Integratio
     release
   } = parameters;
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -233,9 +233,9 @@ export const bundleMessageFunction = (exportName: string, parameters: Integratio
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,

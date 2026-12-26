@@ -37,7 +37,7 @@ export const bundleQueueFunction = (exportName: string, parameters: BundleQueueF
 
   const handlers: [QueueEntrypoint] = [handler];
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -56,9 +56,9 @@ export const bundleQueueFunction = (exportName: string, parameters: BundleQueueF
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,

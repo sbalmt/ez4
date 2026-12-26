@@ -16,10 +16,10 @@ export type BundlerOptions = {
   exportName: string;
   bundleFile: string;
   resourceName: string;
-  projectName: string;
-  projectVersion?: string;
+  releaseVersion?: string;
   projectPrefix: string;
   projectBranch: string;
+  projectName: string;
   listener?: BundlerEntrypoint;
   middlewares?: BundlerEntrypoint[];
   handlers: [BundlerEntrypoint, ...BundlerEntrypoint[]];

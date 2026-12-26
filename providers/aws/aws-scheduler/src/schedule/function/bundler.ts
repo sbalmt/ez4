@@ -34,7 +34,7 @@ export const bundleTargetFunction = (exportName: string, parameters: TargetFunct
 
   const handlers: [TargetEntrypoint] = [handler];
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -50,9 +50,9 @@ export const bundleTargetFunction = (exportName: string, parameters: TargetFunct
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,

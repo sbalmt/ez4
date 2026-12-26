@@ -34,7 +34,7 @@ export const bundleSubscriptionFunction = (exportName: string, parameters: Subsc
 
   const handlers: [SubscriptionEntrypoint] = [handler];
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -50,9 +50,9 @@ export const bundleSubscriptionFunction = (exportName: string, parameters: Subsc
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,

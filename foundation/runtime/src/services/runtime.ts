@@ -17,16 +17,10 @@ declare const EZ4_IS_REMOTE_RUNTIME: boolean;
 declare const EZ4_RESOURCE_NAME: string;
 
 /**
- * Hold the project name.
- * !! IT MUST BE DEFINED BY THE BUNDLER !!
- */
-declare const EZ4_PROJECT_NAME: string;
-
-/**
  * Hold the deployed project version.
  * !! IT MUST BE DEFINED BY THE BUNDLER !!
  */
-declare const EZ4_PROJECT_VERSION: string;
+declare const EZ4_RELEASE_VERSION: string;
 
 /**
  * Hold the project branch name.
@@ -39,6 +33,12 @@ declare const EZ4_PROJECT_BRANCH: string;
  * !! IT MUST BE DEFINED BY THE BUNDLER !!
  */
 declare const EZ4_PROJECT_PREFIX: string;
+
+/**
+ * Hold the project name.
+ * !! IT MUST BE DEFINED BY THE BUNDLER !!
+ */
+declare const EZ4_PROJECT_NAME: string;
 
 /**
  * Hold the cold start flag for the runtime context.
@@ -110,21 +110,12 @@ export namespace Runtime {
   };
 
   /**
-   * Get the project name.
-   *
-   * @returns Returns the project name.
-   */
-  export const getProjectName = () => {
-    return typeof EZ4_PROJECT_NAME === 'string' ? EZ4_PROJECT_NAME : 'unknown';
-  };
-
-  /**
-   * Get the deployed project version.
+   * Get the deployed release version.
    *
    * @returns Returns the project version.
    */
-  export const getProjectVersion = () => {
-    return typeof EZ4_PROJECT_VERSION === 'string' ? EZ4_PROJECT_VERSION : 'unknown';
+  export const getReleaseVersion = () => {
+    return typeof EZ4_RELEASE_VERSION === 'string' ? EZ4_RELEASE_VERSION : 'unknown';
   };
 
   /**
@@ -143,6 +134,15 @@ export namespace Runtime {
    */
   export const getProjectPrefix = () => {
     return typeof EZ4_PROJECT_PREFIX === 'string' ? EZ4_PROJECT_PREFIX : 'unknown';
+  };
+
+  /**
+   * Get the project name.
+   *
+   * @returns Returns the project name.
+   */
+  export const getProjectName = () => {
+    return typeof EZ4_PROJECT_NAME === 'string' ? EZ4_PROJECT_NAME : 'unknown';
   };
 
   /**

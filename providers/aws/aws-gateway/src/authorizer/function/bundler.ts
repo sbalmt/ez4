@@ -38,7 +38,7 @@ export const bundleApiFunction = (exportName: string, parameters: AuthorizerFunc
 
   const handlers: [AuthorizerEntrypoint] = [authorizer];
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   const define = {
     ...getDefinitionsObject(connections),
@@ -57,9 +57,9 @@ export const bundleApiFunction = (exportName: string, parameters: AuthorizerFunc
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,

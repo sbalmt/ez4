@@ -110,7 +110,7 @@ const processInitialize = (service: HttpService) => {
       title: service.displayName,
       description: service.description,
       name: service.displayName ?? service.name,
-      version: Runtime.getProjectVersion()
+      version: Runtime.getReleaseVersion()
     },
     capabilities: {
       tools: {}

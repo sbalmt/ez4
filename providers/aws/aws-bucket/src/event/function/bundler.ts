@@ -34,7 +34,7 @@ export const bundleBucketEventFunction = (exportName: string, parameters: Bucket
   const handlers: [BucketEventEntrypoint] = [handler];
   const define = getDefinitionsObject(connections);
 
-  const projectVersion = release?.version;
+  const releaseVersion = release?.version;
 
   return getFunctionBundle(MappingServiceName, {
     context: context && references ? pickObject(context, references) : context,
@@ -45,9 +45,9 @@ export const bundleBucketEventFunction = (exportName: string, parameters: Bucket
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
-    projectVersion,
     projectName,
     define,
     handlers,
