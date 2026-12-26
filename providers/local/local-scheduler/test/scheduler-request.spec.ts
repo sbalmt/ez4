@@ -16,11 +16,20 @@ const service: CronService = {
   type: ServiceType,
   name: 'RequestScheduler',
   context: {},
+  labels: {},
   variables: {},
   services: {},
   expression: 'dynamic',
-  target: { handler: { file: 'unused.ts', name: 'unused', position: [1, 1] } }
+  target: {
+    handler: {
+      file: 'unused.ts',
+      name: 'unused',
+      position: [1, 1],
+      labels: {}
+    }
+  }
 };
+
 const options: ServeOptions = {
   prefix: 'test',
   branchName: '',

@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic1": {
     "type": "@ez4/topic",

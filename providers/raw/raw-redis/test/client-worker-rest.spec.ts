@@ -18,6 +18,7 @@ const service: CacheService = {
     name: 'raw-redis'
   },
   context: {},
+  labels: {},
   variables: {},
   services: {}
 };

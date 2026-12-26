@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestValidation": {
     "type": "@ez4/validation",
@@ -23,6 +25,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/http/input/output-dependencies.ts",
+      "labels": {},
       "position": [
         9,
         1
@@ -33,6 +36,7 @@
     "type": "@ez4/http",
     "name": "TestService",
     "context": {},
+    "labels": {},
     "file": "test/http/input/output-dependencies.ts",
     "variables": {},
     "services": {
@@ -52,6 +56,7 @@
         "handler": {
           "name": "testRoute",
           "file": "test/http/input/output-dependencies.ts",
+          "labels": {},
           "position": [
             30,
             1

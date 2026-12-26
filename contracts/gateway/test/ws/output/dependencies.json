@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestValidation": {
     "type": "@ez4/validation",
@@ -23,6 +25,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/ws/input/output-dependencies.ts",
+      "labels": {},
       "position": [
         9,
         1
@@ -76,6 +79,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-dependencies.ts",
+        "labels": {},
         "position": [
           61,
           1
@@ -109,6 +113,7 @@
       "authorizer": {
         "name": "authorizerHandler",
         "file": "test/ws/input/output-dependencies.ts",
+        "labels": {},
         "position": [
           52,
           1
@@ -167,6 +172,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-dependencies.ts",
+        "labels": {},
         "position": [
           66,
           1
@@ -202,6 +208,7 @@
       "handler": {
         "name": "messageHandler1",
         "file": "test/ws/input/output-dependencies.ts",
+        "labels": {},
         "position": [
           71,
           1

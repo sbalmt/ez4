@@ -42,7 +42,7 @@ export namespace HttpManifest {
           path: endpoint,
           name: handler.name,
           type: METHOD_ACTION_TYPES[method] ?? ManifestActionType.None,
-          description: labels?.description ?? labels?.summary,
+          description: labels.description ?? labels.summary,
           group: provider?.name,
           sources,
           request: {

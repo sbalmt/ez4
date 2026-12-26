@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
     "context": {},
+    "labels": {},
     "file": "test/http/input/output-middleware.ts",
     "variables": {},
     "services": {},
@@ -21,6 +24,7 @@
         {
           "name": "defaultMiddleware",
           "file": "test/http/input/output-middleware.ts",
+          "labels": {},
           "position": [
             24,
             1
@@ -37,6 +41,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/http/input/output-middleware.ts",
+          "labels": {},
           "position": [
             18,
             1
@@ -49,6 +54,7 @@
           {
             "name": "routeMiddleware",
             "file": "test/http/input/output-middleware.ts",
+            "labels": {},
             "position": [
               30,
               1
@@ -61,6 +67,7 @@
         "listener": {
           "name": "routeListener",
           "file": "test/http/input/output-middleware.ts",
+          "labels": {},
           "position": [
             36,
             1

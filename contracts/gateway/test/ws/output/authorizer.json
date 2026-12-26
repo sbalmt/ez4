@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/ws",
@@ -30,6 +32,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-authorizer.ts",
+        "labels": {},
         "position": [
           73,
           1
@@ -50,6 +53,7 @@
       "authorizer": {
         "name": "authorizerHandler",
         "file": "test/ws/input/output-authorizer.ts",
+        "labels": {},
         "position": [
           49,
           1
@@ -97,6 +101,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-authorizer.ts",
+        "labels": {},
         "position": [
           82,
           1
@@ -119,6 +124,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-authorizer.ts",
+        "labels": {},
         "position": [
           91,
           1

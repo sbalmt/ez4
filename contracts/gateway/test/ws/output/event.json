@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService1": {
     "type": "@ez4/ws",
@@ -44,6 +46,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           35,
           1
@@ -54,6 +57,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           37,
           1
@@ -64,6 +68,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           39,
           1
@@ -95,6 +100,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           35,
           1
@@ -105,6 +111,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           37,
           1
@@ -115,6 +122,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           39,
           1

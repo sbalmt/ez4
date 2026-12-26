@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestUnorderedTopic": {
     "type": "@ez4/topic",
     "name": "TestUnorderedTopic",
     "file": "test/input/output-import.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -32,6 +35,7 @@
     "name": "TestOrderedTopic",
     "file": "test/input/output-import.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "fifoMode": {
@@ -55,6 +59,9 @@
     "project": "name from project in ez4.project.js",
     "reference": "TestUnorderedTopic",
     "context": {},
+    "labels": {
+      "description": "Import topic assigning handler."
+    },
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -70,6 +77,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-import.ts",
+          "labels": {},
           "position": [
             20,
             1
@@ -85,9 +93,6 @@
           "type": "string"
         }
       }
-    },
-    "labels": {
-      "description": "Import topic assigning handler."
     }
   },
   "TestImport2Topic": {
@@ -98,6 +103,9 @@
     "reference": "TestOrderedTopic",
     "subscriptions": [],
     "context": {},
+    "labels": {
+      "description": "Import topic with no assigned handler."
+    },
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -118,9 +126,6 @@
           "type": "string"
         }
       }
-    },
-    "labels": {
-      "description": "Import topic with no assigned handler."
     }
   }
 }

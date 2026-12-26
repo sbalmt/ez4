@@ -40,7 +40,8 @@ describe('descriptor-based service clients', () => {
         service: {
           name: 'Service',
           type: '@service',
-          context: {}
+          context: {},
+          labels: {}
         }
       },
       {

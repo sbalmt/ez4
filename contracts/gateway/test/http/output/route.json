@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
     "context": {},
+    "labels": {},
     "file": "test/http/input/output-route.ts",
     "variables": {},
     "services": {},
@@ -22,6 +25,7 @@
         "handler": {
           "name": "testRoute1",
           "file": "test/http/input/output-route.ts",
+          "labels": {},
           "position": [
             43,
             1
@@ -40,6 +44,7 @@
         "handler": {
           "name": "testRoute2",
           "file": "test/http/input/output-route.ts",
+          "labels": {},
           "position": [
             49,
             1

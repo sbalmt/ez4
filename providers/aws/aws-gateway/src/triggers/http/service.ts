@@ -39,7 +39,7 @@ export const prepareHttpServices = (event: PrepareResourceEvent) => {
     const gatewayState = createGateway(state, {
       gatewayId: getServiceName(service, options),
       gatewayName: getDisplayName(displayName ?? name, branchName),
-      description: labels?.description ?? labels?.summary,
+      description: labels.description ?? labels.summary,
       cors: cors && getCorsConfiguration(routes, cors),
       protocol: GatewayProtocol.Http,
       tags

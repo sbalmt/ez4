@@ -39,13 +39,11 @@ const getRouteOutput = (route: HttpRoute, namingStyle?: NamingStyle) => {
 
   output.push(`operationId: ${getNameOutput(name ?? handler.name)}`);
 
-  const summary = handler.labels?.summary;
+  const { summary, description } = handler.labels;
 
   if (summary) {
     output.push(`summary: "${getMultilineOutput(summary)}"`);
   }
-
-  const description = handler.labels?.description;
 
   if (description) {
     output.push(`description: "${getMultilineOutput(description)}"`);

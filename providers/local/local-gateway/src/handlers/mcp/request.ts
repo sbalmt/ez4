@@ -107,11 +107,11 @@ const processInitialize = (service: HttpService) => {
 
   return {
     protocolVersion: McpProtocol.Version,
-    instructions: labels?.instructions,
+    instructions: labels.instructions,
     serverInfo: {
       name: service.name,
-      title: labels?.title ?? displayName,
-      description: labels?.description ?? labels?.summary,
+      title: labels.title ?? displayName,
+      description: labels.description ?? labels.summary,
       version: Runtime.getReleaseVersion()
     },
     capabilities: {
@@ -129,8 +129,8 @@ const processToolList = (route: MatchingMcpRoute) => {
     tools: route.tools.map(({ name, handler }) => {
       return {
         name: name ?? handler.name,
-        title: handler.labels?.title,
-        description: handler.labels?.description ?? handler.labels?.summary,
+        title: handler.labels.title,
+        description: handler.labels.description ?? handler.labels.summary,
         inputSchema: getJsonSchema(handler.request.arguments, schemaOptions),
         outputSchema: handler.response.schema && getJsonSchema(handler.response.schema, schemaOptions)
       };

@@ -2,18 +2,23 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
     "file": "test/input/output-listener.ts",
     "context": {},
+    "labels": {
+      "description": "Topic to test subscription listener."
+    },
     "variables": {},
     "services": {},
     "schema": {
@@ -31,6 +36,7 @@
         "listener": {
           "name": "testListener",
           "file": "test/input/output-listener.ts",
+          "labels": {},
           "position": [
             19,
             1
@@ -39,15 +45,13 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-listener.ts",
+          "labels": {},
           "position": [
             21,
             1
           ]
         }
       }
-    ],
-    "labels": {
-      "description": "Topic to test subscription listener."
-    }
+    ]
   }
 }

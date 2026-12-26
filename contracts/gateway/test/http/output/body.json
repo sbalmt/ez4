@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
     "context": {},
+    "labels": {},
     "file": "test/http/input/output-body.ts",
     "variables": {},
     "services": {},
@@ -22,6 +25,7 @@
         "handler": {
           "name": "testRouteA",
           "file": "test/http/input/output-body.ts",
+          "labels": {},
           "position": [
             64,
             1
@@ -42,6 +46,7 @@
         "handler": {
           "name": "testRouteB",
           "file": "test/http/input/output-body.ts",
+          "labels": {},
           "position": [
             70,
             1
@@ -71,6 +76,7 @@
         "handler": {
           "name": "testRouteC",
           "file": "test/http/input/output-body.ts",
+          "labels": {},
           "position": [
             76,
             1
@@ -103,6 +109,7 @@
         "handler": {
           "name": "testRouteD",
           "file": "test/http/input/output-body.ts",
+          "labels": {},
           "position": [
             82,
             1

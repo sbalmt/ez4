@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
     "context": {},
+    "labels": {},
     "file": "test/input/output-middleware.ts",
     "variables": {},
     "services": {},
@@ -31,6 +34,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-middleware.ts",
+          "labels": {},
           "position": [
             17,
             1
@@ -40,6 +44,7 @@
           {
             "name": "firstMiddleware",
             "file": "test/input/output-middleware.ts",
+            "labels": {},
             "position": [
               19,
               1
@@ -51,6 +56,7 @@
           {
             "name": "secondMiddleware",
             "file": "test/input/output-middleware.ts",
+            "labels": {},
             "position": [
               25,
               1
@@ -63,6 +69,7 @@
         "listener": {
           "name": "topicListener",
           "file": "test/input/output-middleware.ts",
+          "labels": {},
           "position": [
             31,
             1

@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestServiceAFactory": {
     "type": "@ez4/factory",
@@ -31,6 +33,7 @@
     "handler": {
       "name": "testServiceAInitializer",
       "file": "test/input/output-service.ts",
+      "labels": {},
       "position": [
         30,
         1
@@ -52,6 +55,7 @@
     "handler": {
       "name": "testServiceBInitializer",
       "file": "test/input/output-service.ts",
+      "labels": {},
       "position": [
         54,
         1

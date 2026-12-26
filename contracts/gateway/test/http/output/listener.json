@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
@@ -25,6 +27,7 @@
         "listener": {
           "name": "testListener",
           "file": "test/http/input/output-listener.ts",
+          "labels": {},
           "position": [
             16,
             1
@@ -33,6 +36,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/http/input/output-listener.ts",
+          "labels": {},
           "position": [
             18,
             1

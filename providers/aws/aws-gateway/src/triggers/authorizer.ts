@@ -76,7 +76,7 @@ export const getAuthorizerFunction = (
       headersSchema: request?.headers,
       parametersSchema: request?.parameters,
       querySchema: request?.query,
-      description: authorizer.labels?.description ?? authorizer.labels?.summary,
+      description: authorizer.labels.description ?? authorizer.labels.summary,
       variables: [options.variables, service.variables],
       timeout: Math.max(5, timeout - 1),
       workspacePath: options.workspacePath,

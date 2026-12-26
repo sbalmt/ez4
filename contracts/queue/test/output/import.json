@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "name": "@variables",
     "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestUnorderedQueue": {
     "type": "@ez4/queue",
     "name": "TestUnorderedQueue",
     "file": "test/input/output-import.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "timeout": 20,
@@ -41,6 +44,7 @@
     "name": "TestOrderedQueue",
     "file": "test/input/output-import.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "fifoMode": {
@@ -64,6 +68,9 @@
     "project": "name from project in ez4.project.js",
     "reference": "TestUnorderedQueue",
     "context": {},
+    "labels": {
+      "description": "Import queue assigning handler."
+    },
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -91,16 +98,14 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-import.ts",
+          "labels": {},
           "position": [
             33,
             1
           ]
         }
       }
-    ],
-    "labels": {
-      "description": "Import queue assigning handler."
-    }
+    ]
   },
   "TestImport2Queue": {
     "type": "@ez4/import:queue",
@@ -109,6 +114,9 @@
     "project": "name from project in ez4.project.js",
     "reference": "TestOrderedQueue",
     "context": {},
+    "labels": {
+      "description": "Import queue with no assigned handler."
+    },
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -130,9 +138,6 @@
         }
       }
     },
-    "subscriptions": [],
-    "labels": {
-      "description": "Import queue with no assigned handler."
-    }
+    "subscriptions": []
   }
 }

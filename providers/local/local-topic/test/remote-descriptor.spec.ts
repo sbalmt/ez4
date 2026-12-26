@@ -18,14 +18,20 @@ const service: TopicImport = {
   reference: 'OriginalTopic',
   project: 'remote',
   context: {},
+  labels: {},
   variables: {},
   services: {},
   subscriptions: [],
   schema: {
     type: SchemaType.Object,
-    properties: { value: { type: SchemaType.String } }
+    properties: {
+      value: {
+        type: SchemaType.String
+      }
+    }
   }
 };
+
 const options: ServeOptions = {
   prefix: 'test',
   branchName: '',

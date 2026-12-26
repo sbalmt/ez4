@@ -15,10 +15,11 @@ describe('gateway client utils', () => {
   const importService: HttpImport = {
     type: '@ez4/import:http',
     name: 'TestImport',
-    context: {},
     reference: 'TestService',
     project: 'test-project',
-    routes: emptyRoutes
+    routes: emptyRoutes,
+    context: {},
+    labels: {}
   };
 
   it('assert :: get authorization (bearer)', () => {
@@ -90,6 +91,7 @@ describe('gateway client utils', () => {
       name: 'handler',
       file: 'test.ts',
       position: [0, 0] as [number, number],
+      labels: {},
       response: {
         status: 200,
         body: responseSchema

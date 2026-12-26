@@ -16,7 +16,7 @@ export const prepareServices = (event: PrepareResourceEvent) => {
 
   const cacheState = createCache(state, {
     name: getCacheName(service, options),
-    description: service.labels?.description ?? service.labels?.summary,
+    description: service.labels.description ?? service.labels.summary,
     tags: options.tags
   });
 

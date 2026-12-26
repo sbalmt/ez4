@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
     "context": {},
+    "labels": {},
     "file": "test/mcp/input/output-tools.ts",
     "variables": {},
     "services": {},
@@ -25,14 +28,14 @@
             "handler": {
               "name": "addHandler",
               "file": "test/mcp/input/output-tools.ts",
-              "position": [
-                47,
-                1
-              ],
               "labels": {
                 "summary": "Add Numbers",
                 "description": "Add two numbers."
               },
+              "position": [
+                47,
+                1
+              ],
               "request": {
                 "arguments": {
                   "type": "object",
@@ -54,14 +57,14 @@
             "handler": {
               "name": "echoHandler",
               "file": "test/mcp/input/output-tools.ts",
-              "position": [
-                61,
-                1
-              ],
               "labels": {
                 "summary": "Echo Message",
                 "description": "Echo a message."
               },
+              "position": [
+                61,
+                1
+              ],
               "request": {
                 "arguments": {
                   "type": "object",

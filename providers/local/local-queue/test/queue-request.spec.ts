@@ -18,6 +18,7 @@ const service: QueueService = {
   type: ServiceType,
   name: 'ReceivingQueue',
   context: {},
+  labels: {},
   variables: {},
   services: {},
   subscriptions: [
@@ -25,7 +26,8 @@ const service: QueueService = {
       handler: {
         file: 'test/files/send.ts',
         name: 'send',
-        position: [1, 1]
+        position: [1, 1],
+        labels: {}
       }
     }
   ],

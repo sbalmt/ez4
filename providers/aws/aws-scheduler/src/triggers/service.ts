@@ -40,7 +40,7 @@ export const prepareCronServices = (event: PrepareResourceEvent) => {
   const groupState = prepareScheduleGroup(state, service, options);
 
   const scheduleState = createSchedule(state, context.role, functionState, groupState, {
-    description: service.labels?.description ?? service.labels?.summary,
+    description: service.labels.description ?? service.labels.summary,
     scheduleName: getServiceName(service, options),
     dynamic: isDynamicCronService(service),
     enabled: !service.disabled,

@@ -40,7 +40,8 @@ describe('project emulator variables', () => {
         environment: {
           name: 'Environment',
           type: '@service',
-          context: {}
+          context: {},
+          labels: {}
         }
       },
       {

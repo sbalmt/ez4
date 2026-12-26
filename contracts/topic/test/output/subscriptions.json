@@ -2,18 +2,23 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
     "file": "test/input/output-subscriptions.ts",
     "context": {},
+    "labels": {
+      "description": "Topic to test subscriptions."
+    },
     "variables": {},
     "services": {
       "selfClient": {
@@ -39,6 +44,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
+          "labels": {},
           "position": [
             75,
             1
@@ -57,6 +63,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
+          "labels": {},
           "position": [
             75,
             1
@@ -74,16 +81,14 @@
         "type": "queue",
         "service": "TestUnorderedQueue"
       }
-    ],
-    "labels": {
-      "description": "Topic to test subscriptions."
-    }
+    ]
   },
   "TestOrderedQueue": {
     "type": "@ez4/queue",
     "name": "TestOrderedQueue",
     "file": "test/input/output-subscriptions.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "subscriptions": [],
@@ -105,6 +110,7 @@
     "name": "TestUnorderedQueue",
     "file": "test/input/output-subscriptions.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "subscriptions": [],

@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestScheduler": {
     "type": "@ez4/cron",
@@ -24,6 +26,7 @@
       "listener": {
         "name": "targetListener",
         "file": "test/input/output-listener.ts",
+        "labels": {},
         "position": [
           15,
           1
@@ -32,6 +35,7 @@
       "handler": {
         "name": "targetHandler",
         "file": "test/input/output-listener.ts",
+        "labels": {},
         "position": [
           17,
           1

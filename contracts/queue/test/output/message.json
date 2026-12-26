@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestQueue1": {
     "type": "@ez4/queue",
     "name": "TestQueue1",
     "file": "test/input/output-message.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -44,6 +47,7 @@
         "handler": {
           "name": "testHandler1",
           "file": "test/input/output-message.ts",
+          "labels": {},
           "position": [
             13,
             1
@@ -57,6 +61,7 @@
     "name": "TestQueue2",
     "file": "test/input/output-message.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -76,6 +81,7 @@
         "handler": {
           "name": "testHandler2",
           "file": "test/input/output-message.ts",
+          "labels": {},
           "position": [
             25,
             1

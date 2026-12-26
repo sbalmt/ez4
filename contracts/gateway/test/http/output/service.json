@@ -2,12 +2,14 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService1": {
     "type": "@ez4/http",
@@ -26,6 +28,7 @@
     "type": "@ez4/http",
     "name": "TestService2",
     "context": {},
+    "labels": {},
     "file": "test/http/input/output-service.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
