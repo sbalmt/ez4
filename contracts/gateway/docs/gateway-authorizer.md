@@ -82,6 +82,7 @@ export function authorizerHandler(
 ## What's next
 
 - [HTTP routes](./http-routes.md)
+- [MCP routes](./mcp-routes.md)
 - [WebSocket routes](./ws-routes.md)
 - [Gateway handlers](./gateway-handler.md)
 - [Gateway listener](./gateway-listener.md)

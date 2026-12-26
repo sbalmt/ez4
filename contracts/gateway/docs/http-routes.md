@@ -66,7 +66,7 @@ Main entry‑point function for the route.
 ```ts
 handler: typeof routeHandler;
 ```
- 
+
 > Use `typeof` because the route handler is referenced by type. See the gateway [handler](./gateway-handler.md) for more details.
 
 #### Middlewares (optional)
@@ -90,7 +90,7 @@ Entry‑point authorization function.
 ```ts
 authorizer: typeof authorizeHandler;
 ```
- 
+
 > Use `typeof` because the route authorizer is referenced by type. See the gateway [authorizer](./gateway-authorizer.md) for more details.
 
 #### Listener (optional)
@@ -104,7 +104,7 @@ Lifecycle listener for the route.
 ```ts
 listener: typeof routeListener;
 ```
- 
+
 > Use `typeof` because the route listener is referenced by type. See the gateway [listener](./gateway-listener.md) for more details.
 
 #### HTTP errors (optional)
