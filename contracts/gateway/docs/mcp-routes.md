@@ -131,8 +131,8 @@ MCP routes use HTTP.
 - `POST` requests carry JSON-RPC messages.
 - Notifications return `202` without a response body.
 - Protocol and tool results return JSON-RPC responses.
-- Dynamic `listChanged` behavior is not advertised by the stateless AWS deployment.
-- MCP clients should reconnect or reinitialize after a deployment that changes the tool catalog.
+- Dynamic `listChanged` capability is not advertised unless the deployment transport can notify connected clients.
+- MCP clients may need to reconnect or reinitialize after a deployment that changes the tool catalog.
 
 > Raw WebSocket URLs are not a replacement transport for MCP routes.
 

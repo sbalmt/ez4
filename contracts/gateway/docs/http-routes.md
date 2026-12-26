@@ -101,7 +101,7 @@ authorizer: typeof authorizeHandler;
 
 Lifecycle listener for the route.
 
-- Runs inside the same cloud resource as the handler and authorizer.
+- Runs inside the same cloud resource as the handler. Authorizers run in a separate resource.
 - Receives events such as request begin, request end, and internal transitions.
 - Useful for logging, tracing, metrics, and instrumentation.
 

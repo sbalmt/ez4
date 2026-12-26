@@ -86,9 +86,9 @@ authorizer: typeof authorizeHandler;
 
 #### Listener (optional)
 
-Lifecycle listener for the connect, message, and disconnect handlers (and the authorizer, if defined).
+Lifecycle listener for the connect, message, and disconnect handlers.
 
-- Runs inside the same cloud resource as the handler and authorizer.
+- Runs inside the same cloud resource as its handler. Authorizers run in a separate resource.
 - Receives events such as request begin, request end, and internal transitions.
 - Useful for logging, tracing, metrics, and instrumentation.
 

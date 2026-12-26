@@ -39,7 +39,7 @@ Handlers receive a `Bucket.Incoming` value containing the object event and reque
 - **Event Type** - `BucketEventType.Create` or `BucketEventType.Delete`.
 - **Bucket Name** - The bucket that emitted the event.
 - **Object Key** - The changed object key.
-- **Object Size** - The object size when available.
+- **Object Size** - Optional object size when available.
 - **Request Id** - A unique identifier for the request when available.
 - **Trace Id** - An optional identifier shared across services.
 

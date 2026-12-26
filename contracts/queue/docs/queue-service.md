@@ -142,7 +142,7 @@ retention: 60;
 
 #### Timeout (optional)
 
-Maximum acknowledge time (in seconds) for the handler.
+Queue visibility timeout (in seconds). This differs from the subscription handler's execution timeout.
 
 ```ts
 timeout: 90;

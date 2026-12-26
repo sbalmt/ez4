@@ -32,6 +32,8 @@ export async function anotherHandler(_request: any, { myQueue }: Service.Context
 
 > The `receiveMessage` call returns zero or more typed messages.
 
+> Send options depend on the queue mode.
+
 ## What's next
 
 - [Queue service](./queue-service.md)
