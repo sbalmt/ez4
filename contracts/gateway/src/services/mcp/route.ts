@@ -9,8 +9,8 @@ import type { McpTool } from './tool';
  * MCP route exposed over HTTP.
  *
  * - Provides one JSON-RPC MCP endpoint containing all configured tools.
- * - Uses POST as required by the Streamable HTTP transport.
  * - Reuses HTTP authorization, middleware, lifecycle, CORS, and deployment settings.
+ * - Uses POST for the HTTP JSON-RPC transport.
  */
 export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = AuthRequest> extends WebTarget {
   /**
