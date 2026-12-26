@@ -2,8 +2,8 @@ import type { AllType, ReflectionTypes, TypeCallback, TypeFunction, TypeIntersec
 import type { TopicEventSchema } from './types';
 
 import { createUnionSchema, getIntersectionSchema, getObjectSchema } from '@ez4/schema/library';
-import { isTypeIntersection, isTypeObject, isTypeReference, isTypeUnion } from '@ez4/reflection';
-import { getReferenceType, hasHeritageType, isModelDeclaration } from '@ez4/common/library';
+import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference, isTypeUnion } from '@ez4/reflection';
+import { getIntersectionMembers, getReferenceType, hasHeritageType, isModelDeclaration } from '@ez4/common/library';
 import { isObjectSchema } from '@ez4/schema';
 
 import { IncorrectEventTypeError, InvalidEventTypeError } from '../errors/event';
@@ -30,7 +30,7 @@ const getEventType = (type: AllType, parent: TypeParent, reflection: ReflectionT
   }
 
   if (isTypeIntersection(type)) {
-    return getEventFromIntersection(type, reflection);
+    return getEventFromIntersection(type, parent, reflection, errorList);
   }
 
   if (isTypeObject(type)) {
@@ -66,7 +66,13 @@ const getEventFromUnion = (types: AllType[], parent: TypeParent, reflection: Ref
   });
 };
 
-const getEventFromIntersection = (type: TypeObject | TypeModel | TypeIntersection, reflection: ReflectionTypes) => {
+const getEventFromIntersection = (type: TypeIntersection, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[]) => {
+  const event = getIntersectionMembers(type, reflection).find((member) => isModelProperty(member) && member.name === 'event');
+
+  if (event && isModelProperty(event)) {
+    return getTopicEventMetadata(event.value, parent, reflection, errorList);
+  }
+
   const schema = getIntersectionSchema(type, reflection);
 
   if (schema && isObjectSchema(schema)) {

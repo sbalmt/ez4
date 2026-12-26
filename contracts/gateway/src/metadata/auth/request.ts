@@ -89,6 +89,13 @@ const getTypeFromMembers = (
         break;
       }
 
+      case 'requestId':
+      case 'timestamp':
+      case 'method':
+      case 'path': {
+        break;
+      }
+
       case 'headers': {
         request.headers = getWebHeadersMetadata(member.value, type, reflection, errorList, namespace);
 

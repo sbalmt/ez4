@@ -1,8 +1,8 @@
 import type { AllType, ReflectionTypes, TypeCallback, TypeFunction, TypeIntersection, TypeModel, TypeObject } from '@ez4/reflection';
 import type { QueueMessageSchema } from './types';
 
-import { getReferenceType, hasHeritageType, isModelDeclaration } from '@ez4/common/library';
-import { isTypeIntersection, isTypeObject, isTypeReference, isTypeUnion } from '@ez4/reflection';
+import { getIntersectionMembers, getReferenceType, hasHeritageType, isModelDeclaration } from '@ez4/common/library';
+import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference, isTypeUnion } from '@ez4/reflection';
 import { createUnionSchema, getIntersectionSchema, getObjectSchema } from '@ez4/schema/library';
 import { isObjectSchema } from '@ez4/schema';
 
@@ -35,7 +35,7 @@ const getMessageType = (
   }
 
   if (isTypeIntersection(type)) {
-    return getMessageFromIntersection(type, reflection);
+    return getMessageFromIntersection(type, parent, reflection, errorList);
   }
 
   if (isTypeObject(type)) {
@@ -71,7 +71,13 @@ const getMessageFromUnion = (types: AllType[], parent: TypeParent, reflection: R
   });
 };
 
-const getMessageFromIntersection = (type: TypeObject | TypeModel | TypeIntersection, reflection: ReflectionTypes) => {
+const getMessageFromIntersection = (type: TypeIntersection, parent: TypeParent, reflection: ReflectionTypes, errorList: Error[]) => {
+  const message = getIntersectionMembers(type, reflection).find((member) => isModelProperty(member) && member.name === 'message');
+
+  if (message && isModelProperty(message)) {
+    return getQueueMessageMetadata(message.value, parent, reflection, errorList);
+  }
+
   const schema = getIntersectionSchema(type, reflection);
 
   if (schema && isObjectSchema(schema)) {
