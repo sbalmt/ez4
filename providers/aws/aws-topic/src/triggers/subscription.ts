@@ -81,7 +81,7 @@ export const prepareSubscriptions = (
           handlerState = createSubscriptionFunction(state, context.role, logGroupState, {
             functionName: subscriptionName,
             eventSchema: service.schema,
-            description: handler.labels?.summary ?? handler.labels?.description,
+            description: handler.labels?.description ?? handler.labels?.summary,
             variables: [options.variables, service.variables, subscription.variables],
             dependencies: [topicState.entryId],
             workspacePath: options.workspacePath,

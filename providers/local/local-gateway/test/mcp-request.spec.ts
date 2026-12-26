@@ -14,9 +14,10 @@ const service = {
   name: 'TestMcpService',
   displayName: 'Test MCP Service',
   labels: {
-    summary: 'Use the available MCP tools.'
+    title: 'Test MCP Service',
+    description: 'Test MCP instructions.',
+    instructions: 'Use the available MCP tools.'
   },
-  description: 'Test MCP instructions.',
   context: {},
   file: 'test.ts',
   routes: [],
@@ -36,7 +37,7 @@ const tool = {
     file: 'test.ts',
     position: [1, 1],
     labels: {
-      summary: 'Add',
+      title: 'Add',
       description: 'Adds a value.'
     },
     request: {
@@ -98,7 +99,7 @@ describe('local mcp request handler', () => {
         tools: {}
       },
       serverInfo: {
-        name: 'Test MCP Service',
+        name: 'TestMcpService',
         title: 'Test MCP Service',
         description: 'Test MCP instructions.',
         version: 'unknown'

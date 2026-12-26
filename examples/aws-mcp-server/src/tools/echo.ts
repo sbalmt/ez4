@@ -25,7 +25,7 @@ declare class EchoResponse implements Http.McpResponse {
 }
 
 /**
- * @summary Echo Message
+ * @title Echo Message
  * @description Return the provided text unchanged.
  */
 export function echoHandler(request: EchoRequest): EchoResponse {

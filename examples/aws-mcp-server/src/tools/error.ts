@@ -14,7 +14,7 @@ declare class ErrorRequest implements Http.McpRequest {
 declare class ErrorResponse implements Http.McpResponse {}
 
 /**
- * @summary Tool Error
+ * @title Tool Error
  * @description Raise an MCP tool error while preserving internal error context.
  */
 export function errorHandler(request: ErrorRequest): ErrorResponse {

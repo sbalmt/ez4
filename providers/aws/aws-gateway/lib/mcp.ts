@@ -98,9 +98,9 @@ const processMcpMethod = async (event: RequestEvent, context: Context, message: 
         protocolVersion: McpProtocol.Version,
         instructions: __EZ4_MCP_INFO.instructions,
         serverInfo: {
+          name: __EZ4_MCP_INFO.name,
           title: __EZ4_MCP_INFO.title,
           description: __EZ4_MCP_INFO.description,
-          name: __EZ4_MCP_INFO.title ?? __EZ4_MCP_INFO.name,
           version: Runtime.getReleaseVersion()
         },
         capabilities: {
