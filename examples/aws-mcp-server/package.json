@@ -19,12 +19,12 @@
     "output": "ez4 output -e local.env"
   },
   "dependencies": {
-    "@ez4/aws-gateway": "^0.61.0",
-    "@ez4/common": "^0.61.0",
-    "@ez4/gateway": "^0.61.0",
-    "@ez4/local-gateway": "^0.61.0",
-    "@ez4/project": "^0.61.0",
-    "@ez4/runtime": "^0.61.0",
-    "@ez4/utils": "^0.61.0"
+    "@ez4/aws-gateway": "^0.62.0",
+    "@ez4/common": "^0.62.0",
+    "@ez4/gateway": "^0.62.0",
+    "@ez4/local-gateway": "^0.62.0",
+    "@ez4/project": "^0.62.0",
+    "@ez4/runtime": "^0.62.0",
+    "@ez4/utils": "^0.62.0"
   }
 }
