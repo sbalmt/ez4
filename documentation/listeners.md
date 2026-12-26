@@ -106,6 +106,7 @@ Because listeners run around validation and handler execution, they can observe 
 - [Contracts overview](./contracts.md)
 - [Middlewares overview](./middlewares.md)
 - [Architecture overview](./architecture.md)
+- [Labels overview](./labels.md)
 - [Philosophy](./philosophy.md)
 
 ## License

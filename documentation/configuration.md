@@ -136,6 +136,7 @@ When running `ez4 deploy`, referenced projects are also planned, including neste
 - [Listeners overview](./listeners.md)
 - [Middlewares overview](./middlewares.md)
 - [Architecture overview](./architecture.md)
+- [Labels overview](./labels.md)
 - [Philosophy](./philosophy.md)
 
 ## License

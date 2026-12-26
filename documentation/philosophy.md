@@ -23,6 +23,7 @@ Infrastructure should accelerate product development, not slow it down. EZ4 embr
 - [Listeners overview](./listeners.md)
 - [Middlewares overview](./middlewares.md)
 - [Architecture overview](./architecture.md)
+- [Labels overview](./labels.md)
 
 ## License
 
