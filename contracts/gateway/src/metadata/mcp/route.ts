@@ -9,6 +9,7 @@ import { isObjectWith } from '@ez4/utils';
 import {
   InvalidServicePropertyError,
   getLinkedVariablesObject,
+  getDeclarationLabels,
   getModelMembers,
   getObjectMembers,
   getPropertyBoolean,
@@ -68,6 +69,10 @@ const getMcpRouteFromMembers = (
 ) => {
   const route: Incomplete<McpRoute> = {};
   const properties = new Set(['path', 'tools']);
+
+  if (isModelDeclaration(type)) {
+    route.labels = getDeclarationLabels(type);
+  }
 
   for (const member of members) {
     if (!isModelProperty(member) || member.inherited) {

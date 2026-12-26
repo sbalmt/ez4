@@ -16,10 +16,7 @@ declare class AuthorizerResponse implements Http.AuthResponse {
   };
 }
 
-export function authorize(
-  request: Http.AuthIncoming<HeaderAuthorizer>,
-  { variables }: Service.Context<AuthProvider>
-): AuthorizerResponse {
+export function authorize(request: Http.AuthIncoming<HeaderAuthorizer>, { variables }: Service.Context<AuthProvider>): AuthorizerResponse {
   if (request.headers.authorization !== `Bearer ${variables.MCP_API_KEY}`) {
     throw new HttpUnauthorizedError();
   }

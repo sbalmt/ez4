@@ -37,9 +37,9 @@ export declare class MyServer extends Http.Service {
 
 The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
 
-## Service labels
+## Route labels
 
-MCP server metadata is derived from JSDoc labels declared on the HTTP service.
+MCP metadata should be declared on a named route. This keeps MCP-specific labels separate when the same HTTP service also contains regular API or WebSocket routes.
 
 ```ts
 /**
@@ -47,8 +47,13 @@ MCP server metadata is derived from JSDoc labels declared on the HTTP service.
  * @description Example MCP server exposing application tools.
  * @instructions Use the available tools to inspect and update application data.
  */
+declare class ApplicationMcpRoute implements Http.McpRoute<ApplicationTool> {
+  path: 'POST /mcp';
+  tools: [ApplicationTool];
+}
+
 export declare class MyServer extends Http.Service {
-  // ...
+  routes: [HttpApiRoute, ApplicationMcpRoute];
 }
 ```
 
@@ -59,6 +64,7 @@ Use these labels to control what MCP clients receive:
 - `@instructions` - Usage guidance sent during initialization.
 - `@summary` - Description fallback in gateway and resource contexts.
 - When `@title` is omitted, the service `displayName` is used as the fallback.
+- Route labels take precedence over service labels.
 
 ## Tools
 

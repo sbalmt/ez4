@@ -73,7 +73,7 @@ export namespace Http {
   export type Listener<T extends Request> = HttpListener<T>;
 
   export type Route<T extends Request = Request, U extends AuthRequest = AuthRequest> = HttpRoute<T, U>;
-  export type McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = AuthRequest> = HttpMcpRoute<T, U>;
+  export type McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = any> = HttpMcpRoute<T, U>;
 
   export type Defaults<T extends Request = Request> = HttpDefaults<T>;
 

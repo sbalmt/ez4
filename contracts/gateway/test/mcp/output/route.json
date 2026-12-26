@@ -21,6 +21,11 @@
     "services": {},
     "routes": [
       {
+        "labels": {
+          "title": "Test MCP",
+          "description": "MCP route metadata.",
+          "instructions": "Use the configured test tools."
+        },
         "path": "POST /mcp",
         "tools": [],
         "runtime": "node24",

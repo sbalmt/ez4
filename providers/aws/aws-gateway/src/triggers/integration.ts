@@ -133,9 +133,9 @@ export const getIntegrationMcpRequestFunction = (
       references,
       mcpInfo: {
         name: service.name,
-        title: service.labels.title ?? service.displayName,
-        description: service.labels.description ?? service.labels.summary,
-        instructions: service.labels.instructions
+        title: target.labels?.title ?? service.labels?.title ?? service.displayName,
+        description: target.labels?.description ?? target.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
+        instructions: target.labels?.instructions ?? service.labels?.instructions
       },
       mcpTools: target.tools.map(({ name, handler }) => ({
         name: name ?? handler.name,

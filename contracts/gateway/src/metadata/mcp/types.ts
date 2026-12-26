@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceMiddleware } from '@ez4/common/library';
 import type { AnySchema, ObjectSchema, UnionSchema } from '@ez4/schema';
 import type { LinkedVariables } from '@ez4/project/library';
 import type { HttpPath } from '../../services/http/path';
@@ -33,6 +33,7 @@ export type McpRoute = Omit<HttpDefaults, 'httpErrors'> & {
   authorizer?: AuthHandler;
   middlewares?: ServiceMiddleware[];
   variables?: LinkedVariables;
+  labels?: DeclarationLabels;
   disabled?: boolean;
   cors?: boolean;
   vpc?: boolean;

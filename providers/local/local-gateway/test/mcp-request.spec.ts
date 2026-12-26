@@ -63,13 +63,14 @@ const tool = {
   }
 } satisfies McpTool;
 
-const makeRoute = (message: unknown) => {
+const makeRoute = (message: unknown, labels?: Record<string, string>) => {
   return {
     type: 'mcp',
     method: 'POST',
     path: '/mcp',
     headers: {},
     query: {},
+    labels,
     body: Buffer.from(JSON.stringify(message)),
     tools: [tool]
   } as MatchingMcpRoute;
@@ -106,6 +107,32 @@ describe('local mcp request handler', () => {
       },
       instructions: 'Use the available MCP tools.'
     });
+  });
+
+  it('assert :: uses route-specific mcp metadata', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute(
+        {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'initialize'
+        },
+        {
+          title: 'Route MCP Server',
+          description: 'Route MCP description.',
+          instructions: 'Use the route-specific MCP tools.'
+        }
+      )
+    );
+
+    const result = getBody(response).result;
+
+    equal(result.serverInfo.title, 'Route MCP Server');
+    equal(result.serverInfo.description, 'Route MCP description.');
+    equal(result.instructions, 'Use the route-specific MCP tools.');
   });
 
   it('assert :: lists reflected tools as json schema', async () => {

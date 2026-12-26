@@ -85,7 +85,7 @@ const processMcpMethod = async (
     }
 
     case 'initialize': {
-      return processInitialize(service);
+      return processInitialize(service, route);
     }
 
     case 'tools/list': {
@@ -102,16 +102,16 @@ const processMcpMethod = async (
   }
 };
 
-const processInitialize = (service: HttpService) => {
-  const { displayName, labels } = service;
+const processInitialize = (service: HttpService, route: MatchingMcpRoute) => {
+  const { displayName } = service;
 
   return {
     protocolVersion: McpProtocol.Version,
-    instructions: labels.instructions,
+    instructions: route.labels?.instructions ?? service.labels?.instructions,
     serverInfo: {
       name: service.name,
-      title: labels.title ?? displayName,
-      description: labels.description ?? labels.summary,
+      title: route.labels?.title ?? service.labels?.title ?? displayName,
+      description: route.labels?.description ?? route.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
       version: Runtime.getReleaseVersion()
     },
     capabilities: {

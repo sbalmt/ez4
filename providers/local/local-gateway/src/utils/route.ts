@@ -1,6 +1,6 @@
 import type { AuthHandler, HttpHandler, HttpErrors, HttpPreferences, HttpService, McpTool } from '@ez4/gateway/library';
+import type { DeclarationLabels, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { EmulatorRequestEvent, LinkedVariables } from '@ez4/project/library';
-import type { ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 
 export const enum RouteType {
   Http = 'http',
@@ -26,6 +26,7 @@ export type RouteData = BaseRouteData & {
 
 export type McpRouteData = BaseRouteData & {
   type: RouteType.Mcp;
+  labels?: DeclarationLabels;
   tools: McpTool[];
 };
 
@@ -60,6 +61,7 @@ export const buildRoutes = (service: HttpService) => {
     if ('tools' in route) {
       routes[method][path] = {
         type: RouteType.Mcp,
+        labels: route.labels,
         preferences: route.preferences ?? defaultPreferences,
         variables: route.variables,
         authorizer: route.authorizer,

@@ -12,7 +12,7 @@ import type { McpTool } from './tool';
  * - Reuses HTTP authorization, middleware, lifecycle, CORS, and deployment settings.
  * - Uses POST for the HTTP JSON-RPC transport.
  */
-export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = AuthRequest> extends WebTarget {
+export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = any> extends WebTarget {
   /**
    * MCP endpoint path.
    *
