@@ -22,6 +22,7 @@ export type BundlerOptions = {
   listener?: BundlerEntrypoint;
   middlewares?: BundlerEntrypoint[];
   handler: BundlerEntrypoint;
+  additionalHandlers?: BundlerEntrypoint[];
   context?: Record<string, LinkedContext>;
   define?: Record<string, string>;
   external?: string[];

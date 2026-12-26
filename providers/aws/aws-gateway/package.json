@@ -65,6 +65,7 @@
     "@ez4/common": "^0.61.0",
     "@ez4/http": "^0.61.0",
     "@ez4/gateway": "^0.61.0",
+    "@ez4/jsonschema": "^0.61.0",
     "@ez4/project": "^0.61.0",
     "@ez4/runtime": "^0.61.0",
     "@ez4/schema": "^0.61.0",

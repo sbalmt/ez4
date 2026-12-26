@@ -33,8 +33,12 @@ export const makeMcpToolInvoker = (options: McpInvokerOptions): ModuleInvoker<Ht
     Runtime.setTraceId(traceId);
 
     const request: AnyObject = {
+      method: original.method,
+      path: original.path,
+      data: original.body,
       requestId: getRandomUUID(),
       timestamp: new Date(),
+      encoded: false,
       traceId
     };
 

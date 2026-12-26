@@ -63,7 +63,7 @@ export namespace Http {
   export type Provider = HttpProvider;
   export type AuthProvider = HttpAuthProvider;
 
-  export type Incoming<T extends Request> = HttpIncoming<T>;
+  export type Incoming<T extends Request | McpRequest> = HttpIncoming<T>;
   export type AuthIncoming<T extends AuthRequest> = HttpAuthIncoming<T>;
 
   export type Handler<T extends Request> = HttpHandler<T>;

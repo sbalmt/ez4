@@ -16,6 +16,7 @@ declare const __MODULE_PATH: string;
 
 const bundleTemplateFiles: Record<IntegrationFunctionType, string> = {
   [IntegrationFunctionType.HttpRequest]: 'request.ts',
+  [IntegrationFunctionType.McpRequest]: 'mcp.ts',
   [IntegrationFunctionType.WsConnection]: 'connection.ts',
   [IntegrationFunctionType.WsMessage]: 'message.ts'
 };
@@ -64,6 +65,7 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     workspacePath,
     entrypointFile,
     exportName,
+    projectVersion: parameters.release?.version,
     projectPrefix,
     projectBranch,
     projectName,
@@ -126,6 +128,54 @@ export const bundleConnectionFunction = (exportName: string, parameters: Integra
       __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
     },
     handler,
+    middlewares,
+    listener,
+    debug
+  });
+};
+
+export const bundleMcpFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
+  const {
+    handler,
+    additionalHandlers,
+    middlewares,
+    listener,
+    preferences,
+    functionName,
+    context,
+    references,
+    debug,
+    workspacePath,
+    entrypointFile,
+    projectPrefix,
+    projectBranch,
+    projectName,
+    mcpTools,
+    mcpInfo
+  } = parameters;
+
+  const definitions = getDefinitionsObject(connections);
+
+  return getFunctionBundle(IntegrationServiceName, {
+    context: context && references ? pickObject(context, references) : context,
+    templateFile: getBundleTemplateFile(IntegrationFunctionType.McpRequest),
+    resourceName: functionName,
+    filePrefix: 'api',
+    workspacePath,
+    entrypointFile,
+    exportName,
+    projectPrefix,
+    projectBranch,
+    projectName,
+    projectVersion: parameters.release?.version,
+    define: {
+      ...definitions,
+      __EZ4_MCP_TOOLS: JSON.stringify(mcpTools ?? []),
+      __EZ4_MCP_INFO: JSON.stringify(mcpInfo),
+      __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+    },
+    handler,
+    additionalHandlers,
     middlewares,
     listener,
     debug

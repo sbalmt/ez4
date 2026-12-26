@@ -21,8 +21,15 @@ describe('worker mcp invoker', () => {
     });
 
     invocation.request = {
-      arguments: { value: 2 },
-      identity: { userId: 'user' }
+      method: 'POST',
+      path: '/mcp',
+      body: '{"jsonrpc":"2.0"}',
+      arguments: {
+        value: 2
+      },
+      identity: {
+        userId: 'user'
+      }
     };
 
     const invoke = makeMcpToolInvoker({
@@ -63,6 +70,10 @@ describe('worker mcp invoker', () => {
 
     deepEqual(receivedRequest?.arguments, { value: 2 });
     deepEqual(receivedRequest?.identity, { userId: 'user' });
+    deepEqual(receivedRequest?.method, 'POST');
+    deepEqual(receivedRequest?.path, '/mcp');
+    deepEqual(receivedRequest?.data, '{"jsonrpc":"2.0"}');
+    deepEqual(receivedRequest?.encoded, false);
     deepEqual(response.structuredContent, { result_value: 2 });
   });
 

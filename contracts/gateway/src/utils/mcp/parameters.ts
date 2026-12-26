@@ -1,15 +1,16 @@
 import type { ObjectSchema } from '@ez4/schema';
+import type { AnyObject } from '@ez4/utils';
 
 import { createValidatorContext, getErrorDetails, validate } from '@ez4/validator';
-import { SchemaType } from '@ez4/schema';
 import { McpInvalidParamsError } from '@ez4/gateway';
+import { SchemaType } from '@ez4/schema';
 
-export type McpToolCallParameters = {
+type McpToolCallParameters = {
   name: string;
-  arguments?: unknown;
+  arguments?: AnyObject;
 };
 
-const PARAMETERS_SCHEMA: ObjectSchema = {
+const TOOL_CALL_PARAMETERS_SCHEMA: ObjectSchema = {
   type: SchemaType.Object,
   definitions: {
     extensible: true
@@ -29,12 +30,18 @@ const PARAMETERS_SCHEMA: ObjectSchema = {
   }
 };
 
-export const getMcpToolCallParameters = async (input: unknown): Promise<McpToolCallParameters> => {
+/**
+ * Validate and resolve MCP tool call parameters.
+ *
+ * @param input Tool call parameters.
+ * @returns Returns the validated tool call parameters.
+ */
+export const resolveMcpToolCallParameters = async (input: unknown): Promise<McpToolCallParameters> => {
   const validationContext = createValidatorContext({
     property: '$params'
   });
 
-  const validationErrors = await validate(input, PARAMETERS_SCHEMA, validationContext);
+  const validationErrors = await validate(input, TOOL_CALL_PARAMETERS_SCHEMA, validationContext);
 
   if (validationErrors.length) {
     throw new McpInvalidParamsError('Malformed tool call params.', {

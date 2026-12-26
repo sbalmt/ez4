@@ -1,10 +1,11 @@
 import type { EmulateServiceContext, EmulatorResponse, ServeOptions } from '@ez4/project/library';
+import type { JsonRpcRequest, McpToolResult } from '@ez4/gateway/utils';
 import type { HttpService, McpTool } from '@ez4/gateway/library';
-import type { JsonRpcRequest } from '@ez4/gateway/utils';
-import type { Http, McpToolResult } from '@ez4/gateway';
+import type { AnyObject } from '@ez4/utils';
+import type { Http } from '@ez4/gateway';
 import type { MatchingMcpRoute } from '../../utils/route';
 
-import { isJsonRpcRequest } from '@ez4/gateway/utils';
+import { isJsonRpcRequest, parseJsonRpcRequestBody, resolveMcpToolCallParameters, resolveMcpToolError } from '@ez4/gateway/utils';
 import { getJsonSchema } from '@ez4/jsonschema';
 import { Runtime } from '@ez4/runtime';
 
@@ -15,15 +16,12 @@ import {
   McpInvalidRequestError,
   McpMethodNotFoundError,
   McpParseError,
-  McpToolError,
   McpProtocol
 } from '@ez4/gateway';
 
-import { getMcpToolCallParameters } from '../../utils/mcp/parameters';
 import { getMcpEmptyResponse, getMcpErrorResponse, getMcpSuccessResponse } from '../../utils/mcp/response';
 import { reconstructMcpError } from '../../utils/mcp/errors';
 import { invokeGatewayModule } from '../../utils/module';
-import { parseJsonMessage } from '../../utils/parse';
 
 type McpToolInvoker = (
   service: HttpService,
@@ -31,7 +29,7 @@ type McpToolInvoker = (
   context: EmulateServiceContext,
   route: MatchingMcpRoute,
   tool: McpTool,
-  argumentsValue: unknown,
+  argumentsValue: AnyObject | undefined,
   identity?: Http.Identity
 ) => Promise<McpToolResult>;
 
@@ -42,7 +40,7 @@ export const processMcpRequest = async (
   route: MatchingMcpRoute,
   identity?: Http.Identity
 ): Promise<EmulatorResponse> => {
-  const message = parseJsonMessage(route.body);
+  const message = parseJsonRpcRequestBody(route.body);
 
   if (message instanceof Error) {
     return getMcpErrorResponse(undefined, new McpParseError(undefined, { reason: message.message }));
@@ -146,7 +144,7 @@ const processToolCall = async (
   params: unknown,
   identity: Http.Identity | undefined
 ) => {
-  const { name, arguments: argumentsValue } = await getMcpToolCallParameters(params);
+  const { name, arguments: argumentsValue } = await resolveMcpToolCallParameters(params);
 
   const tool = route.tools.find(({ name: toolName, handler }) => (toolName ?? handler.name) === name);
 
@@ -157,19 +155,11 @@ const processToolCall = async (
   try {
     return await invokeMcpTool(service, options, context, route, tool, argumentsValue, identity);
   } catch (error) {
-    if (error instanceof McpError) {
-      throw error;
+    if (!(error instanceof McpError)) {
+      return resolveMcpToolError(error);
     }
 
-    return {
-      isError: true,
-      content: [
-        {
-          type: 'text',
-          text: error instanceof McpToolError ? error.message : 'Tool execution failed.'
-        }
-      ]
-    };
+    throw error;
   }
 };
 
@@ -206,8 +196,11 @@ const invokeMcpTool: McpToolInvoker = async (service, options, context, route, t
       }
     },
     {
-      arguments: argumentsValue,
+      method: route.method,
+      path: route.path,
+      body: route.body?.toString(),
       headers: route.headers,
+      arguments: argumentsValue,
       identity
     }
   );

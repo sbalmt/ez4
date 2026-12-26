@@ -1,6 +1,7 @@
 import type { HttpService } from '@ez4/gateway/library';
 
 import { isEmptyObject } from '@ez4/utils';
+import { getHttpRoutes } from '@ez4/gateway/library';
 
 import { getIndentedOutput } from '../utils/format';
 import { getAnySchemaOutput } from '../schema/any';
@@ -10,7 +11,7 @@ export const getResponseOutput = (service: HttpService) => {
 
   const defaultPreferences = service.defaults?.preferences;
 
-  for (const route of service.routes) {
+  for (const route of getHttpRoutes(service.routes)) {
     const { preferences, handler } = route;
     const { name, response } = handler;
 

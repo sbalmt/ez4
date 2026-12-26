@@ -31,5 +31,5 @@ export interface McpRequest {
    * }
    * ```
    */
-  readonly arguments: WebJsonBody & object;
+  readonly arguments?: WebJsonBody & object;
 }

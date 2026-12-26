@@ -26,12 +26,12 @@ export const getEntrypointCode = async (options: BundlerOptions) => {
   const template = await readFile(options.templateFile);
   const context = buildServiceContext(options.context ?? {});
 
-  const { handler, listener, middlewares = [] } = options;
+  const { handler, additionalHandlers = [], listener, middlewares = [] } = options;
 
   return `
 ${context.packages.join('\n')}
 
-${getHandlerImports(handler, listener, middlewares)}
+${getHandlerImports(handler, additionalHandlers, listener, middlewares)}
 
 const __EZ4_MAKE_LAZY_CONTEXT_FACTORY = (context)=> {
   return new Proxy(context, {
@@ -52,7 +52,10 @@ const __EZ4_MAKE_LAZY_CONTEXT_FACTORY = (context)=> {
 const __EZ4_REPOSITORY = ${context.repository};
 const __EZ4_CONTEXT = ${context.services};
 
-const handle = ${getHandlerComposition(middlewares)};
+const handle = ${getHandlerComposition('__EZ4_HANDLER', middlewares)};
+const __EZ4_HANDLERS = [handle${additionalHandlers
+    .map((_, index) => `, ${getHandlerComposition(`__EZ4_HANDLER_${index}`, middlewares)}`)
+    .join('')}];
 
 const dispatch = async (event, context) => {
   try {
@@ -114,8 +117,20 @@ const getMiddlewareImports = (middlewares: BundlerEntrypoint[]) => {
   };
 };
 
-const getHandlerImports = (handler: BundlerEntrypoint, listener: BundlerEntrypoint | undefined, middlewares: BundlerEntrypoint[]) => {
+const getAdditionalHandlerImports = (handlers: BundlerEntrypoint[]) => {
+  return handlers.map((entrypoint, index) => {
+    return `import { ${entrypoint.functionName} as __EZ4_HANDLER_${index} } from '${getEntrypointImport(entrypoint)}';`;
+  });
+};
+
+const getHandlerImports = (
+  handler: BundlerEntrypoint,
+  additionalHandlers: BundlerEntrypoint[],
+  listener: BundlerEntrypoint | undefined,
+  middlewares: BundlerEntrypoint[]
+) => {
   const handlerImport = `import { ${handler.functionName} as __EZ4_HANDLER } from '${getEntrypointImport(handler)}';`;
+  const additionalHandlerImports = getAdditionalHandlerImports(additionalHandlers);
 
   const { imports: middlewareImports } = getMiddlewareImports(middlewares);
 
@@ -123,14 +138,14 @@ const getHandlerImports = (handler: BundlerEntrypoint, listener: BundlerEntrypoi
     ? `import { ${listener.functionName} as __EZ4_DISPATCH } from '${getEntrypointImport(listener)}';`
     : `const __EZ4_DISPATCH = null;`;
 
-  return [handlerImport, ...middlewareImports, listenerImport].join('\n');
+  return [handlerImport, ...additionalHandlerImports, ...middlewareImports, listenerImport].join('\n');
 };
 
-const getHandlerComposition = (middlewares: BundlerEntrypoint[]) => {
+const getHandlerComposition = (handler: string, middlewares: BundlerEntrypoint[]) => {
   const { names } = getMiddlewareImports(middlewares);
 
   return `[${names.join(', ')}].reduceRight(
   (next, middleware) => middleware(next, __EZ4_CONTEXT),
-  __EZ4_HANDLER
+  ${handler}
 )`;
 };

@@ -1,0 +1,354 @@
+import type { APIGatewayProxyEventV2WithLambdaAuthorizer, APIGatewayProxyResultV2, Context } from 'aws-lambda';
+import type { Http } from '@ez4/gateway';
+import type { JsonRpcId, JsonRpcRequest, McpServerInfo, McpToolDefinition } from '@ez4/gateway/utils';
+import type { ValidationCustomContext } from '@ez4/validator';
+import type { HttpPreferences } from '@ez4/gateway/library';
+import type { AnyObject } from '@ez4/utils';
+
+import { Runtime, ServiceError, ServiceEventType } from '@ez4/runtime';
+import { getJsonSchema } from '@ez4/jsonschema';
+
+import {
+  McpError,
+  McpInternalError,
+  McpInvalidParamsError,
+  McpInvalidRequestError,
+  McpMethodNotFoundError,
+  McpParseError,
+  McpProtocol
+} from '@ez4/gateway';
+
+import {
+  resolveMcpToolCallParameters,
+  getRpcErrorResponse,
+  getRpcSuccessResponse,
+  parseJsonRpcRequestBody,
+  isJsonRpcRequest,
+  resolveIdentity,
+  resolveMcpToolArguments,
+  resolveMcpToolError,
+  resolveMcpToolResponse,
+  resolveTraceId,
+  resolveValidation
+} from '@ez4/gateway/utils';
+
+type RequestEvent = APIGatewayProxyEventV2WithLambdaAuthorizer<any>;
+type ResponseEvent = APIGatewayProxyResultV2;
+
+type McpToolHandler = (request: Http.McpRequest, context: object) => Promise<Http.McpResponse>;
+
+declare const __EZ4_MCP_INFO: McpServerInfo;
+declare const __EZ4_MCP_TOOLS: McpToolDefinition[];
+declare const __EZ4_HANDLERS: McpToolHandler[];
+declare const __EZ4_PREFERENCES: HttpPreferences | undefined;
+declare const __EZ4_CONTEXT: object;
+
+declare function dispatch(event: AnyObject, context: object): Promise<void>;
+
+/**
+ * Entrypoint to handle MCP requests over API Gateway.
+ */
+export async function mcpRequestEntrypoint(event: RequestEvent, context: Context): Promise<ResponseEvent> {
+  Runtime.initialize(context.invokedFunctionArn);
+
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
+
+  Runtime.setTraceId(traceId);
+
+  const message = parseJsonRpcRequestBody(getRequestBody(event));
+
+  if (message instanceof Error) {
+    return getMcpErrorResponse(undefined, new McpParseError(undefined, { reason: message.message }));
+  }
+
+  if (!isJsonRpcRequest(message)) {
+    return getMcpErrorResponse(null, new McpInvalidRequestError());
+  }
+
+  if (message.id === undefined) {
+    return getMcpEmptyResponse();
+  }
+
+  try {
+    const result = await processMcpMethod(event, context, message, traceId);
+
+    return getMcpSuccessResponse(message.id, result);
+  } catch (error) {
+    if (error instanceof McpError) {
+      return getMcpErrorResponse(message.id, error);
+    }
+
+    return getMcpErrorResponse(
+      message.id,
+      new McpInternalError(undefined, {
+        reason: error instanceof Error ? error.message : String(error)
+      })
+    );
+  }
+}
+
+const processMcpMethod = async (event: RequestEvent, context: Context, message: JsonRpcRequest, traceId?: string) => {
+  switch (message.method) {
+    default: {
+      throw new McpMethodNotFoundError();
+    }
+
+    case 'initialize': {
+      return {
+        protocolVersion: McpProtocol.Version,
+        instructions: __EZ4_MCP_INFO.instructions,
+        serverInfo: {
+          title: __EZ4_MCP_INFO.title,
+          description: __EZ4_MCP_INFO.description,
+          name: __EZ4_MCP_INFO.title ?? __EZ4_MCP_INFO.name,
+          version: Runtime.getProjectVersion()
+        },
+        capabilities: {
+          tools: {}
+        }
+      };
+    }
+
+    case 'tools/list': {
+      const schemaOptions = {
+        namingStyle: __EZ4_PREFERENCES?.namingStyle
+      };
+
+      return {
+        tools: __EZ4_MCP_TOOLS.map(({ name, title, description, arguments: argumentsSchema, output }) => {
+          return {
+            title,
+            name,
+            description,
+            inputSchema: getJsonSchema(argumentsSchema, schemaOptions),
+            outputSchema: output && getJsonSchema(output, schemaOptions)
+          };
+        })
+      };
+    }
+
+    case 'tools/call': {
+      const { name, arguments: argumentsValue } = await resolveMcpToolCallParameters(message.params);
+
+      const toolIndex = __EZ4_MCP_TOOLS.findIndex((tool) => tool.name === name);
+
+      if (toolIndex < 0) {
+        throw new McpInvalidParamsError(`Unknown tool: ${name}`);
+      }
+
+      return invokeMcpTool(event, context, toolIndex, argumentsValue, traceId);
+    }
+
+    case 'ping': {
+      return {};
+    }
+  }
+};
+
+const invokeMcpTool = async (
+  event: RequestEvent,
+  context: Context,
+  toolIndex: number,
+  argumentsValue: AnyObject | undefined,
+  traceId?: string
+) => {
+  const { requestContext } = event;
+
+  const tool = __EZ4_MCP_TOOLS[toolIndex];
+  const handler = __EZ4_HANDLERS[toolIndex];
+
+  const request: Http.Incoming<Http.McpRequest> = {
+    requestId: context.awsRequestId,
+    timestamp: new Date(requestContext.timeEpoch),
+    method: requestContext.http.method,
+    path: requestContext.http.path,
+    encoded: event.isBase64Encoded,
+    data: event.body,
+    traceId
+  };
+
+  const milliseconds = Math.max(0, context.getRemainingTimeInMillis() - 1000);
+  const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
+
+  try {
+    await onBegin(request);
+
+    Object.assign(request, await getIncomingRequest(event, tool, argumentsValue));
+
+    await onReady(request);
+
+    const response = await handler(request, __EZ4_CONTEXT);
+
+    await onDone(request);
+
+    return resolveMcpToolResponse(
+      {
+        schema: tool.output
+      },
+      response,
+      __EZ4_PREFERENCES
+    );
+  } catch (error) {
+    await onError(error, request);
+
+    if (!(error instanceof McpError)) {
+      return resolveMcpToolError(error);
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeoutEvent);
+    await onEnd(request);
+  }
+};
+
+const getIncomingRequest = async (event: RequestEvent, tool: McpToolDefinition, argumentsValue: AnyObject | undefined) => {
+  return {
+    identity: await getIncomingIdentity(event, tool),
+    arguments: await resolveMcpToolArguments(argumentsValue, tool.arguments, __EZ4_PREFERENCES, onCustomValidation)
+  };
+};
+
+const getIncomingIdentity = async (event: RequestEvent, tool: McpToolDefinition) => {
+  if (!tool.identity) {
+    return undefined;
+  }
+
+  const { requestContext } = event;
+
+  try {
+    const identity = requestContext?.authorizer?.lambda?.identity;
+
+    return await resolveIdentity(JSON.parse(identity ?? '{}'), tool.identity, onCustomValidation);
+  } catch (error) {
+    if (error instanceof ServiceError) {
+      throw new McpInvalidParamsError(error.message, error.context);
+    }
+
+    if (error instanceof Error) {
+      throw new McpInvalidParamsError(error.message);
+    }
+
+    throw error;
+  }
+};
+
+const getRequestBody = (event: RequestEvent) => {
+  if (event.isBase64Encoded) {
+    return Buffer.from(event.body ?? '', 'base64').toString('utf-8');
+  }
+
+  return event.body;
+};
+
+const getMcpEmptyResponse = (): ResponseEvent => {
+  return {
+    statusCode: 202,
+    headers: getMcpHeaders()
+  };
+};
+
+const getMcpSuccessResponse = (id: JsonRpcId | undefined, result: unknown): ResponseEvent => {
+  return {
+    statusCode: 200,
+    headers: getMcpHeaders(true),
+    body: JSON.stringify(getRpcSuccessResponse(id, result))
+  };
+};
+
+const getMcpErrorResponse = (id: JsonRpcId | undefined, error: McpError): ResponseEvent => {
+  return {
+    statusCode: 200,
+    headers: getMcpHeaders(true),
+    body: JSON.stringify(
+      getRpcErrorResponse(id, {
+        code: error.code,
+        message: error.message,
+        data: error.context
+      })
+    )
+  };
+};
+
+const getMcpHeaders = (json = false) => {
+  const traceId = Runtime.getTraceId();
+
+  return {
+    ...(json && {
+      'content-type': 'application/json'
+    }),
+    'mcp-protocol-version': McpProtocol.Version,
+    ...(traceId && {
+      'x-trace-id': traceId
+    })
+  };
+};
+
+const onCustomValidation = (value: unknown, context: ValidationCustomContext) => {
+  return resolveValidation(value, __EZ4_CONTEXT, context.type);
+};
+
+const onBegin = (request: Partial<Http.Incoming<Http.McpRequest>>) => {
+  return dispatch(
+    {
+      type: ServiceEventType.Begin,
+      request
+    },
+    __EZ4_CONTEXT
+  );
+};
+
+const onReady = (request: Partial<Http.Incoming<Http.McpRequest>>) => {
+  return dispatch(
+    {
+      type: ServiceEventType.Ready,
+      request
+    },
+    __EZ4_CONTEXT
+  );
+};
+
+const onDone = (request: Partial<Http.Incoming<Http.McpRequest>>) => {
+  return dispatch(
+    {
+      type: ServiceEventType.Done,
+      request
+    },
+    __EZ4_CONTEXT
+  );
+};
+
+const onTimeout = (request: Partial<Http.Incoming<Http.McpRequest>>, timeoutAfter: number) => {
+  console.warn({ traceId: Runtime.getTraceId(), timeoutAfter });
+
+  return dispatch(
+    {
+      type: ServiceEventType.Timeout,
+      request
+    },
+    __EZ4_CONTEXT
+  );
+};
+
+const onError = (error: unknown, request: Partial<Http.Incoming<Http.McpRequest>>) => {
+  console.error({ traceId: Runtime.getTraceId(), error });
+
+  return dispatch(
+    {
+      type: ServiceEventType.Error,
+      request,
+      error
+    },
+    __EZ4_CONTEXT
+  );
+};
+
+const onEnd = (request: Partial<Http.Incoming<Http.McpRequest>>) => {
+  return dispatch(
+    {
+      type: ServiceEventType.End,
+      request
+    },
+    __EZ4_CONTEXT
+  );
+};

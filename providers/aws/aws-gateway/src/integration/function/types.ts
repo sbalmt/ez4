@@ -1,7 +1,8 @@
 import type { ArraySchema, ObjectSchema, ScalarSchema, UnionSchema } from '@ez4/schema';
 import type { ContextSource, LinkedVariables } from '@ez4/project/library';
-import type { FunctionParameters } from '@ez4/aws-function';
+import type { McpServerInfo, McpToolDefinition } from '@ez4/gateway/utils';
 import type { HttpPreferences } from '@ez4/gateway/library';
+import type { FunctionParameters } from '@ez4/aws-function';
 
 export type IntegrationFunction = {
   functionName: string;
@@ -19,6 +20,7 @@ export type IntegrationFunctionParameters = Omit<
 > & {
   type: IntegrationFunctionType;
   handler: IntegrationEntrypoint;
+  additionalHandlers?: IntegrationEntrypoint[];
   middlewares?: IntegrationFunction[];
   listener?: IntegrationFunction;
   preferences?: HttpPreferences;
@@ -29,6 +31,8 @@ export type IntegrationFunctionParameters = Omit<
   bodySchema?: ObjectSchema | UnionSchema | ArraySchema | ScalarSchema;
   responseSchema?: ObjectSchema | UnionSchema | ArraySchema | ScalarSchema;
   errorsMap?: Record<string, number>;
+  mcpTools?: McpToolDefinition[];
+  mcpInfo?: McpServerInfo;
   context?: Record<string, ContextSource>;
   variables: (LinkedVariables | undefined)[];
   references?: string[];
@@ -37,6 +41,7 @@ export type IntegrationFunctionParameters = Omit<
 
 export const enum IntegrationFunctionType {
   HttpRequest = 'http-request',
+  McpRequest = 'mcp-request',
   WsConnection = 'ws-connection',
   WsMessage = 'ws-message'
 }

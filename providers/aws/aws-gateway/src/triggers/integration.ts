@@ -1,4 +1,4 @@
-import type { HttpRoute, HttpService, WsService, WsConnection, WsMessage } from '@ez4/gateway/library';
+import type { HttpRoute, HttpService, McpRoute, WsService, WsConnection, WsMessage } from '@ez4/gateway/library';
 import type { DeployOptions, EventContext } from '@ez4/project/library';
 import type { EntryStates } from '@ez4/state';
 import type { GatewayState } from '../gateway/types';
@@ -13,7 +13,7 @@ import { Defaults } from '../utils/defaults';
 import { IntegrationFunctionType } from '../integration/function/types';
 import { createIntegrationFunction } from '../integration/function/service';
 import { getIntegration, createIntegration } from '../integration/service';
-import { getFunctionName, getInternalName } from './utils/name';
+import { getFunctionName, getInternalName, getMcpFunctionName, getMcpInternalName } from './utils/name';
 import { RoleMissingError } from './errors';
 
 export const getIntegrationRequestFunction = (
@@ -25,6 +25,151 @@ export const getIntegrationRequestFunction = (
   context: EventContext
 ) => {
   return getIntegrationFunction(state, service, gatewayState, target, IntegrationFunctionType.HttpRequest, options, context);
+};
+
+export const getIntegrationMcpRequestFunction = (
+  state: EntryStates,
+  service: HttpService,
+  gatewayState: GatewayState,
+  target: McpRoute,
+  options: DeployOptions,
+  context: EventContext
+) => {
+  if (!context.role || !isRoleState(context.role)) {
+    throw new RoleMissingError();
+  }
+
+  const [firstTool, ...otherTools] = target.tools;
+
+  if (!firstTool) {
+    throw new Error(`MCP route ${target.path} has no tools.`);
+  }
+
+  const defaults = deepMerge(options.defaults ?? {}, service.defaults ?? {});
+  const {
+    runtime = defaults.runtime ?? Defaults.Runtime,
+    architecture = defaults.architecture ?? Defaults.Architecture,
+    logRetention = defaults.logRetention ?? Defaults.LogRetention,
+    logLevel = defaults.logLevel ?? Defaults.LogLevel,
+    timeout = defaults.timeout ?? Defaults.Timeout,
+    memory = defaults.memory ?? Defaults.Memory,
+    debug = defaults.debug ?? options.debug,
+    middlewares = [],
+    listener = defaults.listener,
+    files,
+    vpc
+  } = target;
+
+  const internalName = getMcpInternalName(service, target);
+  const integrationName = getMcpFunctionName(service, target, options);
+  let handlerState = tryGetFunctionState(context, internalName, options);
+
+  if (!handlerState) {
+    const { release, tags } = options;
+
+    const allMiddlewares = [...(defaults.middlewares ?? []), ...middlewares];
+    const allHandlers = target.tools.map(({ handler }) => handler);
+    const allProviderServices = target.tools.flatMap(({ handler }) => Object.keys(handler.provider?.services ?? {}));
+
+    const references = arrayUnique([
+      ...allHandlers.flatMap((handler) => getContextReferences(handler, ...allMiddlewares, listener) ?? []),
+      ...allProviderServices
+    ]);
+
+    const logGroupState = createLogGroup(state, {
+      dependencies: [gatewayState.entryId],
+      groupName: integrationName,
+      retention: logRetention,
+      tags
+    });
+
+    const toEntrypoint = (handler: typeof firstTool.handler) => {
+      return {
+        sourceFile: handler.file,
+        functionName: handler.name,
+        module: handler.module,
+        dependencies: context.getDependencyFiles(handler.file)
+      };
+    };
+
+    handlerState = createIntegrationFunction(state, context.role, logGroupState, {
+      functionName: integrationName,
+      description: service.description,
+      timeout: Math.max(5, timeout - 1),
+      variables: [options.variables, service.variables, target.variables],
+      context: service.context,
+      dependencies: [gatewayState.entryId],
+      workspacePath: options.workspacePath,
+      entrypointFile: options.bundle?.entrypointFile,
+      projectPrefix: options.prefix,
+      projectBranch: options.branchName,
+      projectName: options.projectName,
+      release,
+      architecture,
+      logLevel,
+      runtime,
+      memory,
+      type: IntegrationFunctionType.McpRequest,
+      files,
+      debug,
+      tags,
+      vpc,
+      handler: toEntrypoint(firstTool.handler),
+      additionalHandlers: otherTools.map(({ handler }) => toEntrypoint(handler)),
+      middlewares: allMiddlewares.map((middleware) => ({
+        functionName: middleware.name,
+        sourceFile: middleware.file,
+        module: middleware.module
+      })),
+      listener: listener && {
+        functionName: listener.name,
+        sourceFile: listener.file,
+        module: listener.module
+      },
+      preferences: {
+        ...defaults.preferences,
+        ...target.preferences
+      },
+      references,
+      mcpInfo: {
+        name: service.name,
+        title: service.displayName,
+        description: service.description,
+        instructions: service.summary
+      },
+      mcpTools: target.tools.map(({ name, handler }) => ({
+        name: name ?? handler.name,
+        title: handler.summary,
+        description: handler.description,
+        arguments: handler.request.arguments,
+        identity: handler.request.identity,
+        output: handler.response.schema
+      }))
+    });
+
+    context.setServiceState(internalName, options, handlerState);
+  }
+
+  const getPriorVariables = handlerState.parameters.getFunctionVariables;
+
+  handlerState.parameters.getFunctionVariables = () => {
+    return target.tools.reduce(
+      (variables, { handler }) => ({
+        ...variables,
+        ...handler.provider?.variables
+      }),
+      getPriorVariables()
+    );
+  };
+
+  return (
+    getIntegration(state, gatewayState, handlerState) ??
+    createIntegration(state, gatewayState, handlerState, {
+      description: service.description,
+      timeout: handlerState.parameters.timeout,
+      fromService: integrationName
+    })
+  );
 };
 
 export const getIntegrationConnectionFunction = (

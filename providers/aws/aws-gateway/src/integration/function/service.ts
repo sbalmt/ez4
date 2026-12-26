@@ -9,17 +9,26 @@ import { createFunction } from '@ez4/aws-function';
 import { hashObject } from '@ez4/utils';
 import { LogLevel } from '@ez4/project';
 
-import { bundleConnectionFunction, bundleMessageFunction, bundleRequestFunction, getBundleTemplateFile } from './bundler';
 import { IntegrationFunctionType } from './types';
+
+import {
+  bundleConnectionFunction,
+  bundleMcpFunction,
+  bundleMessageFunction,
+  bundleRequestFunction,
+  getBundleTemplateFile
+} from './bundler';
 
 const BUNDLE_FUNCTIONS: Record<IntegrationFunctionType, BundleFunction> = {
   [IntegrationFunctionType.HttpRequest]: bundleRequestFunction,
+  [IntegrationFunctionType.McpRequest]: bundleMcpFunction,
   [IntegrationFunctionType.WsConnection]: bundleConnectionFunction,
   [IntegrationFunctionType.WsMessage]: bundleMessageFunction
 };
 
 const HANDLER_NAMES: Record<IntegrationFunctionType, string> = {
   [IntegrationFunctionType.HttpRequest]: 'httpRequestEntrypoint',
+  [IntegrationFunctionType.McpRequest]: 'mcpRequestEntrypoint',
   [IntegrationFunctionType.WsConnection]: 'wsConnectionEntrypoint',
   [IntegrationFunctionType.WsMessage]: 'wsMessageEntrypoint'
 };
@@ -31,7 +40,21 @@ export const createIntegrationFunction = <E extends EntryState>(
   parameters: IntegrationFunctionParameters
 ) => {
   const { headersSchema, parametersSchema, querySchema, bodySchema, identitySchema, responseSchema } = parameters;
-  const { type, handler, listener, middlewares = [], variables, debug, references, architecture, preferences, errorsMap } = parameters;
+  const {
+    type,
+    handler,
+    additionalHandlers = [],
+    listener,
+    middlewares = [],
+    variables,
+    debug,
+    references,
+    architecture,
+    preferences,
+    errorsMap,
+    mcpTools,
+    mcpInfo
+  } = parameters;
 
   return createFunction(state, roleState, logGroupState, {
     sourceFile: handler.sourceFile,
@@ -63,6 +86,7 @@ export const createIntegrationFunction = <E extends EntryState>(
         handler.sourceFile,
         getBundleTemplateFile(type),
         ...handler.dependencies,
+        ...additionalHandlers.flatMap(({ sourceFile, dependencies }) => [sourceFile, ...dependencies]),
         ...middlewares.map(({ sourceFile }) => sourceFile),
         ...(listener ? [listener.sourceFile] : []),
         ...(parameters.entrypointFile ? [parameters.entrypointFile] : [])
@@ -78,6 +102,9 @@ export const createIntegrationFunction = <E extends EntryState>(
         bodySchema,
         identitySchema,
         responseSchema,
+        additionalHandlers,
+        mcpTools,
+        mcpInfo,
         preferences,
         errorsMap,
         middlewares,
