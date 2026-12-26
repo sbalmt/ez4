@@ -50,6 +50,7 @@ Each component exposes a **contract**, a strongly typed interface that describes
 Read the [quick start](./documentation/quick-start.md) guide and explore the examples to begin.
 
 - [Get started with API Gateway](./examples/hello-aws-gateway)
+- [Get started with MCP server](./examples/aws-mcp-server)
 - [Get started with CloudFront](./examples/hello-aws-cloudfront)
 - [Get started with DynamoDB](./examples/hello-aws-dynamodb)
 - [Get started with Aurora RDS](./examples/hello-aws-aurora)
@@ -81,6 +82,7 @@ Read the [quick start](./documentation/quick-start.md) guide and explore the exa
 - [Middlewares overview](./documentation/middlewares.md)
 - [Listeners overview](./documentation/listeners.md)
 - [Architecture overview](./documentation/architecture.md)
+- [Labels overview](./documentation/labels.md)
 - [Philosophy](./documentation/philosophy.md)
 
 ## Requirements
