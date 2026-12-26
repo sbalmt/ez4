@@ -31,7 +31,7 @@ declare class AddResponse implements Http.McpResponse {
 
 /**
  * @summary Add Numbers
- * @description Add two numbers.
+ * @description Add two numbers and return their sum.
  */
 export function addHandler(request: AddRequest): AddResponse {
   const { a, b } = request.arguments;

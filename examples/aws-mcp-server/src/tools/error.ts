@@ -15,7 +15,7 @@ declare class ErrorResponse implements Http.McpResponse {}
 
 /**
  * @summary Tool Error
- * @description Throw an MCP tool error and record internal context.
+ * @description Raise an MCP tool error while preserving internal error context.
  */
 export function errorHandler(request: ErrorRequest): ErrorResponse {
   const { reason } = request.arguments;
