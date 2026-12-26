@@ -47,6 +47,19 @@ describe('number type transformation', () => {
     deepEqual(transform(undefined, schema), 789);
   });
 
+  it('assert :: number (no conversion)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Number
+    };
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform('123', schema, context), '123');
+    deepEqual(transform('4.56', schema, context), '4.56');
+  });
+
   it('assert :: number (no return)', () => {
     const schema: AnySchema = {
       type: SchemaType.Number

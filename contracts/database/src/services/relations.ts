@@ -96,7 +96,7 @@ type ExtractRelations<
               indexes: RelationIndexes<N, I, R>;
               updates: UpdateRelationSchemas<N, S, I, R>;
               inserts: InsertRelationSchemas<N, PropertyType<N, S>, S, I, R>;
-              selects: SelectRelationSchemas<S, I, R> & NestedSelectRelationSchemas<T, S, I, R>;
+              selects: SelectRelationSchemas<S, R> & NestedSelectRelationSchemas<T, S, I, R>;
               records: MergeObject<RecordsRelationSchemas<PropertyType<N, S>, S, I, R>, NestedRecordsRelationSchemas<T, S, I, R>>;
               filters: FilterRelationSchemas<S, R> & NestedFilterRelationSchemas<T, S, I, R>;
               includes: NestedIncludeRelationSchemas<T, S, I, R>;
@@ -250,8 +250,8 @@ type InsertRelationSchemas<
 /**
  * Produce an object containing relation schemas for selects.
  */
-type SelectRelationSchemas<S extends Record<string, TableSchema>, I extends Record<string, TableIndexes>, R extends AnyObject> = {
-  [P in keyof R as RelationTargetAlias<P>]?: SelectRelationSchema<R[P], S, I>;
+type SelectRelationSchemas<S extends Record<string, TableSchema>, R extends AnyObject> = {
+  [P in keyof R as RelationTargetAlias<P>]?: SourceColumnSchema<R[P], S>;
 };
 
 /**
@@ -324,16 +324,6 @@ type ChangeRelationSchema<N, C, V, S extends Record<string, TableSchema>, I exte
         ? Exclusive<Omit<SourceColumnSchema<C, S>, RelationSourceColumn<C>>, UniqueKeyConnectionSchema<C, S, I>>
         : Exclusive<SourceColumnSchema<C, S>, UniqueKeyConnectionSchema<C, S, I>>
       : Exclusive<Omit<SourceColumnSchema<C, S>, RelationSourceColumn<C>>, PrimaryKeyConnectionSchema<C, S, I>>[];
-
-/**
- * Produce a select relation schema according to its indexation.
- */
-type SelectRelationSchema<C, S extends Record<string, TableSchema>, I extends Record<string, TableIndexes>> =
-  IsPrimarySourceIndex<C, I> extends true
-    ? SourceColumnSchema<C, S>
-    : IsUniqueSourceIndex<C, I> extends true
-      ? SourceColumnSchema<C, S>
-      : SourceColumnSchema<C, S>;
 
 /**
  * Produce a record relation schema according to its indexation.

@@ -49,6 +49,19 @@ describe('boolean type transformation', () => {
     deepEqual(transform(undefined, schema), true);
   });
 
+  it('assert :: boolean (no conversion)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Boolean
+    };
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform('true', schema, context), 'true');
+    deepEqual(transform('false', schema, context), 'false');
+  });
+
   it('assert :: boolean (no return)', () => {
     const schema: AnySchema = {
       type: SchemaType.Boolean

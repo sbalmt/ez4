@@ -1,5 +1,5 @@
 import type { EntryState } from '@ez4/state';
-import type { AuthorizerFunctionParameters } from './types';
+import type { AuthorizerEntrypoint, AuthorizerFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
@@ -32,30 +32,37 @@ export const bundleApiFunction = (exportName: string, parameters: AuthorizerFunc
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const handlers: [AuthorizerEntrypoint] = [authorizer];
+
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
+    __EZ4_PARAMETERS_SCHEMA: parametersSchema ? JSON.stringify(parametersSchema) : 'undefined',
+    __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+  };
 
   return getFunctionBundle(AuthorizerServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(),
+    bundleFile: authorizer.sourceFile,
     resourceName: functionName,
     filePrefix: 'auth',
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
-      __EZ4_PARAMETERS_SCHEMA: parametersSchema ? JSON.stringify(parametersSchema) : 'undefined',
-      __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
-      __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
-    },
-    handler: authorizer,
+    define,
+    handlers,
     listener,
     debug
   });

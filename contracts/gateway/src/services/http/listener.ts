@@ -1,7 +1,7 @@
 import type { Service } from '@ez4/common';
-import type { HttpProvider } from './provider';
-import type { HttpIncoming } from './incoming';
 import type { HttpRequest } from './request';
+import type { HttpIncoming } from './incoming';
+import type { HttpProvider } from './provider';
 import type { Http } from './contract';
 
 /**

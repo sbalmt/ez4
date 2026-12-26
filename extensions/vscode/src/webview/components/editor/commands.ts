@@ -1,4 +1,4 @@
-import { editor, KeyCode, KeyMod } from 'monaco-editor/esm/vs/editor/editor.api.js';
+import { editor, KeyCode, KeyMod } from 'monaco-editor/editor/editor.api.js';
 
 export const registerEditorCommands = () => {
   editor.addKeybindingRules([
@@ -37,7 +37,7 @@ export const registerEditorCommands = () => {
     if (instance) {
       const text = await navigator.clipboard.readText();
 
-      instance.trigger('keyboard', 'type', {
+      instance.trigger('keyboard', 'paste', {
         text
       });
     }

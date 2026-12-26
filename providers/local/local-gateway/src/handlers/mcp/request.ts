@@ -1,0 +1,207 @@
+import type { EmulateServiceContext, EmulatorResponse, ServeOptions } from '@ez4/project/library';
+import type { JsonRpcRequest, McpToolResult } from '@ez4/gateway/utils';
+import type { HttpService, McpTool } from '@ez4/gateway/library';
+import type { AnyObject } from '@ez4/utils';
+import type { Http } from '@ez4/gateway';
+import type { MatchingMcpRoute } from '../../utils/route';
+
+import { isJsonRpcRequest, parseJsonRpcRequestBody, resolveMcpToolCallParameters, resolveMcpToolError } from '@ez4/gateway/utils';
+import { getJsonSchema } from '@ez4/jsonschema';
+import { Runtime } from '@ez4/runtime';
+
+import {
+  McpError,
+  McpInternalError,
+  McpInvalidParamsError,
+  McpInvalidRequestError,
+  McpMethodNotFoundError,
+  McpParseError,
+  McpProtocol
+} from '@ez4/gateway';
+
+import { getMcpEmptyResponse, getMcpErrorResponse, getMcpSuccessResponse } from '../../utils/mcp/response';
+import { reconstructMcpError } from '../../utils/mcp/errors';
+import { invokeGatewayModule } from '../../utils/module';
+
+type McpToolInvoker = (
+  service: HttpService,
+  options: ServeOptions,
+  context: EmulateServiceContext,
+  route: MatchingMcpRoute,
+  tool: McpTool,
+  argumentsValue: AnyObject | undefined,
+  identity?: Http.Identity
+) => Promise<McpToolResult>;
+
+export const processMcpRequest = async (
+  service: HttpService,
+  options: ServeOptions,
+  context: EmulateServiceContext,
+  route: MatchingMcpRoute,
+  identity?: Http.Identity
+): Promise<EmulatorResponse> => {
+  const message = parseJsonRpcRequestBody(route.body);
+
+  if (message instanceof Error) {
+    return getMcpErrorResponse(undefined, new McpParseError(undefined, { reason: message.message }));
+  }
+
+  if (!isJsonRpcRequest(message)) {
+    return getMcpErrorResponse(null, new McpInvalidRequestError());
+  }
+
+  if (message.id === undefined) {
+    return getMcpEmptyResponse();
+  }
+
+  try {
+    const result = await processMcpMethod(service, options, context, route, message, identity);
+
+    return getMcpSuccessResponse(message.id, result);
+  } catch (error) {
+    if (error instanceof McpError) {
+      return getMcpErrorResponse(message.id, error);
+    }
+
+    const internalError = new McpInternalError(undefined, {
+      reason: error instanceof Error ? error.message : String(error)
+    });
+
+    return getMcpErrorResponse(message.id, internalError);
+  }
+};
+
+const processMcpMethod = async (
+  service: HttpService,
+  options: ServeOptions,
+  context: EmulateServiceContext,
+  route: MatchingMcpRoute,
+  message: JsonRpcRequest,
+  identity: Http.Identity | undefined
+) => {
+  switch (message.method) {
+    default: {
+      throw new McpMethodNotFoundError();
+    }
+
+    case 'initialize': {
+      return processInitialize(service);
+    }
+
+    case 'tools/list': {
+      return processToolList(route);
+    }
+
+    case 'tools/call': {
+      return processToolCall(service, options, context, route, message.params, identity);
+    }
+
+    case 'ping': {
+      return {};
+    }
+  }
+};
+
+const processInitialize = (service: HttpService) => {
+  return {
+    protocolVersion: McpProtocol.Version,
+    instructions: service.summary,
+    serverInfo: {
+      title: service.displayName,
+      description: service.description,
+      name: service.displayName ?? service.name,
+      version: Runtime.getReleaseVersion()
+    },
+    capabilities: {
+      tools: {}
+    }
+  };
+};
+
+const processToolList = (route: MatchingMcpRoute) => {
+  const schemaOptions = {
+    namingStyle: route.preferences?.namingStyle
+  };
+
+  return {
+    tools: route.tools.map(({ name, handler }) => {
+      return {
+        title: handler.summary,
+        name: name ?? handler.name,
+        description: handler.description,
+        inputSchema: getJsonSchema(handler.request.arguments, schemaOptions),
+        outputSchema: handler.response.schema && getJsonSchema(handler.response.schema, schemaOptions)
+      };
+    })
+  };
+};
+
+const processToolCall = async (
+  service: HttpService,
+  options: ServeOptions,
+  context: EmulateServiceContext,
+  route: MatchingMcpRoute,
+  params: unknown,
+  identity: Http.Identity | undefined
+) => {
+  const { name, arguments: argumentsValue } = await resolveMcpToolCallParameters(params);
+
+  const tool = route.tools.find(({ name: toolName, handler }) => (toolName ?? handler.name) === name);
+
+  if (!tool) {
+    throw new McpInvalidParamsError(`Unknown tool: ${name}`);
+  }
+
+  try {
+    return await invokeMcpTool(service, options, context, route, tool, argumentsValue, identity);
+  } catch (error) {
+    if (!(error instanceof McpError)) {
+      return resolveMcpToolError(error);
+    }
+
+    throw error;
+  }
+};
+
+const invokeMcpTool: McpToolInvoker = async (service, options, context, route, tool, argumentsValue, identity) => {
+  const { handler } = tool;
+  const { provider } = handler;
+
+  const targetMiddlewares = [...(service.defaults?.middlewares ?? []), ...(route.middlewares ?? [])];
+  const targetPreferences = route.preferences ?? service.defaults?.preferences;
+
+  return invokeGatewayModule<McpToolResult>(
+    options,
+    context,
+    {
+      handler,
+      middlewares: targetMiddlewares,
+      listener: route.listener ?? service.defaults?.listener,
+      services: provider?.services,
+      timeout: route.timeout ?? service.defaults?.timeout,
+      memory: route.memory ?? service.defaults?.memory,
+      errors: reconstructMcpError,
+      variables: {
+        ...service.variables,
+        ...route.variables,
+        ...provider?.variables
+      },
+      invoker: {
+        name: 'makeMcpToolInvoker',
+        options: {
+          request: handler.request,
+          response: handler.response,
+          preferences: targetPreferences
+        }
+      }
+    },
+    {
+      method: route.method,
+      path: route.path,
+      body: route.body?.toString(),
+      headers: route.headers,
+      arguments: argumentsValue,
+      identity
+    }
+  );
+};

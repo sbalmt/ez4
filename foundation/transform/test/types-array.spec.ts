@@ -89,6 +89,21 @@ describe('array type transformation', () => {
     deepEqual(transform('123, 4.56', schema), [123, 4.56]);
   });
 
+  it('assert :: array (no conversion)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Array,
+      element: {
+        type: SchemaType.Number
+      }
+    };
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform('123, 4.56', schema, context), '123, 4.56');
+  });
+
   it('assert :: array (base64-encoded)', () => {
     const schema: AnySchema = {
       type: SchemaType.Array,
@@ -106,5 +121,11 @@ describe('array type transformation', () => {
 
     deepEqual(transform(b64Input, schema), rawInput);
     deepEqual(transform(rawInput, schema), b64Input);
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform(b64Input, schema, context), rawInput);
   });
 });

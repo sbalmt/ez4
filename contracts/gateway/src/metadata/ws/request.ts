@@ -3,7 +3,6 @@ import type { MemberType } from '@ez4/common/library';
 import type { WsRequest } from './types';
 
 import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } from '@ez4/reflection';
-
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
@@ -32,7 +31,7 @@ export const getWsRequestMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): WsRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getWsRequestMetadata(type.elements[0], parent, reflection, errorList);
   }
 

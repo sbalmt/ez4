@@ -1,5 +1,7 @@
 # EZ4: AWS Certificate: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -16,7 +18,7 @@ Ensure the user performing deployments has the permissions below:
         "acm:AddTagsToCertificate",
         "acm:RemoveTagsFromCertificate"
       ],
-      "Resource": ["arn:aws:acm:us-east-1:295077813784:certificate/*"]
+      "Resource": ["arn:aws:acm:{region}:{account-id}:certificate/*"]
     }
   ]
 }

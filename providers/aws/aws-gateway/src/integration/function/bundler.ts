@@ -16,6 +16,7 @@ declare const __MODULE_PATH: string;
 
 const bundleTemplateFiles: Record<IntegrationFunctionType, string> = {
   [IntegrationFunctionType.HttpRequest]: 'request.ts',
+  [IntegrationFunctionType.McpRequest]: 'mcp.ts',
   [IntegrationFunctionType.WsConnection]: 'connection.ts',
   [IntegrationFunctionType.WsMessage]: 'message.ts'
 };
@@ -32,7 +33,7 @@ export type BundleFunction = (
 
 export const bundleRequestFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
-    handler,
+    handlers,
     middlewares,
     listener,
     preferences,
@@ -51,34 +52,39 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
+    __EZ4_PARAMETERS_SCHEMA: parametersSchema ? JSON.stringify(parametersSchema) : 'undefined',
+    __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
+    __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
+    __EZ4_BODY_SCHEMA: bodySchema ? JSON.stringify(bodySchema) : 'undefined',
+    __EZ4_RESPONSE_SCHEMA: responseSchema ? JSON.stringify(responseSchema) : 'undefined',
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined',
+    __EZ4_ERRORS_MAP: errorsMap ? JSON.stringify(errorsMap) : 'undefined'
+  };
 
   return getFunctionBundle(IntegrationServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(IntegrationFunctionType.HttpRequest),
+    bundleFile: handlers[0].sourceFile,
     resourceName: functionName,
     filePrefix: 'api',
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
-      __EZ4_PARAMETERS_SCHEMA: parametersSchema ? JSON.stringify(parametersSchema) : 'undefined',
-      __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
-      __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
-      __EZ4_BODY_SCHEMA: bodySchema ? JSON.stringify(bodySchema) : 'undefined',
-      __EZ4_RESPONSE_SCHEMA: responseSchema ? JSON.stringify(responseSchema) : 'undefined',
-      __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined',
-      __EZ4_ERRORS_MAP: errorsMap ? JSON.stringify(errorsMap) : 'undefined'
-    },
-    handler,
+    define,
+    handlers,
     middlewares,
     listener,
     debug
@@ -87,7 +93,7 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
 
 export const bundleConnectionFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
-    handler,
+    handlers,
     middlewares,
     listener,
     preferences,
@@ -102,30 +108,85 @@ export const bundleConnectionFunction = (exportName: string, parameters: Integra
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
+    __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
+    __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+  };
 
   return getFunctionBundle(IntegrationServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(IntegrationFunctionType.WsConnection),
+    bundleFile: handlers[0].sourceFile,
     resourceName: functionName,
     filePrefix: 'api',
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_HEADERS_SCHEMA: headersSchema ? JSON.stringify(headersSchema) : 'undefined',
-      __EZ4_QUERY_SCHEMA: querySchema ? JSON.stringify(querySchema) : 'undefined',
-      __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
-      __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
-    },
-    handler,
+    define,
+    handlers,
+    middlewares,
+    listener,
+    debug
+  });
+};
+
+export const bundleMcpFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
+  const {
+    handlers,
+    middlewares,
+    listener,
+    preferences,
+    functionName,
+    context,
+    references,
+    debug,
+    workspacePath,
+    entrypointFile,
+    projectPrefix,
+    projectBranch,
+    projectName,
+    release,
+    mcpTools,
+    mcpInfo
+  } = parameters;
+
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_MCP_TOOLS: JSON.stringify(mcpTools ?? []),
+    __EZ4_MCP_INFO: JSON.stringify(mcpInfo),
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+  };
+
+  return getFunctionBundle(IntegrationServiceName, {
+    context: context && references ? pickObject(context, references) : context,
+    templateFile: getBundleTemplateFile(IntegrationFunctionType.McpRequest),
+    bundleFile: getBundleTemplateFile(IntegrationFunctionType.McpRequest),
+    resourceName: functionName,
+    filePrefix: 'mcp',
+    workspacePath,
+    entrypointFile,
+    exportName,
+    releaseVersion,
+    projectPrefix,
+    projectBranch,
+    projectName,
+    define,
+    handlers,
     middlewares,
     listener,
     debug
@@ -134,7 +195,7 @@ export const bundleConnectionFunction = (exportName: string, parameters: Integra
 
 export const bundleMessageFunction = (exportName: string, parameters: IntegrationFunctionParameters, connections: EntryState[]) => {
   const {
-    handler,
+    handlers,
     middlewares,
     listener,
     preferences,
@@ -149,30 +210,35 @@ export const bundleMessageFunction = (exportName: string, parameters: Integratio
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_BODY_SCHEMA: bodySchema ? JSON.stringify(bodySchema) : 'undefined',
+    __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
+    __EZ4_RESPONSE_SCHEMA: responseSchema ? JSON.stringify(responseSchema) : 'undefined',
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+  };
 
   return getFunctionBundle(IntegrationServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(IntegrationFunctionType.WsMessage),
+    bundleFile: handlers[0].sourceFile,
     resourceName: functionName,
     filePrefix: 'api',
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_BODY_SCHEMA: bodySchema ? JSON.stringify(bodySchema) : 'undefined',
-      __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
-      __EZ4_RESPONSE_SCHEMA: responseSchema ? JSON.stringify(responseSchema) : 'undefined',
-      __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
-    },
-    handler,
+    define,
+    handlers,
     middlewares,
     listener,
     debug

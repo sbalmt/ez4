@@ -4,7 +4,7 @@ import type { EntryStates } from '@ez4/state';
 import type { GatewayState } from '../../gateway/types';
 
 import { getServiceName, isLinkedContextVpcRequired, linkServiceContext } from '@ez4/project/library';
-import { getCorsConfiguration, isHttpService } from '@ez4/gateway/library';
+import { getCorsConfiguration, isHttpMcpRoute, isHttpService } from '@ez4/gateway/library';
 import { createLogGroup, createLogPolicy } from '@ez4/aws-logs';
 import { getFunctionState } from '@ez4/aws-function';
 import { isRoleState } from '@ez4/aws-identity';
@@ -13,11 +13,11 @@ import { createStage } from '../../stage/service';
 import { createRoute } from '../../route/service';
 import { createGateway } from '../../gateway/service';
 import { GatewayProtocol } from '../../gateway/types';
-import { getDisplayName, getInternalName } from '../utils/name';
-import { getIntegrationRequestFunction } from '../integration';
+import { getDisplayName, getInternalName, getMcpInternalName } from '../utils/name';
+import { getIntegrationMcpRequestFunction, getIntegrationRequestFunction } from '../integration';
 import { getAuthorizerFunction } from '../authorizer';
-import { RoleMissingError } from '../errors';
 import { prepareLinkedClient } from './client';
+import { RoleMissingError } from '../errors';
 
 export const prepareHttpLinkedService = (event: ServiceEvent) => {
   const { service, options, context } = event;
@@ -69,18 +69,37 @@ export const connectHttpServices = (event: ConnectResourceEvent) => {
       throw new RoleMissingError();
     }
 
-    for (const { disabled, authorizer, handler } of service.routes) {
+    for (const route of service.routes) {
+      const { disabled, authorizer } = route;
+
       if (disabled) {
         continue;
       }
 
-      const handlerName = getInternalName(service, handler.name);
-      const handlerState = getFunctionState(context, handlerName, options);
+      if (isHttpMcpRoute(route)) {
+        const handlerName = getMcpInternalName(service, route);
+        const handlerState = getFunctionState(context, handlerName, options);
 
-      linkServiceContext(state, handlerState.entryId, service.context);
+        linkServiceContext(state, handlerState.entryId, service.context);
 
-      if (!handlerState.parameters.vpc && handler.isolated) {
-        handlerState.parameters.vpc = isLinkedContextVpcRequired(service.context, handler.provider?.services);
+        if (route.tools.some(({ handler }) => handler.isolated) && !handlerState.parameters.vpc) {
+          handlerState.parameters.vpc = isLinkedContextVpcRequired(
+            service.context,
+            route.tools.reduce((services, { handler }) => {
+              return { ...services, ...handler.provider?.services };
+            }, {})
+          );
+        }
+      } else {
+        const { handler } = route;
+        const handlerName = getInternalName(service, handler.name);
+        const handlerState = getFunctionState(context, handlerName, options);
+
+        linkServiceContext(state, handlerState.entryId, service.context);
+
+        if (!handlerState.parameters.vpc && handler.isolated) {
+          handlerState.parameters.vpc = isLinkedContextVpcRequired(service.context, handler.provider?.services);
+        }
       }
 
       if (authorizer) {
@@ -136,7 +155,10 @@ const createRoutes = (
       continue;
     }
 
-    const integrationState = getIntegrationRequestFunction(state, service, gatewayState, route, options, context);
+    const integrationState = isHttpMcpRoute(route)
+      ? getIntegrationMcpRequestFunction(state, service, gatewayState, route, options, context)
+      : getIntegrationRequestFunction(state, service, gatewayState, route, options, context);
+
     const authorizerState = getAuthorizerFunction(state, service, gatewayState, route, options, context);
 
     createRoute(state, gatewayState, integrationState, authorizerState, {

@@ -1,6 +1,7 @@
 import type { ModuleInvocation, ModuleInvoker } from '@ez4/emulator';
 import type { EventSchema } from '@ez4/topic/utils';
 import type { AnyObject } from '@ez4/utils';
+import type { Topic } from '@ez4/topic';
 
 import { getJsonEvent } from '@ez4/topic/utils';
 import { getRandomUUID } from '@ez4/utils';
@@ -22,17 +23,20 @@ export const makeInvoker = (options: InvokerOptions): ModuleInvoker => {
       requestId: getRandomUUID()
     };
 
-    let currentRequest: AnyObject | undefined;
+    let currentRequest: Topic.Incoming<AnyObject> | undefined;
 
     try {
       await invocation.begin(request);
 
       Runtime.setTraceId(traceId);
 
+      const event = await getJsonEvent(invocation.request, schema);
+
       currentRequest = {
         ...request,
-        event: await getJsonEvent(invocation.request, schema),
-        traceId
+        publishedAt: new Date(),
+        traceId,
+        event
       };
 
       await invocation.ready(currentRequest);

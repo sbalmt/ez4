@@ -5,6 +5,7 @@ import { Runtime } from '../src/services/runtime';
 
 describe('runtime', () => {
   it('assert :: exposes project metadata', () => {
+    equal(Runtime.getReleaseVersion(), 'unknown');
     equal(Runtime.getProjectBranch(), 'unknown');
     equal(Runtime.getProjectPrefix(), 'unknown');
     equal(Runtime.getProjectName(), 'unknown');

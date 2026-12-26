@@ -85,11 +85,13 @@ describe('gateway route', { timeout: 60000 }, () => {
       variables: [],
       memory: 128,
       timeout: 5,
-      handler: {
-        sourceFile: join(baseDir, 'lambda.js'),
-        functionName: 'main',
-        dependencies: []
-      }
+      handlers: [
+        {
+          sourceFile: join(baseDir, 'lambda.js'),
+          functionName: 'main',
+          dependencies: []
+        }
+      ]
     });
 
     const integrationResource = createIntegration(localState, gatewayResource, integrationLambdaResource, {

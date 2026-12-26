@@ -87,15 +87,18 @@ export const loadReferences = async (project: LoadedProjectOptions, overwrites?:
 };
 
 const getImportOptions = (project: LoadedProjectOptions, overwrites?: ReferenceOverwrites): ImportOptions => {
+  const { prefix, branchName, projectName, deployOptions } = project;
+
   const options = {
-    prefix: getServicePrefix(project.prefix),
-    branchName: getServiceBranch(overwrites?.branchName ?? project.branchName),
-    projectName: toKebabCase(project.projectName)
+    prefix: getServicePrefix(prefix),
+    branchName: getServiceBranch(overwrites?.branchName ?? branchName),
+    projectName: toKebabCase(projectName)
   };
 
   return {
     ...options,
     scopeId: getServiceName('', options),
+    deployDisabled: deployOptions?.disabled,
     serviceAddress:
       overwrites?.serverAddress ??
       getServerAddress({

@@ -13,6 +13,7 @@ export type CommonOptions = {
 export type ImportOptions = CommonOptions & {
   scopeId: string;
   serviceAddress: string;
+  deployDisabled?: boolean;
 };
 
 export type DeployOptions = CommonOptions & {

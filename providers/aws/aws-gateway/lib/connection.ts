@@ -11,9 +11,8 @@ import type {
   Context
 } from 'aws-lambda';
 
-import { resolveHeaders, resolveIdentity, resolveQueryStrings, resolveValidation } from '@ez4/gateway/utils';
+import { resolveHeaders, resolveIdentity, resolveQueryStrings, resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { ServiceEventType, Runtime } from '@ez4/runtime';
-import { getRandomUUID } from '@ez4/utils';
 
 type RequestEvent = APIGatewayProxyEventV2WithRequestContext<APIGatewayEventWebsocketRequestContextV2> &
   APIGatewayProxyWithLambdaAuthorizerEvent<any>;
@@ -40,7 +39,7 @@ export async function wsConnectionEntrypoint(event: RequestEvent, context: Conte
   const milliseconds = Math.max(0, context.getRemainingTimeInMillis() - 1000);
   const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
 
-  const traceId = event.headers['x-trace-id'] ?? getRandomUUID();
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
 
   const request: Ws.Incoming<Ws.Event> = {
     timestamp: new Date(requestContext.requestTimeEpoch),

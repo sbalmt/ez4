@@ -1,5 +1,7 @@
 # EZ4: AWS Function: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -35,6 +37,51 @@ Ensure the user performing deployments has the permissions below:
       "Condition": {
         "StringLike": {
           "iam:PassedToService": ["lambda.amazonaws.com"]
+        }
+      }
+    }
+  ]
+}
+```
+
+## Runtime permissions
+
+Lambda execution roles created by EZ4 need permission to write logs and, for VPC functions, manage network interfaces:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": ["arn:aws:logs:{region}:{account-id}:log-group:{prefix}-*:*"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DeleteNetworkInterface"],
+      "Resource": ["*"]
+    }
+  ]
+}
+```
+
+EZ4 also adds Lambda resource-policy statements for AWS service invocations:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": ["s3.amazonaws.com", "sns.amazonaws.com", "apigateway.amazonaws.com"]
+      },
+      "Action": ["lambda:InvokeFunction"],
+      "Resource": "arn:aws:lambda:{region}:{account-id}:function:{prefix}-*",
+      "Condition": {
+        "ArnLike": {
+          "AWS:SourceArn": "{linked-resource-arn}"
         }
       }
     }

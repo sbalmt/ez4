@@ -1,11 +1,18 @@
 import type { AnySchema } from '@ez4/schema';
 
-import { equal } from 'node:assert/strict';
+import { equal, rejects } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { SchemaType } from '@ez4/schema';
-import { UnexpectedPropertiesError, ExpectedNumberTypeError, ExpectedStringTypeError, ExpectedObjectTypeError } from '@ez4/validator';
 import { validate } from '@ez4/validator';
+
+import {
+  UnexpectedPropertiesError,
+  ExpectedNumberTypeError,
+  ExpectedStringTypeError,
+  ExpectedObjectTypeError,
+  ReferenceNotFoundError
+} from '@ez4/validator';
 
 import { assertError } from './common';
 
@@ -98,6 +105,27 @@ describe('object type validation', () => {
     };
 
     equal((await validate(value, schema)).length, 0);
+  });
+
+  it('assert :: object (nullish reference)', async () => {
+    const schema: AnySchema = {
+      type: SchemaType.Reference,
+      identity: 1,
+      optional: true,
+      nullable: true
+    };
+
+    equal((await validate(undefined, schema)).length, 0);
+    equal((await validate(null, schema)).length, 0);
+  });
+
+  it('assert :: object (reference not found)', async () => {
+    const schema: AnySchema = {
+      type: SchemaType.Reference,
+      identity: 1
+    };
+
+    await rejects(async () => validate({ value: 123 }, schema), ReferenceNotFoundError);
   });
 
   it('assert :: object (additional fields)', async () => {

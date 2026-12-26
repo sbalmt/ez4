@@ -22,7 +22,7 @@ export const createTargetFunction = <E extends EntryState>(
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
-    sourceFile: handler.sourceFile,
+    sourceFiles: [handler.sourceFile],
     functionName: parameters.functionName,
     description: parameters.description,
     workspacePath: parameters.workspacePath,

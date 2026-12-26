@@ -1,7 +1,7 @@
 import type { WebDefaults } from '../defaults';
-import type { HttpListener } from './listener';
-import type { HttpMiddleware } from './middleware';
 import type { HttpRequest } from './request';
+import type { HttpMiddleware } from './middleware';
+import type { HttpListener } from './listener';
 import type { HttpErrors } from './errors';
 
 /**

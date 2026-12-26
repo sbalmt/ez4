@@ -1,5 +1,7 @@
 # EZ4: AWS VPC: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -9,11 +11,7 @@ Ensure the user performing deployments has the permissions below:
     {
       "Sid": "VpcManagement",
       "Effect": "Allow",
-      "Action": [
-        "ec2:DescribeSubnets",
-        "ec2:DescribeSecurityGroups",
-        "ec2:DescribeVpcs"
-      ],
+      "Action": ["ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs"],
       "Resource": ["*"]
     }
   ]

@@ -16,17 +16,19 @@ export const resolveReply = (id: string, response: unknown) => {
   }
 };
 
-export const rejectReply = (id: string, data: WorkerErrorSignal['error']) => {
+export const rejectReply = (id: string, error: WorkerErrorSignal['error']) => {
   const promise = ALL_PROMISES.get(id);
 
   if (promise) {
-    const error = new Error(data.message);
+    const localError = new Error(error.message);
 
-    error.name = data.name;
-    error.stack = data.stack;
+    localError.name = error.name;
+    localError.stack = error.stack;
+
+    Object.assign(localError, error.data);
 
     ALL_PROMISES.delete(id);
-    promise.reject(error);
+    promise.reject(localError);
   }
 };
 

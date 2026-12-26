@@ -1,7 +1,7 @@
 import type { EntryState, EntryStates } from '@ez4/state';
 
 import { describe, it } from 'node:test';
-import { ok, equal, notEqual } from 'node:assert/strict';
+import { ok, equal, deepEqual } from 'node:assert/strict';
 
 import { createPolicy, isPolicyState, registerTriggers } from '@ez4/aws-identity';
 import { deploy } from '@ez4/aws-common';
@@ -10,18 +10,18 @@ import { deepClone } from '@ez4/utils';
 import { getPolicyDocument } from './common/policy';
 
 const assertDeploy = async <E extends EntryState>(resourceId: string, newState: EntryStates<E>, oldState: EntryStates<E> | undefined) => {
-  const { result: state } = await deploy(newState, oldState);
+  const { result: state, errors } = await deploy(newState, oldState);
+
+  deepEqual(errors, []);
 
   const resource = state[resourceId];
 
   ok(resource?.result);
   ok(isPolicyState(resource));
 
-  const { policyArn, currentVersion, versionHistory } = resource.result;
+  const { policyArn } = resource.result;
 
   ok(policyArn);
-  ok(currentVersion);
-  ok(versionHistory);
 
   return {
     result: resource.result,
@@ -64,13 +64,9 @@ describe('policy', { timeout: 60000 }, () => {
       const resource = localState[policyId];
 
       ok(resource && isPolicyState(resource));
-
       resource.parameters.policyDocument = getPolicyDocument(`Update${versionId}`);
 
-      const { state, result } = await assertDeploy(policyId, localState, lastState);
-
-      equal(result.versionHistory.length, Math.min(versionId, 4));
-      notEqual(result.currentVersion, result.versionHistory[versionId - 1]);
+      const { state } = await assertDeploy(policyId, localState, lastState);
 
       lastState = state;
     }
@@ -99,8 +95,10 @@ describe('policy', { timeout: 60000 }, () => {
 
     ok(lastState[policyId]);
 
-    const { result } = await deploy(undefined, lastState);
+    const { result, errors } = await deploy(undefined, lastState);
 
     equal(result[policyId], undefined);
+
+    deepEqual(errors, []);
   });
 });

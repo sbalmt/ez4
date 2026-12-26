@@ -101,4 +101,42 @@ describe('tuple type transformation', () => {
 
     deepEqual(transform('123, abc', schema), [123, 'abc']);
   });
+
+  it('assert :: tuple (no conversion)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Tuple,
+      elements: [
+        {
+          type: SchemaType.Number
+        },
+        {
+          type: SchemaType.String
+        }
+      ]
+    };
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform('123, abc', schema, context), '123, abc');
+  });
+
+  it('assert :: tuple (cardinality)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Tuple,
+      elements: [
+        {
+          type: SchemaType.Number
+        },
+        {
+          type: SchemaType.String
+        }
+      ]
+    };
+
+    deepEqual(transform(['123'], schema), [123, undefined]);
+    deepEqual(transform(['123', undefined, 'abc'], schema), [123, undefined]);
+    deepEqual(transform(['123', 'abc', true], schema), [123, 'abc']);
+  });
 });

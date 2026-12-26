@@ -2,6 +2,7 @@ import type { HttpResponse, HttpRoute, HttpService } from '@ez4/gateway/library'
 import { getPropertyName, type NamingStyle, type ObjectSchema } from '@ez4/schema';
 
 import { isAnyArray, isEmptyObject } from '@ez4/utils';
+import { getHttpRoutes } from '@ez4/gateway/library';
 
 import { getIndentedOutput, getMultilineOutput, getNameOutput } from '../utils/format';
 import { getSchemaOutput } from './schema';
@@ -11,7 +12,7 @@ export const getServiceRoutesOutput = (service: HttpService) => {
 
   const defaultPreferences = service.defaults?.preferences;
 
-  for (const route of service.routes) {
+  for (const route of getHttpRoutes(service.routes)) {
     const [verb, path] = route.path.split(' ', 2);
 
     const namingStyle = route.preferences?.namingStyle ?? defaultPreferences?.namingStyle;

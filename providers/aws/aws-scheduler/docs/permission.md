@@ -1,5 +1,7 @@
 # EZ4: AWS Scheduler: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -13,6 +15,7 @@ Ensure the user performing deployments has the permissions below:
         "scheduler:CreateSchedule",
         "scheduler:UpdateSchedule",
         "scheduler:DeleteSchedule",
+        "scheduler:GetSchedule",
         "scheduler:GetScheduleGroup",
         "scheduler:CreateScheduleGroup",
         "scheduler:DeleteScheduleGroup",
@@ -20,10 +23,10 @@ Ensure the user performing deployments has the permissions below:
         "scheduler:UntagResource"
       ],
       "Resource": [
-        "arn:aws:scheduler:us-east-1:295077813784:schedule/*/{prefix}-*",
-        "arn:aws:scheduler:us-east-1:295077813784:schedule/{prefix}-*/*",
-        "arn:aws:scheduler:us-east-1:295077813784:schedule-group/{prefix}-*",
-        "arn:aws:scheduler:us-east-1:295077813784:schedule-group/{prefix}-*/*"
+        "arn:aws:scheduler:{region}:{account-id}:schedule/*/{prefix}-*",
+        "arn:aws:scheduler:{region}:{account-id}:schedule/{prefix}-*/*",
+        "arn:aws:scheduler:{region}:{account-id}:schedule-group/{prefix}-*",
+        "arn:aws:scheduler:{region}:{account-id}:schedule-group/{prefix}-*/*"
       ]
     },
     {
@@ -36,6 +39,33 @@ Ensure the user performing deployments has the permissions below:
           "iam:PassedToService": ["scheduler.amazonaws.com"]
         }
       }
+    }
+  ]
+}
+```
+
+## Runtime permissions
+
+Linked execution roles need permission to invoke target functions and manage schedules:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["lambda:InvokeFunction"],
+      "Resource": ["arn:aws:lambda:{region}:{account-id}:function:{prefix}-*"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["scheduler:GetSchedule", "scheduler:CreateSchedule", "scheduler:UpdateSchedule", "scheduler:DeleteSchedule"],
+      "Resource": ["arn:aws:scheduler:{region}:{account-id}:schedule/*/{prefix}-*"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["iam:PassRole"],
+      "Resource": ["arn:aws:iam::{account-id}:role/{prefix}-*"]
     }
   ]
 }

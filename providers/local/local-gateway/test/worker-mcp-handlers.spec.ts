@@ -1,0 +1,395 @@
+import type { EmulateServiceContext, ServeOptions } from '@ez4/project/library';
+import type { HttpService } from '@ez4/gateway/library';
+import type { ServerInstance } from '@ez4/server';
+import type { AnyObject } from '@ez4/utils';
+
+import { deepEqual, equal } from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+
+import { startServer } from '@ez4/server';
+
+import { registerHttpLocalService } from '../src/provider/http/local';
+
+const handler = (name: string, extra?: AnyObject) => ({
+  file: 'test/files/mcp-handlers.ts',
+  position: [1, 1],
+  name,
+  ...extra
+});
+
+const serveOptions: ServeOptions = {
+  prefix: 'ez4',
+  branchName: 'test',
+  projectName: 'local-gateway',
+  workspacePath: process.cwd(),
+  serviceAddress: 'localhost:3734',
+  localOptions: {},
+  testOptions: {},
+  variables: {}
+};
+
+const context = {
+  makeDescriptors: () => ({}),
+  makeReferences: () => ({}),
+  makeService: async () => undefined
+} as unknown as EmulateServiceContext;
+
+const tool = (name: string) => ({
+  name,
+  handler: handler(`mcp${name}`, {
+    request: {
+      arguments: {
+        type: 'object',
+        properties: {
+          message: {
+            type: 'string'
+          }
+        }
+      }
+    },
+    response: {
+      schema: {
+        type: 'object',
+        properties: {
+          message: {
+            type: 'string'
+          }
+        }
+      }
+    }
+  })
+});
+
+const service = {
+  name: 'McpHttp',
+  variables: {},
+  services: {},
+  routes: [
+    {
+      path: 'POST /mcp',
+      tools: [tool('Echo'), tool('Error'), tool('ProtocolError'), tool('UnexpectedError'), tool('Structured')]
+    },
+    {
+      path: 'POST /disabled',
+      disabled: true,
+      tools: [tool('Echo')]
+    },
+    {
+      path: 'POST /authorized',
+      authorizer: handler('mcpAuthorizer', {
+        request: {
+          headers: {
+            type: 'object',
+            properties: {
+              authorization: {
+                type: 'string'
+              }
+            }
+          }
+        }
+      }),
+      tools: [
+        {
+          ...tool('Identity'),
+          handler: handler('mcpIdentity', {
+            request: {
+              identity: {
+                type: 'object',
+                properties: {
+                  user: {
+                    type: 'string'
+                  }
+                }
+              },
+              arguments: {
+                type: 'object',
+                properties: {
+                  message: {
+                    type: 'string'
+                  }
+                }
+              }
+            },
+            response: {
+              schema: {
+                type: 'object',
+                properties: {
+                  message: {
+                    type: 'string'
+                  }
+                }
+              }
+            }
+          })
+        }
+      ]
+    }
+  ]
+} as unknown as HttpService;
+
+const emulator = registerHttpLocalService(service, serveOptions, context);
+const BASE_URL = `http://127.0.0.1:3749/${emulator.identifier}`;
+
+describe('worker mcp gateway handlers', () => {
+  let server: ServerInstance;
+
+  before(async () => {
+    await emulator.bootstrapHandler!();
+    server = await startServer({
+      name: 'test-local-gateway-mcp',
+      host: '127.0.0.1',
+      port: 3749
+    });
+  });
+
+  after(async () => {
+    await server.close();
+    await emulator.shutdownHandler!();
+  });
+
+  it('assert :: invokes an mcp tool through the local provider', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'Echo',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    equal(response.status, 200);
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        content: [{ type: 'text', text: 'hello' }],
+        structuredContent: {
+          message: 'hello'
+        }
+      }
+    });
+  });
+
+  it('assert :: does not register disabled mcp routes', async () => {
+    const response = await fetch(BASE_URL + '/disabled', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'ping'
+      })
+    });
+
+    equal(response.status, 404);
+  });
+
+  it('assert :: invokes mcp tools with the authorizer identity', async () => {
+    const response = await fetch(BASE_URL + '/authorized', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'user-1'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 7,
+        method: 'tools/call',
+        params: {
+          name: 'Identity',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 7,
+      result: {
+        content: [{ type: 'text', text: 'user-1:hello' }],
+        structuredContent: {
+          message: 'user-1:hello'
+        }
+      }
+    });
+  });
+
+  it('assert :: maps thrown tool errors to mcp tool results', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'Error',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    equal(response.status, 200);
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 2,
+      result: {
+        content: [{ type: 'text', text: 'MCP tool failed.' }],
+        isError: true
+      }
+    });
+  });
+
+  it('assert :: sanitizes unexpected mcp tool errors', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: {
+          name: 'UnexpectedError',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 5,
+      result: {
+        content: [{ type: 'text', text: 'Tool execution failed.' }],
+        isError: true
+      }
+    });
+  });
+
+  it('assert :: supports structured-only mcp tool responses', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 6,
+        method: 'tools/call',
+        params: {
+          name: 'Structured',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 6,
+      result: {
+        content: [],
+        structuredContent: {
+          message: 'structured'
+        }
+      }
+    });
+  });
+
+  it('assert :: maps mcp argument validation to protocol errors', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: {
+          name: 'Echo',
+          arguments: {
+            message: 42
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 3,
+      error: {
+        code: -32602,
+        message: 'Malformed tool arguments.',
+        data: {
+          details: [
+            {
+              code: 'ExpectedStringTypeError',
+              message: 'Type string for [$arguments.message] is expected.',
+              path: '$arguments.message',
+              input: 42,
+              expected: {
+                type: 'string'
+              }
+            }
+          ]
+        }
+      }
+    });
+  });
+
+  it('assert :: preserves explicit mcp protocol errors across the worker', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'tools/call',
+        params: {
+          name: 'ProtocolError',
+          arguments: {
+            message: 'hello'
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 4,
+      error: {
+        code: -32602,
+        message: 'Invalid MCP arguments.',
+        data: {
+          tool: 'protocol'
+        }
+      }
+    });
+  });
+});

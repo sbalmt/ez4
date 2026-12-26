@@ -1,7 +1,7 @@
 import type { AnySchema, ObjectSchema } from '@ez4/schema';
-import type { editor, IDisposable } from 'monaco-editor/esm/vs/editor/editor.api.js';
+import type { editor, IDisposable } from 'monaco-editor/editor/editor.api.js';
 
-import { languages, Range } from 'monaco-editor/esm/vs/editor/editor.api.js';
+import { languages, Range } from 'monaco-editor/editor/editor.api.js';
 
 import { getJsonPath, getPathSchema } from '../../utils/json';
 

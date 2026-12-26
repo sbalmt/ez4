@@ -1,0 +1,254 @@
+import type { HttpService, McpTool } from '@ez4/gateway/library';
+import type { EmulateServiceContext, ServeOptions } from '@ez4/project/library';
+import type { MatchingMcpRoute } from '../src/utils/route';
+
+import { deepEqual, equal } from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { SchemaType } from '@ez4/schema';
+
+import { processMcpRequest } from '../src/handlers/mcp/request';
+
+const service = {
+  type: '@ez4/http',
+  name: 'TestMcpService',
+  displayName: 'Test MCP Service',
+  summary: 'Use the available MCP tools.',
+  description: 'Test MCP instructions.',
+  context: {},
+  file: 'test.ts',
+  routes: [],
+  services: {},
+  variables: {}
+} as HttpService;
+
+const options = {
+  workspacePath: process.cwd()
+} as ServeOptions;
+
+const context = {} as EmulateServiceContext;
+
+const tool = {
+  handler: {
+    name: 'add',
+    file: 'test.ts',
+    position: [1, 1],
+    summary: 'Add',
+    description: 'Adds a value.',
+    request: {
+      arguments: {
+        type: SchemaType.Object,
+        properties: {
+          value: {
+            type: SchemaType.Number
+          }
+        }
+      }
+    },
+    response: {
+      schema: {
+        type: SchemaType.Object,
+        properties: {
+          result: {
+            type: SchemaType.Number
+          }
+        }
+      }
+    }
+  }
+} satisfies McpTool;
+
+const makeRoute = (message: unknown) => {
+  return {
+    type: 'mcp',
+    method: 'POST',
+    path: '/mcp',
+    headers: {},
+    query: {},
+    body: Buffer.from(JSON.stringify(message)),
+    tools: [tool]
+  } as MatchingMcpRoute;
+};
+
+const getBody = (response: Awaited<ReturnType<typeof processMcpRequest>>) => {
+  return JSON.parse(response.body?.toString() ?? '{}');
+};
+
+describe('local mcp request handler', () => {
+  it('assert :: initializes the mcp protocol', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize'
+      })
+    );
+
+    equal(response.status, 200);
+    deepEqual(getBody(response).result, {
+      protocolVersion: '2025-06-18',
+      capabilities: {
+        tools: {}
+      },
+      serverInfo: {
+        name: 'Test MCP Service',
+        title: 'Test MCP Service',
+        description: 'Test MCP instructions.',
+        version: 'unknown'
+      },
+      instructions: 'Use the available MCP tools.'
+    });
+  });
+
+  it('assert :: lists reflected tools as json schema', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 'tools',
+        method: 'tools/list'
+      })
+    );
+
+    const catalog = getBody(response).result.tools;
+
+    equal(catalog[0].name, 'add');
+    equal(catalog[0].title, 'Add');
+    equal(catalog[0].description, 'Adds a value.');
+    equal(catalog[0].inputSchema.type, 'object');
+    equal(catalog[0].outputSchema.type, 'object');
+  });
+
+  it('assert :: acknowledges notifications without a json-rpc body', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        method: 'notifications/initialized'
+      })
+    );
+
+    equal(response.status, 202);
+    equal(response.body, undefined);
+  });
+
+  it('assert :: responds to ping', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 'ping',
+        method: 'ping'
+      })
+    );
+
+    deepEqual(getBody(response).result, {});
+  });
+
+  it('assert :: rejects unknown methods as json-rpc errors', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 4,
+        method: 'unknown'
+      })
+    );
+
+    equal(getBody(response).error.code, -32601);
+  });
+
+  it('assert :: rejects unknown tools as invalid params', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 9,
+        method: 'tools/call',
+        params: {
+          name: 'unknown'
+        }
+      })
+    );
+
+    deepEqual(getBody(response).error, {
+      code: -32602,
+      message: 'Unknown tool: unknown'
+    });
+  });
+
+  it('assert :: validates tool call params', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 10,
+        method: 'tools/call',
+        params: {
+          name: 42
+        }
+      })
+    );
+
+    deepEqual(getBody(response).error, {
+      code: -32602,
+      message: 'Malformed tool call params.',
+      data: {
+        details: [
+          {
+            code: 'ExpectedStringTypeError',
+            message: 'Type string for [$params.name] is expected.',
+            path: '$params.name',
+            input: 42,
+            expected: {
+              type: 'string'
+            }
+          }
+        ]
+      }
+    });
+  });
+
+  it('assert :: maps malformed json to parse errors', async () => {
+    const route = makeRoute({});
+
+    route.body = Buffer.from('{invalid');
+
+    const response = await processMcpRequest(service, options, context, route);
+
+    equal(getBody(response).error.code, -32700);
+  });
+
+  it('assert :: rejects invalid json-rpc requests', async () => {
+    const response = await processMcpRequest(
+      service,
+      options,
+      context,
+      makeRoute({
+        jsonrpc: '2.0',
+        id: 6,
+        params: {}
+      })
+    );
+
+    deepEqual(getBody(response).error, {
+      code: -32600,
+      message: 'Invalid Request'
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import type { HttpRoute, HttpService, WsConnection, WsService } from '@ez4/gateway/library';
+import type { HttpRoute, HttpService, McpRoute, WsConnection, WsService } from '@ez4/gateway/library';
 import type { DeployOptions, EventContext } from '@ez4/project/library';
 import type { EntryStates } from '@ez4/state';
 import type { ObjectSchema } from '@ez4/schema';
@@ -21,7 +21,7 @@ export const getAuthorizerFunction = (
   state: EntryStates,
   service: HttpService | WsService,
   gatewayState: GatewayState,
-  target: HttpRoute | WsConnection,
+  target: HttpRoute | McpRoute | WsConnection,
   options: DeployOptions,
   context: EventContext
 ) => {

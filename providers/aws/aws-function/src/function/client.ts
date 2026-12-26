@@ -339,6 +339,7 @@ export const unpublishFunctions = async (logger: OperationLogLine, functionName:
   logger.update(`Unpublishing versions`);
 
   const client = getLambdaClient();
+
   const response = await client.send(
     new ListVersionsByFunctionCommand({
       FunctionName: functionName,

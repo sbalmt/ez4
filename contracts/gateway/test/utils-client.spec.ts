@@ -5,7 +5,7 @@ import { deepEqual, equal, rejects } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { getClientAuthorization, getClientOperations } from '@ez4/gateway/library';
-import { AuthorizationType, HttpRequestTimeoutError, HttpError } from '@ez4/gateway';
+import { AuthorizationType, HttpClientTimeoutError, HttpError } from '@ez4/gateway';
 import { sendClientRequest } from '@ez4/gateway/utils';
 import { NamingStyle, SchemaType } from '@ez4/schema';
 
@@ -287,13 +287,37 @@ describe('gateway client utils', () => {
     }
   });
 
-  it('assert :: propagate malformed error response', async () => {
+  it('assert :: map malformed error response', async () => {
     const originalFetch = globalThis.fetch;
 
     globalThis.fetch = async () => new Response('not-json', { status: 403 });
 
     try {
-      await rejects(() => sendClientRequest('https://ez4.test', 'GET', {}), SyntaxError);
+      await rejects(() => sendClientRequest('https://ez4.test', 'GET', {}), {
+        status: 403,
+        message: 'Forbidden',
+        context: {
+          body: 'not-json'
+        }
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('assert :: map non-object error response', async () => {
+    const originalFetch = globalThis.fetch;
+
+    globalThis.fetch = async () => new Response(JSON.stringify('forbidden'), { status: 403 });
+
+    try {
+      await rejects(() => sendClientRequest('https://ez4.test', 'GET', {}), {
+        status: 403,
+        message: 'Forbidden',
+        context: {
+          error: 'forbidden'
+        }
+      });
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -309,7 +333,28 @@ describe('gateway client utils', () => {
     };
 
     try {
-      await rejects(() => sendClientRequest('https://ez4.test', 'GET', { timeout: 0 }), HttpRequestTimeoutError);
+      await rejects(() => sendClientRequest('https://ez4.test', 'GET', { timeout: 0 }), HttpClientTimeoutError);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('assert :: abort timed out response body', async () => {
+    const originalFetch = globalThis.fetch;
+
+    globalThis.fetch = async (_input, init) => {
+      const response = new Response();
+
+      response.text = () =>
+        new Promise<string>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        });
+
+      return response;
+    };
+
+    try {
+      await rejects(() => sendClientRequest('https://ez4.test', 'GET', { timeout: 0 }), HttpClientTimeoutError);
     } finally {
       globalThis.fetch = originalFetch;
     }

@@ -1,8 +1,9 @@
-import type { ObjectSchema } from '@ez4/schema';
 import type { HttpService } from '@ez4/gateway/library';
+import type { ObjectSchema } from '@ez4/schema';
 
 import { getWithNamingStyle, SchemaType } from '@ez4/schema';
 import { ManifestActionType } from '@ez4/project/library';
+import { getHttpRoutes } from '@ez4/gateway/library';
 import { arrayUnique } from '@ez4/utils';
 
 const METHOD_ACTION_TYPES: Record<string, ManifestActionType> = {
@@ -21,7 +22,7 @@ export namespace HttpManifest {
     const defaultNamingStyle = defaults?.preferences?.namingStyle;
 
     return {
-      actions: routes.map(({ path, handler, authorizer, preferences }) => {
+      actions: getHttpRoutes(routes).map(({ path, handler, authorizer, preferences }) => {
         const { description, provider, request, response } = handler;
 
         const namingStyle = preferences?.namingStyle ?? defaultNamingStyle;

@@ -1,16 +1,16 @@
 import type { EmulateServiceContext, EmulatorResponse, ServeOptions } from '@ez4/project/library';
 import type { HttpService } from '@ez4/gateway/library';
 import type { Http } from '@ez4/gateway';
-import type { MatchingRoute } from '../../utils/route';
+import type { MatchingHttpRoute } from '../../utils/route';
 
-import { RequestType } from '../../worker/invoker';
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processHttpAuthorization = async (
   service: HttpService,
   options: ServeOptions,
   context: EmulateServiceContext,
-  route: MatchingRoute
+  route: MatchingHttpRoute
 ): Promise<Http.AuthResponse | EmulatorResponse | undefined> => {
   const { authorizer } = route;
 
@@ -29,17 +29,20 @@ export const processHttpAuthorization = async (
       services: provider?.services,
       timeout: route.timeout ?? service.defaults?.timeout,
       memory: route.memory ?? service.defaults?.memory,
+      errors: reconstructGatewayError,
       variables: {
         ...service.variables,
         ...route.variables,
         ...provider?.variables
       },
       invoker: {
-        type: RequestType.HttpAuthorizer,
-        request: authorizer.request,
-        httpErrors: {
-          ...service.defaults?.httpErrors,
-          ...route.httpErrors
+        name: 'makeHttpAuthorizerInvoker',
+        options: {
+          request: authorizer.request,
+          httpErrors: {
+            ...service.defaults?.httpErrors,
+            ...route.httpErrors
+          }
         }
       }
     },
