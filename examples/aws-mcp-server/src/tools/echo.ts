@@ -1,6 +1,13 @@
 import type { Http } from '@ez4/gateway';
 
 declare class EchoRequest implements Http.McpRequest {
+  identity: {
+    /**
+     * Authenticated user name.
+     */
+    user: string;
+  };
+
   arguments: {
     /**
      * @description Message to echo.
@@ -26,19 +33,21 @@ declare class EchoResponse implements Http.McpResponse {
 
 /**
  * @title Echo Message
- * @description Return the provided text unchanged.
+ * @description Return the provided text with the authenticated user name.
  */
-export function echoHandler(request: EchoRequest): EchoResponse {
+export function echoHandler(request: Http.Incoming<EchoRequest>): EchoResponse {
   const { message } = request.arguments;
+
+  const text = `${request.identity.user}: ${message}`;
 
   return {
     content: [
       {
-        text: message
+        text
       }
     ],
     output: {
-      message
+      message: text
     }
   };
 }

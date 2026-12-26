@@ -1,4 +1,5 @@
 import type { Http } from '@ez4/gateway';
+import type { authorize } from './authorizers/strategies/header';
 import type { echoHandler } from './tools/echo';
 import type { errorHandler } from './tools/error';
 import type { addHandler } from './tools/add';
@@ -25,6 +26,11 @@ export declare class Mcp extends Http.Service {
        * Path of the MCP endpoint.
        */
       path: 'POST /mcp';
+
+      /**
+       * Authorizer executed before MCP requests.
+       */
+      authorizer: typeof authorize;
 
       /**
        * Tools exposed through this MCP endpoint.
