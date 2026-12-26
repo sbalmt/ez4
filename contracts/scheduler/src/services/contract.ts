@@ -39,7 +39,7 @@ export namespace Cron {
   /**
    * Cron service.
    */
-  export declare abstract class Service<T extends Event | null = null> implements CommonService.Provider {
+  export declare abstract class Service<T extends Event | null = any> implements CommonService.Provider {
     /**
      * Scheduler target.
      */

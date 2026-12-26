@@ -67,15 +67,15 @@ export namespace Http {
   export type AuthIncoming<T extends AuthRequest> = HttpAuthIncoming<T>;
 
   export type Handler<T extends Request> = HttpHandler<T>;
-  export type McpHandler<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> = HttpMcpHandler<T, U>;
+  export type McpHandler<T extends McpRequest = any, U extends McpResponse = McpResponse> = HttpMcpHandler<T, U>;
 
   export type Middleware<T extends Request> = HttpMiddleware<T>;
   export type Listener<T extends Request> = HttpListener<T>;
 
-  export type Route<T extends Request = Request, U extends AuthRequest = AuthRequest> = HttpRoute<T, U>;
+  export type Route<T extends Request = any, U extends AuthRequest = any> = HttpRoute<T, U>;
   export type McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = any> = HttpMcpRoute<T, U>;
 
-  export type Defaults<T extends Request = Request> = HttpDefaults<T>;
+  export type Defaults<T extends Request = any> = HttpDefaults<T>;
 
   export type ServiceEvent<T extends Request = Request> = CommonService.AnyEvent<Incoming<T>>;
 
@@ -83,7 +83,7 @@ export namespace Http {
   export type SuccessResponse<S extends HttpSuccessStatuses, T extends JsonBody | RawBody> = HttpSuccessResponse<S, T>;
   export type EmptyRequest = HttpEmptyRequest;
 
-  export type McpTool<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> = HttpMcpTool<T, U>;
+  export type McpTool<T extends McpRequest = any, U extends McpResponse = McpResponse> = HttpMcpTool<T, U>;
 
   /**
    * MCP Route definition.

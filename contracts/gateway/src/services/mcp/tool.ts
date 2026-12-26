@@ -7,7 +7,7 @@ import type { McpHandler } from './handler';
  *
  * Tools are discovered through `tools/list` and invoked through `tools/call`.
  */
-export interface McpTool<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> {
+export interface McpTool<T extends McpRequest = any, U extends McpResponse = McpResponse> {
   /**
    * Stable client-facing tool identifier.
    *

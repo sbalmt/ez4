@@ -83,7 +83,7 @@ export type StepContext = {
 /**
  * A step handler containing a function for each action supported.
  */
-export type StepHandler<E extends EntryState = EntryState> = {
+export type StepHandler<E extends EntryState = any> = {
   /**
    * Handle entry comparison.
    * @param candidate Candidate entry.
@@ -170,6 +170,6 @@ export type StepHandler<E extends EntryState = EntryState> = {
 /**
  * A map of step handlers.
  */
-export type StepHandlers<E extends EntryState = EntryState> = {
+export type StepHandlers<E extends EntryState = any> = {
   [T in E['type']]: StepHandler<E & { type: T }>;
 };

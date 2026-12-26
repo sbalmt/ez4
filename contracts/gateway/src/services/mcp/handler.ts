@@ -11,7 +11,7 @@ import type { McpResponse } from './response';
  * The generated MCP protocol handler validates arguments before invoking this
  * function and validates structured output when reflected output metadata exists.
  */
-export type McpHandler<T extends McpRequest = McpRequest, U extends McpResponse = McpResponse> = (
+export type McpHandler<T extends McpRequest = any, U extends McpResponse = McpResponse> = (
   request: HttpIncoming<T>,
   context: Service.Context<Http.Service | HttpProvider>
 ) => Promise<U> | U;
