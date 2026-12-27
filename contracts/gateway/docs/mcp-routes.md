@@ -39,7 +39,29 @@ The MCP route supports the same shared fields as an [HTTP route](./http-routes.m
 
 ## Route labels
 
-MCP metadata should be declared on a named route. This keeps MCP-specific labels separate when the same HTTP service also contains regular API or WebSocket routes.
+MCP metadata belongs to the route rather than the HTTP service. This keeps labels specific to each MCP endpoint when a service also contains regular API routes.
+
+### Inline route
+
+Place the labels immediately before `Http.UseMcpRoute`:
+
+```ts
+routes: [
+  /**
+   * @title My MCP Server
+   * @description Example MCP server exposing application tools.
+   * @instructions Use the available tools to inspect and update application data.
+   */
+  Http.UseMcpRoute<{
+    path: 'POST /mcp';
+    tools: [ApplicationTool];
+  }>
+];
+```
+
+### Named route
+
+Place the labels on the route declaration:
 
 ```ts
 /**

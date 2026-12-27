@@ -1,4 +1,4 @@
-import type { AllType, TypePosition } from './common';
+import type { AllType, TypePosition, TypeTag } from './common';
 import type { EveryMemberType } from './model-members';
 import type { EveryType } from './types';
 
@@ -7,9 +7,11 @@ import { TypeName } from './common';
 export type TypeObject = {
   type: TypeName.Object;
   file?: string;
-  position?: TypePosition;
   module?: string | null;
+  description?: string;
+  position?: TypePosition;
   members?: DynamicObjectMember | EveryMemberType[];
+  tags?: TypeTag[];
 };
 
 export type DynamicObjectMember = {

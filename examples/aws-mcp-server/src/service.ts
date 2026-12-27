@@ -13,63 +13,63 @@ export declare class Mcp extends Http.Service {
   /**
    * All MCP routes.
    */
-  routes: [HttpMcpRoute];
-}
-
-/**
- * @title EZ4 MCP Server
- * @description Example server demonstrating EZ4 MCP tools over HTTP.
- * @instructions Use the available tools for arithmetic, echoing text, and testing MCP tool error handling.
- */
-declare class HttpMcpRoute implements Http.McpRoute {
-  /**
-   * Path of the MCP endpoint.
-   */
-  path: 'POST /mcp';
-
-  /**
-   * Authorizer executed before MCP requests.
-   */
-  authorizer: typeof authorize;
-
-  /**
-   * Tools exposed through this MCP endpoint.
-   */
-  tools: [
-    Http.UseMcpTool<{
+  routes: [
+    /**
+     * @title EZ4 MCP Server
+     * @description Example server demonstrating EZ4 MCP tools over HTTP.
+     * @instructions Use the available tools for arithmetic, echoing text, and testing MCP tool error handling.
+     */
+    Http.UseMcpRoute<{
       /**
-       * Stable client-facing tool name.
+       * Path of the MCP endpoint.
        */
-      name: 'add';
+      path: 'POST /mcp';
 
       /**
-       * Function that handles add tool calls.
+       * Authorizer executed before MCP requests.
        */
-      handler: typeof addHandler;
-    }>,
-
-    Http.UseMcpTool<{
-      /**
-       * Stable client-facing tool name.
-       */
-      name: 'echo';
+      authorizer: typeof authorize;
 
       /**
-       * Function that handles echo tool calls.
+       * Tools exposed through this MCP endpoint.
        */
-      handler: typeof echoHandler;
-    }>,
+      tools: [
+        Http.UseMcpTool<{
+          /**
+           * Stable client-facing tool name.
+           */
+          name: 'add';
 
-    Http.UseMcpTool<{
-      /**
-       * Stable client-facing tool name.
-       */
-      name: 'error';
+          /**
+           * Function that handles add tool calls.
+           */
+          handler: typeof addHandler;
+        }>,
 
-      /**
-       * Function that demonstrates MCP tool errors.
-       */
-      handler: typeof errorHandler;
+        Http.UseMcpTool<{
+          /**
+           * Stable client-facing tool name.
+           */
+          name: 'echo';
+
+          /**
+           * Function that handles echo tool calls.
+           */
+          handler: typeof echoHandler;
+        }>,
+
+        Http.UseMcpTool<{
+          /**
+           * Stable client-facing tool name.
+           */
+          name: 'error';
+
+          /**
+           * Function that demonstrates MCP tool errors.
+           */
+          handler: typeof errorHandler;
+        }>
+      ];
     }>
   ];
 }

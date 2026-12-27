@@ -3,7 +3,9 @@ import type { TypeTuple, EveryType } from '../types';
 import type { ArrayState, Context, State } from './common';
 
 import { isTupleTypeNode } from 'typescript';
-import { TypeName } from '../types';
+
+import { getNodeDocumentation } from '../helpers/documentation';
+import { isTypeObject, TypeName } from '../types';
 import { getNewState } from './common';
 import { tryTypes } from './types';
 
@@ -33,6 +35,13 @@ export const tryTypeTuple = (node: Node, context: Context, state: State) => {
     const elementType = tryTypes(element, context, newState);
 
     if (elementType) {
+      const documentation = getNodeDocumentation(element, context.checker);
+
+      if (documentation && isTypeObject(elementType)) {
+        elementType.description = documentation.description;
+        elementType.tags = documentation.tags;
+      }
+
       tupleTypes.push(elementType);
     }
   });

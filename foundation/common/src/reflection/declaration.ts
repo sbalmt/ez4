@@ -1,8 +1,17 @@
-import type { EnumMember, EveryMemberType, TypeCallback, TypeClass, TypeEnum, TypeFunction, TypeInterface } from '@ez4/reflection';
+import type {
+  EnumMember,
+  EveryMemberType,
+  TypeCallback,
+  TypeClass,
+  TypeEnum,
+  TypeFunction,
+  TypeInterface,
+  TypeObject
+} from '@ez4/reflection';
 
 import { relative, resolve } from 'node:path';
 
-type DeclarationTypes = TypeEnum | TypeClass | TypeInterface | TypeFunction | TypeCallback;
+type DeclarationTypes = TypeEnum | TypeClass | TypeInterface | TypeFunction | TypeCallback | TypeObject;
 
 type TaggableDeclarationTypes = DeclarationTypes | EveryMemberType | EnumMember;
 

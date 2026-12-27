@@ -4,7 +4,7 @@ import type { Incomplete } from '@ez4/utils';
 import type { McpRoute } from './types';
 
 import { isModelProperty, isTypeObject } from '@ez4/reflection';
-import { isObjectWith } from '@ez4/utils';
+import { isEmptyObject, isObjectWith } from '@ez4/utils';
 
 import {
   InvalidServicePropertyError,
@@ -70,8 +70,10 @@ const getMcpRouteFromMembers = (
   const route: Incomplete<McpRoute> = {};
   const properties = new Set(['path', 'tools']);
 
-  if (isModelDeclaration(type)) {
-    route.labels = getDeclarationLabels(type);
+  const labels = getDeclarationLabels(type);
+
+  if (!isEmptyObject(labels)) {
+    route.labels = labels;
   }
 
   for (const member of members) {

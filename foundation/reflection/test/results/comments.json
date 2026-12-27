@@ -45,7 +45,7 @@
         "tags": [
           {
             "name": "param",
-            "text": "_param Class method parameter."
+            "text": "Class method parameter."
           }
         ],
         "parameters": [
@@ -56,7 +56,7 @@
             "tags": [
               {
                 "name": "param",
-                "text": "_param Class method parameter."
+                "text": "Class method parameter."
               }
             ],
             "value": {
@@ -98,7 +98,7 @@
         "tags": [
           {
             "name": "param",
-            "text": "param Interface method parameter."
+            "text": "Interface method parameter."
           }
         ],
         "parameters": [
@@ -109,7 +109,7 @@
             "tags": [
               {
                 "name": "param",
-                "text": "param Interface method parameter."
+                "text": "Interface method parameter."
               }
             ],
             "value": {
@@ -131,7 +131,7 @@
     "tags": [
       {
         "name": "param",
-        "text": "param Function parameter."
+        "text": "Function parameter."
       }
     ],
     "position": {
@@ -150,7 +150,7 @@
         "tags": [
           {
             "name": "param",
-            "text": "param Function parameter."
+            "text": "Function parameter."
           }
         ],
         "value": {

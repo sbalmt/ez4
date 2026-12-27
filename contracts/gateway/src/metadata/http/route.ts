@@ -5,10 +5,11 @@ import type { Incomplete } from '@ez4/utils';
 import type { HttpRoute } from './types';
 
 import { isModelProperty, isTypeObject } from '@ez4/reflection';
-import { isObjectWith } from '@ez4/utils';
+import { isEmptyObject, isObjectWith } from '@ez4/utils';
 import {
   InvalidServicePropertyError,
   getLinkedVariablesObject,
+  getDeclarationLabels,
   getPropertyNumber,
   getPropertyString,
   getPropertyStringList,
@@ -59,6 +60,12 @@ const getHttpRouteFromMembers = (
 ) => {
   const route: Incomplete<HttpRoute> = {};
   const properties = new Set(['path', 'handler']);
+
+  const labels = getDeclarationLabels(type);
+
+  if (!isEmptyObject(labels)) {
+    route.labels = labels;
+  }
 
   for (const member of members) {
     if (!isModelProperty(member) || member.inherited) {
