@@ -9,6 +9,7 @@ import { Runtime, ServiceError, ServiceEventType } from '@ez4/runtime';
 import { getJsonSchema } from '@ez4/jsonschema';
 
 import {
+  HttpError,
   McpError,
   McpInternalError,
   McpInvalidParamsError,
@@ -29,7 +30,10 @@ import {
   resolveMcpToolError,
   resolveMcpToolResponse,
   resolveTraceId,
-  resolveValidation
+  resolveValidation,
+  assertRequiredPermissions,
+  hasRequiredPermissions,
+  getJsonError
 } from '@ez4/gateway/utils';
 
 type RequestEvent = APIGatewayProxyEventV2WithLambdaAuthorizer<any>;
@@ -40,6 +44,7 @@ type McpToolHandler = (request: Http.McpRequest, context: object) => Promise<Htt
 declare const __EZ4_MCP_INFO: McpServerInfo;
 declare const __EZ4_MCP_TOOLS: McpToolDefinition[];
 declare const __EZ4_HANDLERS: McpToolHandler[];
+declare const __EZ4_PERMISSIONS: string[] | undefined;
 declare const __EZ4_PREFERENCES: HttpPreferences | undefined;
 declare const __EZ4_CONTEXT: object;
 
@@ -78,6 +83,10 @@ export async function mcpRequestEntrypoint(event: RequestEvent, context: Context
       return getMcpErrorResponse(message.id, error);
     }
 
+    if (error instanceof HttpError) {
+      return getHttpErrorResponse(error);
+    }
+
     return getMcpErrorResponse(
       message.id,
       new McpInternalError(undefined, {
@@ -88,6 +97,10 @@ export async function mcpRequestEntrypoint(event: RequestEvent, context: Context
 }
 
 const processMcpMethod = async (event: RequestEvent, context: Context, message: JsonRpcRequest, traceId?: string) => {
+  const permissions = getPermissionSet(event);
+
+  assertRequiredPermissions(permissions, __EZ4_PERMISSIONS);
+
   switch (message.method) {
     default: {
       throw new McpMethodNotFoundError();
@@ -115,15 +128,17 @@ const processMcpMethod = async (event: RequestEvent, context: Context, message: 
       };
 
       return {
-        tools: __EZ4_MCP_TOOLS.map(({ name, title, description, arguments: argumentsSchema, output }) => {
-          return {
-            title,
-            name,
-            description,
-            inputSchema: getJsonSchema(argumentsSchema, schemaOptions),
-            outputSchema: output && getJsonSchema(output, schemaOptions)
-          };
-        })
+        tools: __EZ4_MCP_TOOLS
+          .filter((tool) => hasRequiredPermissions(permissions, tool.permissions))
+          .map(({ name, title, description, arguments: argumentsSchema, output }) => {
+            return {
+              title,
+              name,
+              description,
+              inputSchema: getJsonSchema(argumentsSchema, schemaOptions),
+              outputSchema: output && getJsonSchema(output, schemaOptions)
+            };
+          })
       };
     }
 
@@ -132,7 +147,7 @@ const processMcpMethod = async (event: RequestEvent, context: Context, message: 
 
       const toolIndex = __EZ4_MCP_TOOLS.findIndex((tool) => tool.name === name);
 
-      if (toolIndex < 0) {
+      if (toolIndex < 0 || !hasRequiredPermissions(permissions, __EZ4_MCP_TOOLS[toolIndex].permissions)) {
         throw new McpInvalidParamsError(`Unknown tool: ${name}`);
       }
 
@@ -282,6 +297,24 @@ const getMcpHeaders = (json = false) => {
       'x-trace-id': traceId
     })
   };
+};
+
+const getHttpErrorResponse = (error: HttpError) => {
+  const response = getJsonError(error);
+
+  return {
+    statusCode: response.status,
+    headers: {
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify(response.body)
+  };
+};
+
+const getPermissionSet = (event: RequestEvent) => {
+  const permissions = event.requestContext?.authorizer?.lambda?.permissions;
+
+  return permissions ? JSON.parse(permissions) : undefined;
 };
 
 const onCustomValidation = (value: unknown, context: ValidationCustomContext) => {

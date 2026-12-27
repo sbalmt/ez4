@@ -5,9 +5,16 @@ import type { AnyObject } from '@ez4/utils';
 import type { Http } from '@ez4/gateway';
 import type { MatchingMcpRoute } from '../../utils/route';
 
-import { isJsonRpcRequest, parseJsonRpcRequestBody, resolveMcpToolCallParameters, resolveMcpToolError } from '@ez4/gateway/utils';
 import { getJsonSchema } from '@ez4/jsonschema';
 import { Runtime } from '@ez4/runtime';
+
+import {
+  isJsonRpcRequest,
+  parseJsonRpcRequestBody,
+  hasRequiredPermissions,
+  resolveMcpToolCallParameters,
+  resolveMcpToolError
+} from '@ez4/gateway/utils';
 
 import {
   McpError,
@@ -38,6 +45,7 @@ export const processMcpRequest = async (
   options: ServeOptions,
   context: EmulateServiceContext,
   route: MatchingMcpRoute,
+  permissions?: string[],
   identity?: Http.Identity
 ): Promise<EmulatorResponse> => {
   const message = parseJsonRpcRequestBody(route.body);
@@ -55,7 +63,7 @@ export const processMcpRequest = async (
   }
 
   try {
-    const result = await processMcpMethod(service, options, context, route, message, identity);
+    const result = await processMcpMethod(service, options, context, route, message, permissions, identity);
 
     return getMcpSuccessResponse(message.id, result);
   } catch (error) {
@@ -77,6 +85,7 @@ const processMcpMethod = async (
   context: EmulateServiceContext,
   route: MatchingMcpRoute,
   message: JsonRpcRequest,
+  permissions: string[] | undefined,
   identity: Http.Identity | undefined
 ) => {
   switch (message.method) {
@@ -89,11 +98,11 @@ const processMcpMethod = async (
     }
 
     case 'tools/list': {
-      return processToolList(route);
+      return processToolList(route, permissions);
     }
 
     case 'tools/call': {
-      return processToolCall(service, options, context, route, message.params, identity);
+      return processToolCall(service, options, context, route, message.params, identity, permissions);
     }
 
     case 'ping': {
@@ -120,21 +129,25 @@ const processInitialize = (service: HttpService, route: MatchingMcpRoute) => {
   };
 };
 
-const processToolList = (route: MatchingMcpRoute) => {
+const processToolList = (route: MatchingMcpRoute, permissions: string[] | undefined) => {
   const schemaOptions = {
     namingStyle: route.preferences?.namingStyle
   };
 
   return {
-    tools: route.tools.map(({ name, handler }) => {
-      return {
-        name: name ?? handler.name,
-        title: handler.labels.title,
-        description: handler.labels.description ?? handler.labels.summary,
-        inputSchema: getJsonSchema(handler.request.arguments, schemaOptions),
-        outputSchema: handler.response.schema && getJsonSchema(handler.response.schema, schemaOptions)
-      };
-    })
+    tools: route.tools
+      .filter((tool) => {
+        return hasRequiredPermissions(permissions, tool.permissions);
+      })
+      .map(({ name, handler }) => {
+        return {
+          name: name ?? handler.name,
+          title: handler.labels.title,
+          description: handler.labels.description ?? handler.labels.summary,
+          inputSchema: getJsonSchema(handler.request.arguments, schemaOptions),
+          outputSchema: handler.response.schema && getJsonSchema(handler.response.schema, schemaOptions)
+        };
+      })
   };
 };
 
@@ -144,13 +157,14 @@ const processToolCall = async (
   context: EmulateServiceContext,
   route: MatchingMcpRoute,
   params: unknown,
-  identity: Http.Identity | undefined
+  identity: Http.Identity | undefined,
+  permissions: string[] | undefined
 ) => {
   const { name, arguments: argumentsValue } = await resolveMcpToolCallParameters(params);
 
   const tool = route.tools.find(({ name: toolName, handler }) => (toolName ?? handler.name) === name);
 
-  if (!tool) {
+  if (!tool || !hasRequiredPermissions(permissions, tool.permissions)) {
     throw new McpInvalidParamsError(`Unknown tool: ${name}`);
   }
 

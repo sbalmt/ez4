@@ -41,6 +41,7 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
       variables: [],
       memory: 128,
       timeout: 5,
+      permissions: ['mcp:tools'],
       workspacePath: process.cwd(),
       handlers: [
         {
@@ -66,6 +67,7 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
       mcpTools: [
         {
           name: 'add',
+          permissions: ['tools:add'],
           title: 'Add',
           arguments: {
             type: SchemaType.Object,
@@ -121,6 +123,7 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
         },
         {
           name: 'error',
+          permissions: ['mcp:admin'],
           title: 'Error',
           arguments: {
             type: SchemaType.Object,
@@ -138,13 +141,21 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
 
     const { mcpRequestEntrypoint } = await import(pathToFileURL(bundle).href);
 
-    const invoke = async (id: number, method: string, params?: unknown) => {
+    const invoke = async (id: number, method: string, params?: unknown, permissions = ['mcp:tools', 'tools:add', 'mcp:admin']) => {
       const response = await mcpRequestEntrypoint(
         {
           headers: {},
           isBase64Encoded: false,
           requestContext: {
             timeEpoch: Date.now(),
+            authorizer: {
+              lambda: {
+                permissions: JSON.stringify(permissions),
+                identity: JSON.stringify({
+                  user: 'test-user'
+                })
+              }
+            },
             http: {
               method: 'POST',
               path: '/mcp'
@@ -182,6 +193,62 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
       catalog.result.tools.map(({ name }: { name: string }) => name),
       ['add', 'echo', 'error']
     );
+
+    const restrictedCatalog = await invoke(21, 'tools/list', undefined, ['mcp:tools']);
+
+    deepEqual(
+      restrictedCatalog.result.tools.map(({ name }: { name: string }) => name),
+      ['echo']
+    );
+
+    const denied = await invoke(
+      22,
+      'tools/call',
+      {
+        name: 'add',
+        arguments: {
+          a: 1,
+          b: 2
+        }
+      },
+      ['mcp:tools']
+    );
+
+    equal(denied.error.code, -32602);
+
+    const forbiddenEvent = await mcpRequestEntrypoint(
+      {
+        headers: {},
+        isBase64Encoded: false,
+        requestContext: {
+          timeEpoch: Date.now(),
+          authorizer: {
+            lambda: {
+              permissions: JSON.stringify([]),
+              identity: JSON.stringify({
+                user: 'test-user'
+              })
+            }
+          },
+          http: {
+            method: 'POST',
+            path: '/mcp'
+          }
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 23,
+          method: 'ping'
+        })
+      },
+      {
+        invokedFunctionArn: 'arn:aws:lambda:test',
+        awsRequestId: 'request-23',
+        getRemainingTimeInMillis: () => 5000
+      }
+    );
+
+    equal(forbiddenEvent.statusCode, 403);
 
     const added = await invoke(3, 'tools/call', {
       name: 'add',

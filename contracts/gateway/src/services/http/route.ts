@@ -61,6 +61,11 @@ export interface HttpRoute<T extends HttpRequest, U extends AuthRequest> extends
   readonly listener?: HttpListener<T>;
 
   /**
+   * Permissions required before this route can be invoked.
+   */
+  readonly permissions?: string[];
+
+  /**
    * Maps known exceptions to HTTP status codes.
    *
    * - Any exception listed here will be translated to the specified status code.

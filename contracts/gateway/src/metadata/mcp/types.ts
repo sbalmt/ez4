@@ -24,6 +24,7 @@ export type McpHandler = FunctionSignature & {
 
 export type McpTool = {
   name?: string;
+  permissions?: string[];
   handler: McpHandler;
 };
 
@@ -34,6 +35,7 @@ export type McpRoute = Omit<HttpDefaults, 'httpErrors'> & {
   middlewares?: ServiceMiddleware[];
   variables?: LinkedVariables;
   labels?: DeclarationLabels;
+  permissions?: string[];
   disabled?: boolean;
   cors?: boolean;
   vpc?: boolean;

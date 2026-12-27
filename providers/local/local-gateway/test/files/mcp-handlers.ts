@@ -7,6 +7,7 @@ import { McpInvalidParamsError, McpToolError } from '@ez4/gateway';
  */
 export const mcpAuthorizer = ({ headers }: AnyObject) => {
   return {
+    permissions: ['mcp:tools', 'mcp:identity'],
     identity: {
       user: headers.authorization
     }

@@ -40,6 +40,7 @@ describe('gateway http integration', { timeout: 60000 }, () => {
       memory: 128,
       timeout: 5,
       workspacePath: process.cwd(),
+      permissions: ['http:write'],
       handlers: [
         {
           sourceFile: join('test/files', 'http-handlers.ts'),
@@ -144,7 +145,8 @@ describe('gateway http integration', { timeout: 60000 }, () => {
           },
           authorizer: {
             lambda: {
-              identity: JSON.stringify({ user: 'user-1' })
+              identity: JSON.stringify({ user: 'user-1' }),
+              permissions: JSON.stringify(['http:write'])
             }
           }
         },
@@ -174,5 +176,43 @@ describe('gateway http integration', { timeout: 60000 }, () => {
       identity: 'user-1',
       message: 'hello'
     });
+
+    const forbidden = await httpRequestEntrypoint(
+      {
+        headers: {
+          authorization: 'token'
+        },
+        pathParameters: {
+          id: 'item-1'
+        },
+        queryStringParameters: {
+          count: '2'
+        },
+        requestContext: {
+          timeEpoch: Date.now(),
+          http: {
+            method: 'POST',
+            path: '/items/item-1'
+          },
+          authorizer: {
+            lambda: {
+              identity: JSON.stringify({ user: 'user-1' }),
+              permissions: JSON.stringify([])
+            }
+          }
+        },
+        isBase64Encoded: false,
+        body: JSON.stringify({
+          message: 'hello'
+        })
+      },
+      {
+        invokedFunctionArn: 'arn:aws:lambda:http',
+        awsRequestId: 'http-request-2',
+        getRemainingTimeInMillis: () => 5000
+      }
+    );
+
+    equal(forbidden.statusCode, 403);
   });
 });

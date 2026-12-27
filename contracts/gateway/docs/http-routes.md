@@ -60,6 +60,18 @@ HTTP verb and path for the route.
 path: 'GET /users/{id}';
 ```
 
+#### Permissions
+
+Protocol-neutral permissions required before the route handler runs.
+
+- The authorizer must return them as `identity.permissions`.
+- Missing authentication or permissions fails with HTTP 403 at this layer.
+- All declared permissions are required.
+
+```ts
+permissions: ['users:read'];
+```
+
 #### Handler
 
 Main entry‑point function for the route.

@@ -7,6 +7,7 @@ import { equal } from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { startServer } from '@ez4/server';
+import { SchemaType } from '@ez4/schema';
 
 import { registerHttpLocalService } from '../src/provider/http/local';
 
@@ -61,10 +62,10 @@ const service = {
         },
         request: {
           headers: {
-            type: 'object',
+            type: SchemaType.Object,
             properties: {
               'x-tenant': {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           }
@@ -73,10 +74,10 @@ const service = {
       authorizer: handler('authorizer', {
         request: {
           headers: {
-            type: 'object',
+            type: SchemaType.Object,
             properties: {
               authorization: {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           }

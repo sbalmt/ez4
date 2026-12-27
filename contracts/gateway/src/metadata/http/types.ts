@@ -89,6 +89,7 @@ export type HttpRoute = HttpDefaults & {
   middlewares?: ServiceMiddleware[];
   variables?: LinkedVariables;
   labels?: DeclarationLabels;
+  permissions?: string[];
   disabled?: boolean;
   cors?: boolean;
   vpc?: boolean;

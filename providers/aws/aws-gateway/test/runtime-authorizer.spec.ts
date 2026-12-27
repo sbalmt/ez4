@@ -82,6 +82,7 @@ describe('gateway authorizer runtime', { timeout: 60000 }, () => {
     equal(response.policyDocument.Statement[0].Effect, 'Allow');
 
     deepEqual(response.context, {
+      permissions: '[]',
       identity: JSON.stringify({
         user: 'user-1'
       })

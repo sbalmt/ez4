@@ -8,6 +8,7 @@ export type McpToolDefinition = {
   title?: string;
   description?: string;
   arguments: AnySchema;
+  permissions?: string[];
   identity?: ObjectSchema | UnionSchema;
   output?: AnySchema;
 };

@@ -35,7 +35,7 @@ export declare class MyServer extends Http.Service {
 
 ## Route fields
 
-The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
+The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including permissions, authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
 
 ## Route labels
 
@@ -88,7 +88,7 @@ Use these labels to control what MCP clients receive:
 - When `@title` is omitted, the service `displayName` is used as the fallback.
 - Route labels take precedence over service labels.
 
-## Tools
+## Route tools
 
 Each tool is declared with `Http.UseMcpTool` and references a handler by type.
 
@@ -125,7 +125,23 @@ handler: typeof addHandler;
 
 > Use `typeof` because the tool handler is referenced by type. See the [MCP handler](./mcp-handler.md) for tool-specific implementation details.
 
-Tool metadata is derived from JSDoc labels:
+#### Permissions
+
+Tool permissions control discovery and invocation:
+
+```ts
+Http.UseMcpTool<{
+  name: 'search_resource';
+  permissions: ['resource:read'];
+  handler: typeof searchResourceHandler;
+}>;
+```
+
+A tool missing any required permission is omitted from `tools/list` and treated as unknown during `tools/call`.
+
+#### Labels
+
+Tool metadata is derived from JSDoc labels on the handler:
 
 ```ts
 /**

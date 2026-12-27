@@ -4,9 +4,11 @@ export declare class TestService extends Http.Service {
   routes: [
     Http.UseMcpRoute<{
       path: 'POST /mcp';
+      permissions: ['mcp:tools'];
       tools: [
         Http.UseMcpTool<{
           name: 'add';
+          permissions: ['mcp:tools:add'];
           handler: typeof addHandler;
         }>,
         EchoTool

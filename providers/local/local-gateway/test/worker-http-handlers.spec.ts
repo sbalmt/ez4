@@ -6,13 +6,9 @@ import { deepEqual, equal, rejects } from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { notifyHttpRequest } from '@ez4/server';
+import { SchemaType } from '@ez4/schema';
 
 import { registerHttpLocalService } from '../src/provider/http/local';
-
-const objectSchema = (properties: AnyObject) => ({
-  type: 'object',
-  properties
-});
 
 const handler = (name: string, extra?: AnyObject) => ({
   file: 'test/files/http-handlers.ts',
@@ -58,68 +54,122 @@ describe('worker http gateway handlers', () => {
         handler: handler('middlewareResult', {
           response: {
             status: 200,
-            body: objectSchema({
-              order: {
-                type: 'array',
-                element: {
-                  type: 'string'
+            body: {
+              type: SchemaType.Object,
+              properties: {
+                order: {
+                  type: SchemaType.Array,
+                  element: {
+                    type: SchemaType.String
+                  }
                 }
               }
-            })
+            }
           }
         }),
         middlewares: [handler('routeMiddleware')]
       },
       {
         path: 'POST /items/{id}',
+        permissions: ['http:write'],
         handler: handler('request', {
           response: {
             status: 200,
-            body: objectSchema({
-              id: {
-                type: 'string'
-              },
-              page: {
-                type: 'number'
-              },
-              name: {
-                type: 'string'
-              },
-              user: {
-                type: 'string'
+            body: {
+              type: SchemaType.Object,
+              properties: {
+                id: {
+                  type: SchemaType.String
+                },
+                page: {
+                  type: SchemaType.Number
+                },
+                name: {
+                  type: SchemaType.String
+                },
+                user: {
+                  type: SchemaType.String
+                }
               }
-            })
+            }
           },
           request: {
-            identity: objectSchema({
-              user: {
-                type: 'string'
+            identity: {
+              type: SchemaType.Object,
+              properties: {
+                user: {
+                  type: SchemaType.String
+                }
               }
-            }),
-            parameters: objectSchema({
-              id: {
-                type: 'string'
+            },
+            parameters: {
+              type: SchemaType.Object,
+              properties: {
+                id: {
+                  type: SchemaType.String
+                }
               }
-            }),
-            query: objectSchema({
-              page: {
-                type: 'number'
+            },
+            query: {
+              type: SchemaType.Object,
+              properties: {
+                page: {
+                  type: SchemaType.Number
+                }
               }
-            }),
-            body: objectSchema({
-              name: {
-                type: 'string'
+            },
+            body: {
+              type: SchemaType.Object,
+              properties: {
+                name: {
+                  type: SchemaType.String
+                }
               }
-            })
+            }
           }
         }),
         authorizer: handler('authorizer', {
           request: {
-            headers: objectSchema({
-              authorization: {
-                type: 'string'
+            headers: {
+              type: SchemaType.Object,
+              properties: {
+                authorization: {
+                  type: SchemaType.String
+                }
               }
-            })
+            }
+          }
+        })
+      },
+      {
+        path: 'GET /forbidden',
+        permissions: ['http:admin'],
+        handler: handler('middlewareResult', {
+          response: {
+            status: 200,
+            body: {
+              type: SchemaType.Object,
+              properties: {
+                order: {
+                  type: SchemaType.Array,
+                  element: {
+                    type: SchemaType.String
+                  }
+                }
+              }
+            }
+          }
+        }),
+        authorizer: handler('authorizer', {
+          request: {
+            headers: {
+              type: SchemaType.Object,
+              properties: {
+                authorization: {
+                  type: SchemaType.String
+                }
+              }
+            }
           }
         })
       },
@@ -230,6 +280,18 @@ describe('worker http gateway handlers', () => {
     });
 
     equal(response?.status, 400);
+  });
+
+  it('assert :: denies http routes without required permissions', async () => {
+    const response = await notifyHttpRequest(httpEmulator.identifier, {
+      method: 'GET',
+      path: '/forbidden',
+      headers: {
+        authorization: 'user-1'
+      }
+    });
+
+    equal(response?.status, 403);
   });
 
   it('assert :: http error from handler', async () => {

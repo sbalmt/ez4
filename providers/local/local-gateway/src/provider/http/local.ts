@@ -4,9 +4,10 @@ import type { HttpProviderRequest } from '@ez4/server';
 import type { Http } from '@ez4/gateway';
 import type { MatchingRoute } from '../../utils/route';
 
-import { getClientOperations, getCorsConfiguration } from '@ez4/gateway/library';
 import { ProviderType, registerProvider as registerServerProvider, unregisterProvider as unregisterServerProvider } from '@ez4/server';
+import { getClientOperations, getCorsConfiguration } from '@ez4/gateway/library';
 import { HttpForbiddenError, HttpNotFoundError } from '@ez4/gateway';
+import { assertRequiredPermissions } from '@ez4/gateway/utils';
 import { getServiceName } from '@ez4/project/library';
 
 import { HttpManifest } from '../../service/manifest/http';
@@ -42,6 +43,8 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
       }
 
       if (!route.authorizer) {
+        assertRequiredPermissions(undefined, route.permissions);
+
         return await processRoute(service, options, context, route);
       }
 
@@ -54,7 +57,9 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
       const identity = authorization?.identity;
 
       if (identity) {
-        return await processRoute(service, options, context, route, identity);
+        assertRequiredPermissions(authorization.permissions, route.permissions);
+
+        return await processRoute(service, options, context, route, authorization.permissions, identity);
       }
 
       return getHttpErrorResponse(new HttpForbiddenError());
@@ -126,10 +131,11 @@ const processRoute = (
   options: ServeOptions,
   context: EmulateServiceContext,
   route: MatchingRoute,
+  permissions?: string[],
   identity?: Http.Identity
 ) => {
   if (route.type === RouteType.Mcp) {
-    return processMcpRequest(service, options, context, route, identity);
+    return processMcpRequest(service, options, context, route, permissions, identity);
   }
 
   return processHttpRequest(service, options, context, route, identity);

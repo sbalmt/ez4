@@ -143,7 +143,8 @@ const getHttpRouteFromMembers = (
         route[member.name] = getPropertyBoolean(member);
         break;
 
-      case 'files': {
+      case 'files':
+      case 'permissions': {
         route[member.name] = getPropertyStringList(member);
         break;
       }

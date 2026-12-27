@@ -11,6 +11,8 @@ declare class HeaderAuthorizer implements Http.AuthRequest {
 }
 
 declare class AuthorizerResponse implements Http.AuthResponse {
+  permissions: string[];
+
   identity: {
     user: string;
   };
@@ -24,6 +26,7 @@ export function authorize(request: Http.AuthIncoming<HeaderAuthorizer>, { variab
   return {
     identity: {
       user: 'mcp-user'
-    }
+    },
+    permissions: ['mcp:tools', 'tools:add', 'tools:echo', 'tools:error']
   };
 }

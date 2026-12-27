@@ -36,6 +36,7 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     handlers,
     middlewares,
     listener,
+    permissions,
     preferences,
     functionName,
     headersSchema,
@@ -66,6 +67,7 @@ export const bundleRequestFunction = (exportName: string, parameters: Integratio
     __EZ4_IDENTITY_SCHEMA: identitySchema ? JSON.stringify(identitySchema) : 'undefined',
     __EZ4_BODY_SCHEMA: bodySchema ? JSON.stringify(bodySchema) : 'undefined',
     __EZ4_RESPONSE_SCHEMA: responseSchema ? JSON.stringify(responseSchema) : 'undefined',
+    __EZ4_PERMISSIONS: permissions ? JSON.stringify(permissions) : 'undefined',
     __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined',
     __EZ4_ERRORS_MAP: errorsMap ? JSON.stringify(errorsMap) : 'undefined'
   };
@@ -151,6 +153,7 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
     preferences,
     functionName,
     context,
+    permissions,
     references,
     debug,
     workspacePath,
@@ -167,8 +170,9 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
 
   const define = {
     ...getDefinitionsObject(connections),
-    __EZ4_MCP_TOOLS: JSON.stringify(mcpTools ?? []),
     __EZ4_MCP_INFO: JSON.stringify(mcpInfo),
+    __EZ4_MCP_TOOLS: JSON.stringify(mcpTools ?? []),
+    __EZ4_PERMISSIONS: permissions ? JSON.stringify(permissions) : 'undefined',
     __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
   };
 

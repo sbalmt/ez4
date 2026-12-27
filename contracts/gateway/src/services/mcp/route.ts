@@ -46,6 +46,11 @@ export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U ext
   readonly listener?: HttpListener<any>;
 
   /**
+   * Permissions required for every MCP operation on this route.
+   */
+  readonly permissions?: string[];
+
+  /**
    * Disables deployment of the MCP route.
    */
   readonly disabled?: boolean;

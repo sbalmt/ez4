@@ -17,6 +17,15 @@ export interface McpTool<T extends McpRequest = any, U extends McpResponse = Mcp
   readonly name?: string;
 
   /**
+   * Permissions required to discover and invoke this tool.
+   *
+   * - Combined with route-level permissions.
+   * - All listed permissions must be granted by the authorizer.
+   * - A tool without them is omitted from `tools/list`.
+   */
+  readonly permissions?: string[];
+
+  /**
    * Function invoked by the MCP `tools/call` request.
    *
    * - Receives validated arguments from the tool request.

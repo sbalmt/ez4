@@ -8,13 +8,9 @@ import { after, before, describe, it, mock } from 'node:test';
 import { once } from 'node:events';
 
 import { notifyWsConnect, notifyWsMessage, startServer } from '@ez4/server';
+import { SchemaType } from '@ez4/schema';
 
 import { registerWsLocalService } from '../src/provider/ws/local';
-
-const objectSchema = (properties: AnyObject) => ({
-  type: 'object',
-  properties
-});
 
 const wsHandler = (name: string, extra?: AnyObject) => ({
   file: 'test/files/ws-handlers.ts',
@@ -50,11 +46,14 @@ describe('worker ws gateway handlers', () => {
         reference: 'TestWs'
       }
     },
-    schema: objectSchema({
-      echo: {
-        type: 'string'
+    schema: {
+      type: SchemaType.Object,
+      properties: {
+        echo: {
+          type: SchemaType.String
+        }
       }
-    }),
+    },
     connect: {
       handler: wsHandler('connection')
     },
@@ -64,18 +63,24 @@ describe('worker ws gateway handlers', () => {
     message: {
       handler: wsHandler('message', {
         request: {
-          body: objectSchema({
-            text: {
-              type: 'string'
+          body: {
+            type: SchemaType.Object,
+            properties: {
+              text: {
+                type: SchemaType.String
+              }
             }
-          })
+          }
         },
         response: {
-          body: objectSchema({
-            text: {
-              type: 'string'
+          body: {
+            type: SchemaType.Object,
+            properties: {
+              text: {
+                type: SchemaType.String
+              }
             }
-          })
+          }
         }
       })
     }

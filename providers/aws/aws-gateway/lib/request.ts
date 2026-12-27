@@ -5,9 +5,10 @@ import type { HttpPreferences } from '@ez4/gateway/library';
 import type { AnyObject } from '@ez4/utils';
 import type { Http } from '@ez4/gateway';
 
+import { ServiceEventType, Runtime, ServiceError } from '@ez4/runtime';
+import { assertRequiredPermissions, getJsonError } from '@ez4/gateway/utils';
 import { HttpError, HttpInternalServerError } from '@ez4/gateway';
 import { isObjectSchema, isScalarSchema } from '@ez4/schema';
-import { ServiceEventType, Runtime, ServiceError } from '@ez4/runtime';
 
 import {
   resolveHeaders,
@@ -17,8 +18,7 @@ import {
   resolveIdentity,
   resolveRequestBody,
   resolveValidation,
-  resolveResponseBody,
-  getJsonError
+  resolveResponseBody
 } from '@ez4/gateway/utils';
 
 type RequestEvent = APIGatewayProxyEventV2WithLambdaAuthorizer<any>;
@@ -31,6 +31,7 @@ declare const __EZ4_IDENTITY_SCHEMA: ObjectSchema | UnionSchema | null;
 declare const __EZ4_BODY_SCHEMA: ObjectSchema | UnionSchema | ArraySchema | ScalarSchema | null;
 declare const __EZ4_RESPONSE_SCHEMA: ObjectSchema | UnionSchema | ArraySchema | ScalarSchema | null;
 declare const __EZ4_ERRORS_MAP: Record<string, number> | null;
+declare const __EZ4_PERMISSIONS: string[] | undefined;
 declare const __EZ4_PREFERENCES: HttpPreferences;
 declare const __EZ4_CONTEXT: object;
 
@@ -66,6 +67,8 @@ export async function httpRequestEntrypoint(event: RequestEvent, context: Contex
     await onBegin(request);
 
     Object.assign(request, await getIncomingRequest(event));
+
+    assertRequiredPermissions(getPermissionSet(event), __EZ4_PERMISSIONS);
 
     await onReady(request);
 
@@ -243,6 +246,12 @@ const getMappedErrorResponse = (error: Error) => {
       context: error.context
     })
   });
+};
+
+const getPermissionSet = (event: RequestEvent) => {
+  const permissions = event.requestContext?.authorizer?.lambda?.permissions;
+
+  return permissions ? JSON.parse(permissions) : undefined;
 };
 
 const onCustomValidation = (value: unknown, context: ValidationCustomContext) => {

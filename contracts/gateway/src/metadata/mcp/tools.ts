@@ -5,11 +5,13 @@ import type { McpTool } from './types';
 
 import { isModelProperty, isTypeObject, isTypeReference, isTypeTuple } from '@ez4/reflection';
 import { isObjectWith } from '@ez4/utils';
+
 import {
   InvalidServicePropertyError,
   getModelMembers,
   getObjectMembers,
   getPropertyString,
+  getPropertyStringList,
   getReferenceType,
   getTupleElements,
   hasHeritageType,
@@ -111,6 +113,11 @@ const getMcpToolFromMembers = (
 
       case 'name': {
         tool.name = getPropertyString(member);
+        break;
+      }
+
+      case 'permissions': {
+        tool.permissions = getPropertyStringList(member);
         break;
       }
 

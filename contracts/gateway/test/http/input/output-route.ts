@@ -6,6 +6,7 @@ export declare class TestService extends Http.Service {
     // Inline route.
     Http.UseRoute<{
       path: 'ANY /test-route-1';
+      permissions: ['test:read'];
       handler: typeof testRoute1;
       runtime: RuntimeType.Node24;
       logLevel: LogLevel.Debug;
@@ -22,6 +23,8 @@ export declare class TestService extends Http.Service {
 
 declare class TestRoute implements Http.Route {
   path: 'GET /test-route-2';
+
+  permissions: ['test:write'];
 
   handler: typeof testRoute2;
 

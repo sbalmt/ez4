@@ -22,6 +22,7 @@ export type IntegrationFunctionParameters = Omit<
   handlers: [IntegrationEntrypoint, ...IntegrationEntrypoint[]];
   middlewares?: IntegrationFunction[];
   listener?: IntegrationFunction;
+  permissions?: string[];
   preferences?: HttpPreferences;
   headersSchema?: ObjectSchema;
   identitySchema?: ObjectSchema | UnionSchema;

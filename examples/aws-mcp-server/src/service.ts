@@ -26,6 +26,11 @@ export declare class Mcp extends Http.Service {
       path: 'POST /mcp';
 
       /**
+       * Permissions required to access this MCP endpoint.
+       */
+      permissions: ['mcp:tools'];
+
+      /**
        * Authorizer executed before MCP requests.
        */
       authorizer: typeof authorize;
@@ -41,6 +46,11 @@ export declare class Mcp extends Http.Service {
           name: 'add';
 
           /**
+           * Permissions required to discover and call the tool.
+           */
+          permissions: ['tools:add'];
+
+          /**
            * Function that handles add tool calls.
            */
           handler: typeof addHandler;
@@ -53,6 +63,11 @@ export declare class Mcp extends Http.Service {
           name: 'echo';
 
           /**
+           * Permissions required to discover and call the tool.
+           */
+          permissions: ['tools:echo'];
+
+          /**
            * Function that handles echo tool calls.
            */
           handler: typeof echoHandler;
@@ -63,6 +78,11 @@ export declare class Mcp extends Http.Service {
            * Stable client-facing tool name.
            */
           name: 'error';
+
+          /**
+           * Permissions required to discover and call the tool.
+           */
+          permissions: ['tools:error'];
 
           /**
            * Function that demonstrates MCP tool errors.

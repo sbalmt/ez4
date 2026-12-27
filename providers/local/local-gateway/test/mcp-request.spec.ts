@@ -156,6 +156,43 @@ describe('local mcp request handler', () => {
     equal(catalog[0].outputSchema.type, 'object');
   });
 
+  it('assert :: filters tools by identity permissions', async () => {
+    const route = makeRoute({
+      jsonrpc: '2.0',
+      id: 'tools',
+      method: 'tools/list'
+    });
+
+    route.tools = [{ ...tool, permissions: ['tools:admin'] }];
+
+    const denied = await processMcpRequest(service, options, context, route, ['tools:read']);
+
+    const allowed = await processMcpRequest(service, options, context, route, ['tools:admin']);
+
+    equal(getBody(denied).result.tools.length, 0);
+    equal(getBody(allowed).result.tools.length, 1);
+  });
+
+  it('assert :: rejects calls missing tool permissions', async () => {
+    const route = makeRoute({
+      jsonrpc: '2.0',
+      id: 'call',
+      method: 'tools/call',
+      params: {
+        name: 'add',
+        arguments: {
+          value: 1
+        }
+      }
+    });
+
+    route.tools = [{ ...tool, permissions: ['tools:add'] }];
+
+    const response = await processMcpRequest(service, options, context, route, ['tools:read']);
+
+    equal(getBody(response).error.code, -32602);
+  });
+
   it('assert :: acknowledges notifications without a json-rpc body', async () => {
     const response = await processMcpRequest(
       service,

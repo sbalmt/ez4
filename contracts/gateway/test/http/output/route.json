@@ -22,12 +22,15 @@
     "routes": [
       {
         "path": "ANY /test-route-1",
+        "permissions": [
+          "test:read"
+        ],
         "handler": {
           "name": "testRoute1",
           "file": "test/http/input/output-route.ts",
           "labels": {},
           "position": [
-            43,
+            46,
             1
           ],
           "response": {
@@ -41,12 +44,15 @@
       },
       {
         "path": "GET /test-route-2",
+        "permissions": [
+          "test:write"
+        ],
         "handler": {
           "name": "testRoute2",
           "file": "test/http/input/output-route.ts",
           "labels": {},
           "position": [
-            49,
+            52,
             1
           ],
           "response": {

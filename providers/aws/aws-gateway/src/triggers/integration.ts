@@ -94,11 +94,13 @@ export const getIntegrationMcpRequestFunction = (
     };
 
     handlerState = createIntegrationFunction(state, context.role, logGroupState, {
+      type: IntegrationFunctionType.McpRequest,
       functionName: integrationName,
       description: service.labels.description ?? service.labels.summary,
       variables: [options.variables, service.variables, target.variables],
       timeout: Math.max(5, timeout - 1),
       context: service.context,
+      permissions: target.permissions,
       dependencies: [gatewayState.entryId],
       workspacePath: options.workspacePath,
       entrypointFile: options.bundle?.entrypointFile,
@@ -110,7 +112,6 @@ export const getIntegrationMcpRequestFunction = (
       logLevel,
       runtime,
       memory,
-      type: IntegrationFunctionType.McpRequest,
       files,
       debug,
       tags,
@@ -137,13 +138,14 @@ export const getIntegrationMcpRequestFunction = (
         description: target.labels?.description ?? target.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
         instructions: target.labels?.instructions ?? service.labels?.instructions
       },
-      mcpTools: target.tools.map(({ name, handler }) => ({
+      mcpTools: target.tools.map(({ name, handler, permissions = [] }) => ({
         name: name ?? handler.name,
         title: handler.labels.title,
         description: handler.labels.description ?? handler.labels.summary,
         arguments: handler.request.arguments,
         identity: handler.request.identity,
-        output: handler.response.schema
+        output: handler.response.schema,
+        permissions
       }))
     });
 
@@ -267,6 +269,7 @@ const getIntegrationFunction = (
       timeout: Math.max(5, timeout - 1),
       variables: [options.variables, service.variables],
       context: service.context,
+      permissions: 'permissions' in target ? target.permissions : undefined,
       dependencies: [gatewayState.entryId],
       workspacePath: options.workspacePath,
       entrypointFile: options.bundle?.entrypointFile,

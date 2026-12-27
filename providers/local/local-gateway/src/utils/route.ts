@@ -9,6 +9,7 @@ export const enum RouteType {
 
 type BaseRouteData = {
   disabled?: boolean;
+  permissions?: string[];
   preferences?: HttpPreferences;
   variables?: LinkedVariables | null;
   authorizer?: AuthHandler | null;
@@ -61,12 +62,13 @@ export const buildRoutes = (service: HttpService) => {
     if ('tools' in route) {
       routes[method][path] = {
         type: RouteType.Mcp,
-        labels: route.labels,
+        permissions: route.permissions,
         preferences: route.preferences ?? defaultPreferences,
         variables: route.variables,
         authorizer: route.authorizer,
         middlewares: route.middlewares,
         listener: route.listener,
+        labels: route.labels,
         tools: route.tools,
         timeout: route.timeout,
         memory: route.memory
@@ -77,8 +79,9 @@ export const buildRoutes = (service: HttpService) => {
 
     routes[method][path] = {
       type: RouteType.Http,
-      httpErrors: route.httpErrors,
+      permissions: route.permissions,
       preferences: route.preferences ?? defaultPreferences,
+      httpErrors: route.httpErrors,
       variables: route.variables,
       authorizer: route.authorizer,
       middlewares: route.middlewares,

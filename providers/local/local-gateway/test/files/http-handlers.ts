@@ -9,6 +9,7 @@ export class CustomError extends Error {}
  */
 export const authorizer = ({ headers }: AnyObject) => {
   return {
+    permissions: ['http:write'],
     identity: {
       user: headers.authorization
     }

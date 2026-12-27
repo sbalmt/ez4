@@ -96,6 +96,10 @@ const getTypeFromMembers = (
 
         break;
       }
+
+      case 'permissions': {
+        break;
+      }
     }
   }
 

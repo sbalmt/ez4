@@ -33,7 +33,7 @@
           "file": "test/http/input/output-authorizer.ts",
           "labels": {},
           "position": [
-            63,
+            68,
             1
           ],
           "request": {
@@ -66,7 +66,7 @@
           "file": "test/http/input/output-authorizer.ts",
           "labels": {},
           "position": [
-            99,
+            106,
             1
           ],
           "request": {
@@ -96,7 +96,7 @@
           "file": "test/http/input/output-authorizer.ts",
           "labels": {},
           "position": [
-            75,
+            81,
             1
           ],
           "request": {
@@ -142,7 +142,7 @@
           "file": "test/http/input/output-authorizer.ts",
           "labels": {},
           "position": [
-            99,
+            106,
             1
           ],
           "request": {

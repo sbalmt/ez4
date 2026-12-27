@@ -7,6 +7,7 @@ import { deepEqual, equal } from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { startServer } from '@ez4/server';
+import { SchemaType } from '@ez4/schema';
 
 import { registerHttpLocalService } from '../src/provider/http/local';
 
@@ -39,20 +40,20 @@ const tool = (name: string) => ({
   handler: handler(`mcp${name}`, {
     request: {
       arguments: {
-        type: 'object',
+        type: SchemaType.Object,
         properties: {
           message: {
-            type: 'string'
+            type: SchemaType.String
           }
         }
       }
     },
     response: {
       schema: {
-        type: 'object',
+        type: SchemaType.Object,
         properties: {
           message: {
-            type: 'string'
+            type: SchemaType.String
           }
         }
       }
@@ -76,13 +77,14 @@ const service = {
     },
     {
       path: 'POST /authorized',
+      permissions: ['mcp:tools'],
       authorizer: handler('mcpAuthorizer', {
         request: {
           headers: {
-            type: 'object',
+            type: SchemaType.Object,
             properties: {
               authorization: {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           }
@@ -91,31 +93,32 @@ const service = {
       tools: [
         {
           ...tool('Identity'),
+          permissions: ['mcp:identity'],
           handler: handler('mcpIdentity', {
             request: {
               identity: {
-                type: 'object',
+                type: SchemaType.Object,
                 properties: {
                   user: {
-                    type: 'string'
+                    type: SchemaType.String
                   }
                 }
               },
               arguments: {
-                type: 'object',
+                type: SchemaType.Object,
                 properties: {
                   message: {
-                    type: 'string'
+                    type: SchemaType.String
                   }
                 }
               }
             },
             response: {
               schema: {
-                type: 'object',
+                type: SchemaType.Object,
                 properties: {
                   message: {
-                    type: 'string'
+                    type: SchemaType.String
                   }
                 }
               }
@@ -123,6 +126,23 @@ const service = {
           })
         }
       ]
+    },
+    {
+      path: 'POST /forbidden',
+      permissions: ['mcp:admin'],
+      authorizer: handler('mcpAuthorizer', {
+        request: {
+          headers: {
+            type: SchemaType.Object,
+            properties: {
+              authorization: {
+                type: SchemaType.String
+              }
+            }
+          }
+        }
+      }),
+      tools: [tool('Echo')]
     }
   ]
 } as unknown as HttpService;
@@ -226,6 +246,23 @@ describe('worker mcp gateway handlers', () => {
         }
       }
     });
+  });
+
+  it('assert :: denies routes without required permissions', async () => {
+    const response = await fetch(BASE_URL + '/forbidden', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'user-1'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/list'
+      })
+    });
+
+    equal(response.status, 403);
   });
 
   it('assert :: maps thrown tool errors to mcp tool results', async () => {
@@ -352,7 +389,7 @@ describe('worker mcp gateway handlers', () => {
               path: '$arguments.message',
               input: 42,
               expected: {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           ]

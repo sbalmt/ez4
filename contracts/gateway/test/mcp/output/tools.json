@@ -22,9 +22,15 @@
     "routes": [
       {
         "path": "POST /mcp",
+        "permissions": [
+          "mcp:tools"
+        ],
         "tools": [
           {
             "name": "add",
+            "permissions": [
+              "mcp:tools:add"
+            ],
             "handler": {
               "name": "addHandler",
               "file": "test/mcp/input/output-tools.ts",
@@ -33,7 +39,7 @@
                 "description": "Add two numbers."
               },
               "position": [
-                47,
+                49,
                 1
               ],
               "request": {
@@ -62,7 +68,7 @@
                 "description": "Echo a message."
               },
               "position": [
-                61,
+                63,
                 1
               ],
               "request": {

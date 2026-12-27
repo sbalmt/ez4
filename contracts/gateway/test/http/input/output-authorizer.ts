@@ -43,6 +43,11 @@ declare class TestHeaderAuthRequest implements Http.AuthRequest {
 
 declare class TestAuthResponse implements Http.AuthResponse {
   /**
+   * Permissions granted by the authorizer.
+   */
+  permissions?: string[];
+
+  /**
    * @description Authorization identity.
    */
   identity?: {
@@ -62,10 +67,11 @@ declare class TestAuthProvider implements Http.AuthProvider {
 
 function testQueryAuthorizer(request: TestQueryAuthRequest): TestAuthResponse {
   if (request.query.apiKey !== 'test-token') {
-    return { identity: undefined };
+    return { identity: undefined, permissions: undefined };
   }
 
   return {
+    permissions: ['test:read'],
     identity: {
       id: 'abc123'
     }
@@ -74,7 +80,7 @@ function testQueryAuthorizer(request: TestQueryAuthRequest): TestAuthResponse {
 
 function testHeaderAuthorizer(request: TestHeaderAuthRequest, context: Service.Context<TestAuthProvider>): TestAuthResponse {
   if (request.headers['x-api-key'] !== 'test-token') {
-    return { identity: undefined };
+    return { identity: undefined, permissions: undefined };
   }
 
   // Ensure provider client
@@ -83,7 +89,8 @@ function testHeaderAuthorizer(request: TestHeaderAuthRequest, context: Service.C
   return {
     identity: {
       id: 'abc123'
-    }
+    },
+    permissions: ['test:read']
   };
 }
 

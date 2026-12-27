@@ -61,11 +61,12 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
 
     await onReady(request);
 
-    const { identity } = await handle(request, __EZ4_CONTEXT);
+    const { identity, permissions } = await handle(request, __EZ4_CONTEXT);
 
     await onDone(request);
 
     return getAuthorizationResponse(!!identity, resourceArn, {
+      permissions: JSON.stringify(permissions ?? []),
       identity: JSON.stringify(identity ?? {})
     });
   } catch (error) {
