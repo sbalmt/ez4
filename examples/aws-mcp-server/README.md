@@ -22,7 +22,7 @@ To use it from VS Code, add this server configuration:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "ez4-example": {
       "type": "http",
       "url": "http://localhost:3734/ez4-mcp-server-mcp/mcp",
