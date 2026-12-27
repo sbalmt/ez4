@@ -139,11 +139,11 @@ const processToolList = (route: MatchingMcpRoute, permissions: string[] | undefi
       .filter((tool) => {
         return hasRequiredPermissions(permissions, tool.permissions);
       })
-      .map(({ name, handler }) => {
+      .map(({ name, labels, handler }) => {
         return {
           name: name ?? handler.name,
-          title: handler.labels.title,
-          description: handler.labels.description ?? handler.labels.summary,
+          title: labels?.title ?? handler.labels.title,
+          description: labels?.description ?? labels?.summary ?? handler.labels.description ?? handler.labels.summary,
           inputSchema: getJsonSchema(handler.request.arguments, schemaOptions),
           outputSchema: handler.response.schema && getJsonSchema(handler.response.schema, schemaOptions)
         };

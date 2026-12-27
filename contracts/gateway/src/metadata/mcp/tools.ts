@@ -1,14 +1,15 @@
-import type { AllType, ReflectionTypes, TypeModel } from '@ez4/reflection';
+import type { AllType, ReflectionTypes, TypeClass, TypeModel, TypeObject } from '@ez4/reflection';
 import type { MemberType } from '@ez4/common/library';
 import type { Incomplete } from '@ez4/utils';
 import type { McpTool } from './types';
 
 import { isModelProperty, isTypeObject, isTypeReference, isTypeTuple } from '@ez4/reflection';
-import { isObjectWith } from '@ez4/utils';
+import { isEmptyObject, isObjectWith } from '@ez4/utils';
 
 import {
   InvalidServicePropertyError,
   getModelMembers,
+  getDeclarationLabels,
   getObjectMembers,
   getPropertyString,
   getPropertyStringList,
@@ -52,7 +53,7 @@ export const getMcpToolsMetadata = (
   return tools;
 };
 
-export const isMcpToolDeclaration = (type: AllType) => {
+export const isMcpToolDeclaration = (type: AllType): type is TypeClass => {
   return isClassDeclaration(type) && hasHeritageType(type, getFullTypeName(HttpNamespaceType, 'McpTool'));
 };
 
@@ -78,7 +79,7 @@ const getToolType = (
   workspacePath?: string
 ) => {
   if (isTypeObject(type)) {
-    return getMcpToolFromMembers(parent, getObjectMembers(type), reflection, errorList, external, workspacePath);
+    return getMcpToolFromMembers(type, parent, getObjectMembers(type), reflection, errorList, external, workspacePath);
   }
 
   if (!isModelDeclaration(type) || !isMcpToolDeclaration(type)) {
@@ -86,10 +87,11 @@ const getToolType = (
     return undefined;
   }
 
-  return getMcpToolFromMembers(parent, getModelMembers(type), reflection, errorList, external, workspacePath);
+  return getMcpToolFromMembers(type, parent, getModelMembers(type), reflection, errorList, external, workspacePath);
 };
 
 const getMcpToolFromMembers = (
+  type: TypeClass | TypeObject,
   parent: TypeModel,
   members: MemberType[],
   reflection: ReflectionTypes,
@@ -99,6 +101,12 @@ const getMcpToolFromMembers = (
 ): McpTool | undefined => {
   const tool: Incomplete<McpTool> = {};
   const properties = new Set(['handler']);
+
+  const labels = getDeclarationLabels(type);
+
+  if (!isEmptyObject(labels)) {
+    tool.labels = labels;
+  }
 
   for (const member of members) {
     if (!isModelProperty(member) || member.inherited) {

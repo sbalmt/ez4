@@ -90,83 +90,7 @@ Use these labels to control what MCP clients receive:
 
 ## Route tools
 
-Each tool is declared with `Http.UseMcpTool` and references a handler by type.
-
-```ts
-Http.UseMcpTool<{
-  name: 'add';
-  handler: typeof addHandler;
-}>;
-```
-
-#### Name
-
-Stable client-facing tool name.
-
-- When omitted, the handler function name is used.
-- Tool names should be unique within the route.
-- Use explicit names when clients require stable identifiers.
-
-```ts
-name: 'add';
-```
-
-#### Handler
-
-Main entry-point function for the tool.
-
-- Runs in the MCP route cloud resource.
-- Receives validated arguments and optional authorizer identity.
-- Returns text content and optional structured output.
-
-```ts
-handler: typeof addHandler;
-```
-
-> Use `typeof` because the tool handler is referenced by type. See the [MCP handler](./mcp-handler.md) for tool-specific implementation details.
-
-#### Permissions
-
-Tool permissions control discovery and invocation:
-
-```ts
-Http.UseMcpTool<{
-  name: 'search_resource';
-  permissions: ['resource:read'];
-  handler: typeof searchResourceHandler;
-}>;
-```
-
-A tool missing any required permission is omitted from `tools/list` and treated as unknown during `tools/call`.
-
-#### Labels
-
-Tool metadata is derived from JSDoc labels on the handler:
-
-```ts
-/**
- * @title Add Numbers
- * @description Add two numbers and return their sum.
- */
-export function addHandler(request: Http.Incoming<AddRequest>): AddResponse {
-  const { first, second } = request.arguments;
-
-  return {
-    content: [
-      {
-        text: `${first + second}`
-      }
-    ],
-    output: {
-      result: first + second
-    }
-  };
-}
-```
-
-- Use `@title` for the tool's display title.
-- Use `@description` for the tool description.
-- `@summary` remains available as a description fallback when `@description` is omitted.
+Each route references one or more tools. See [MCP tools](./mcp-tools.md) for inline and class-declared tool contracts, permissions, and labels.
 
 ## Transport behavior
 
@@ -184,6 +108,7 @@ MCP routes use HTTP.
 
 - [HTTP service](./http-service.md)
 - [MCP requests](./mcp-requests.md)
+- [MCP tools](./mcp-tools.md)
 - [MCP responses](./mcp-responses.md)
 - [MCP errors](./mcp-errors.md)
 - [MCP handler](./mcp-handler.md)

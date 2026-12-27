@@ -63,6 +63,7 @@ MCP handlers can use:
 ## What's next
 
 - [MCP routes](./mcp-routes.md)
+- [MCP tools](./mcp-tools.md)
 - [MCP requests](./mcp-requests.md)
 - [MCP responses](./mcp-responses.md)
 - [MCP errors](./mcp-errors.md)

@@ -25,6 +25,7 @@ export type McpHandler = FunctionSignature & {
 export type McpTool = {
   name?: string;
   permissions?: string[];
+  labels?: DeclarationLabels;
   handler: McpHandler;
 };
 

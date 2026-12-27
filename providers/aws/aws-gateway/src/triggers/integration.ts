@@ -138,10 +138,10 @@ export const getIntegrationMcpRequestFunction = (
         description: target.labels?.description ?? target.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
         instructions: target.labels?.instructions ?? service.labels?.instructions
       },
-      mcpTools: target.tools.map(({ name, handler, permissions = [] }) => ({
+      mcpTools: target.tools.map(({ name, handler, labels, permissions = [] }) => ({
         name: name ?? handler.name,
-        title: handler.labels.title,
-        description: handler.labels.description ?? handler.labels.summary,
+        title: labels?.title ?? handler.labels.title,
+        description: labels?.description ?? labels?.summary ?? handler.labels.description ?? handler.labels.summary,
         arguments: handler.request.arguments,
         identity: handler.request.identity,
         output: handler.response.schema,

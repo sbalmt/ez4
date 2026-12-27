@@ -6,6 +6,10 @@ export declare class TestService extends Http.Service {
       path: 'POST /mcp';
       permissions: ['mcp:tools'];
       tools: [
+        /**
+         * @title Add Resource
+         * @description Add two numbers for the resource.
+         */
         Http.UseMcpTool<{
           name: 'add';
           permissions: ['mcp:tools:add'];

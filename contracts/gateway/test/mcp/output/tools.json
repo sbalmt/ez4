@@ -28,6 +28,10 @@
         "tools": [
           {
             "name": "add",
+            "labels": {
+              "title": "Add Resource",
+              "description": "Add two numbers for the resource."
+            },
             "permissions": [
               "mcp:tools:add"
             ],
@@ -39,7 +43,7 @@
                 "description": "Add two numbers."
               },
               "position": [
-                49,
+                53,
                 1
               ],
               "request": {
@@ -68,7 +72,7 @@
                 "description": "Echo a message."
               },
               "position": [
-                63,
+                67,
                 1
               ],
               "request": {

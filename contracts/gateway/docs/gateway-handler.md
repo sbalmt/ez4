@@ -23,6 +23,7 @@ Gateway handlers can attach a lifecycle [listener](./gateway-listener.md) to obs
 - [HTTP routes](./http-routes.md)
 - [HTTP handler](./http-handler.md)
 - [MCP routes](./mcp-routes.md)
+- [MCP tools](./mcp-tools.md)
 - [WebSocket routes](./ws-routes.md)
 - [WebSocket handler](./ws-handler.md)
 - [Gateway authorizers](./gateway-authorizer.md)
