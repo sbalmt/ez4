@@ -14,8 +14,9 @@ import {
   getReferenceType
 } from '@ez4/common/library';
 
-import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getFullTypeName } from '../utils/name';
+import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebParametersMetadata } from '../parameters';
 import { getWebHeadersMetadata } from '../headers';
 import { getWebQueryMetadata } from '../query';
@@ -77,7 +78,7 @@ const getTypeFromMembers = (
   const request: AuthRequest = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member) || isIncomingProperty(member.name) || member.inherited) {
       continue;
     }
 
@@ -86,13 +87,6 @@ const getTypeFromMembers = (
     switch (member.name) {
       default: {
         errorList.push(new InvalidServicePropertyError(parent.name, member.name, type.file));
-        break;
-      }
-
-      case 'requestId':
-      case 'timestamp':
-      case 'method':
-      case 'path': {
         break;
       }
 

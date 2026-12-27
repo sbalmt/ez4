@@ -14,9 +14,10 @@ import {
   hasHeritageType
 } from '@ez4/common/library';
 
+import { getFullTypeName } from '../utils/name';
 import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getAuthIdentityMetadata } from '../auth/identity';
-import { getFullTypeName } from '../utils/name';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebParametersMetadata } from '../parameters';
 import { getWebHeadersMetadata } from '../headers';
 import { getWebQueryMetadata } from '../query';
@@ -76,7 +77,7 @@ const getTypeFromMembers = (
   const request: HttpRequest = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member) || isIncomingProperty(member.name) || member.inherited) {
       continue;
     }
 

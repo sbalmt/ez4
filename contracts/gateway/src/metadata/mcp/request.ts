@@ -21,6 +21,7 @@ import {
 
 import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getAuthIdentityMetadata } from '../auth/identity';
+import { isIncomingProperty } from '../utils/incoming';
 import { HttpNamespaceType } from '../http/types';
 import { getFullTypeName } from '../utils/name';
 
@@ -75,7 +76,7 @@ const getTypeFromMembers = (
   const request: Incomplete<McpRequest> = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member) || isIncomingProperty(member.name) || member.inherited) {
       continue;
     }
 

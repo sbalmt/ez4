@@ -44,7 +44,7 @@ declare class TextResponse implements Http.McpResponse {
  * @summary Add Numbers
  * @description Add two numbers.
  */
-function addHandler({ arguments: input }: AddRequest): TextResponse {
+function addHandler({ arguments: input }: Http.Incoming<AddRequest>): TextResponse {
   return {
     content: [
       {
@@ -58,7 +58,7 @@ function addHandler({ arguments: input }: AddRequest): TextResponse {
  * @summary Echo Message
  * @description Echo a message.
  */
-function echoHandler({ arguments: input }: EchoRequest): TextResponse {
+function echoHandler({ arguments: input }: Http.Incoming<EchoRequest>): TextResponse {
   return {
     content: [
       {

@@ -13,9 +13,10 @@ import {
   getReferenceType
 } from '@ez4/common/library';
 
+import { getFullTypeName } from '../utils/name';
 import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getAuthIdentityMetadata } from '../auth/identity';
-import { getFullTypeName } from '../utils/name';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebBodyMetadata } from '../body';
 import { WsNamespaceType } from './types';
 
@@ -73,6 +74,10 @@ const getTypeFromMembers = (
 
   for (const member of members) {
     if (!isModelProperty(member) || member.inherited) {
+      continue;
+    }
+
+    if (isIncomingProperty(member.name)) {
       continue;
     }
 
