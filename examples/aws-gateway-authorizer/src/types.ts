@@ -11,6 +11,7 @@ export declare class Identity implements Http.Identity {
  * Authorizer response example.
  */
 export declare class AuthorizerResponse implements Http.AuthResponse {
+  permissions?: string[];
   identity?: Identity;
 }
 

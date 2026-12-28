@@ -28,6 +28,7 @@ export function headerAuthorizer(
   }
 
   return {
+    permissions: ['routes:private'],
     identity: {
       userId: 'abc123'
     }

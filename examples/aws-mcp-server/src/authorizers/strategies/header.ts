@@ -24,9 +24,9 @@ export function authorize(request: Http.AuthIncoming<HeaderAuthorizer>, { variab
   }
 
   return {
+    permissions: ['mcp:tools', 'tools:add', 'tools:echo', 'tools:error'],
     identity: {
       user: 'mcp-user'
-    },
-    permissions: ['mcp:tools', 'tools:add', 'tools:echo', 'tools:error']
+    }
   };
 }

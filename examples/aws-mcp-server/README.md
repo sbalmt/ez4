@@ -36,7 +36,7 @@ To use it from VS Code, add this server configuration:
 
 The authorization header is required for every MCP request. The `echo` tool prefixes its result with the identity returned by the authorizer, making authentication visible in the response. Requests with a missing or invalid token are rejected before tool execution.
 
-The authorizer maps accepted permissions into `identity.permissions`. The MCP route requires `mcp:tools`, while each tool declares its own permission. Tools without the corresponding permission are omitted from `tools/list` and rejected as unknown during `tools/call`.
+The authorizer grants `mcp:tools`, while `add`, `echo`, and `error` require `tools:add`, `tools:echo`, and `tools:error` respectively. Tools without the corresponding permission are omitted from `tools/list` and rejected as unknown during `tools/call`; all route and tool permissions must be present.
 
 The `error` tool throws `McpToolError` by default, which is always safe to expose. Pass `custom: true` to throw the route's allowlisted `CustomError` and demonstrate mapped internal errors. Other unexpected exceptions remain sanitized.
 

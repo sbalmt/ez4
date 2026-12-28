@@ -28,6 +28,7 @@ export function queryAuthorizer(
   }
 
   return {
+    permissions: ['routes:private'],
     identity: {
       userId: 'abc123'
     }
