@@ -28,6 +28,7 @@ export type RouteData = BaseRouteData & {
 export type McpRouteData = BaseRouteData & {
   type: RouteType.Mcp;
   labels?: DeclarationLabels;
+  mcpErrors?: string[];
   tools: McpTool[];
 };
 
@@ -68,6 +69,7 @@ export const buildRoutes = (service: HttpService) => {
         authorizer: route.authorizer,
         middlewares: route.middlewares,
         listener: route.listener,
+        mcpErrors: route.mcpErrors,
         labels: route.labels,
         tools: route.tools,
         timeout: route.timeout,

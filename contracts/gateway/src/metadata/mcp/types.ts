@@ -36,6 +36,7 @@ export type McpRoute = Omit<HttpDefaults, 'httpErrors'> & {
   middlewares?: ServiceMiddleware[];
   variables?: LinkedVariables;
   labels?: DeclarationLabels;
+  mcpErrors?: string[];
   permissions?: string[];
   disabled?: boolean;
   cors?: boolean;

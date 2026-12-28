@@ -78,6 +78,7 @@ export async function wsConnectionEntrypoint(event: RequestEvent, context: Conte
     };
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 }

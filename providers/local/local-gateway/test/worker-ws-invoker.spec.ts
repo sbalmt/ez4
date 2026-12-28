@@ -1,4 +1,4 @@
-import { deepEqual, equal, notEqual } from 'node:assert/strict';
+import { deepEqual, notEqual, rejects } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { HttpNotFoundError } from '@ez4/gateway';
@@ -138,14 +138,18 @@ describe('worker ws invoker', () => {
     notEqual(Runtime.getTraceId(), traceId);
   });
 
-  it('assert :: maps ws errors to json while the original type is available', async () => {
+  it('assert :: propagates ws errors after the error lifecycle', async () => {
+    const error = new HttpNotFoundError('Missing.', {
+      resource: 'ws'
+    });
+
     const { invocation, phases } = makeInvocation(() => {
-      throw new HttpNotFoundError('Missing.', { resource: 'ws' });
+      throw error;
     });
 
     const invoke = makeWsMessageInvoker({ response: {} });
 
-    equal(await invoke(invocation), JSON.stringify({ type: 'error', message: 'Missing.', context: { resource: 'ws' } }));
+    await rejects(invoke(invocation), (received: unknown) => received === error);
 
     deepEqual(phases, ['begin', 'ready', 'invoke', 'error', 'end']);
   });

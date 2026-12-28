@@ -11,28 +11,28 @@ import { getJsonSchema } from '@ez4/jsonschema';
 import {
   HttpError,
   McpError,
-  McpInternalError,
   McpInvalidParamsError,
   McpInvalidRequestError,
   McpMethodNotFoundError,
   McpParseError,
+  McpToolError,
   McpProtocol
 } from '@ez4/gateway';
 
 import {
-  resolveMcpToolCallParameters,
   getRpcErrorResponse,
   getRpcSuccessResponse,
-  parseJsonRpcRequestBody,
   isJsonRpcRequest,
   resolveIdentity,
   resolveMcpToolArguments,
-  resolveMcpToolError,
+  resolveMcpToolCallParameters,
   resolveMcpToolResponse,
   resolveTraceId,
   resolveValidation,
   assertRequiredPermissions,
   hasRequiredPermissions,
+  parseJsonRpcRequestBody,
+  getMappedMcpError,
   getJsonError
 } from '@ez4/gateway/utils';
 
@@ -46,6 +46,7 @@ declare const __EZ4_MCP_TOOLS: McpToolDefinition[];
 declare const __EZ4_HANDLERS: McpToolHandler[];
 declare const __EZ4_PERMISSIONS: string[] | undefined;
 declare const __EZ4_PREFERENCES: HttpPreferences | undefined;
+declare const __EZ4_ERRORS_MAP: string[] | undefined;
 declare const __EZ4_CONTEXT: object;
 
 declare function dispatch(event: AnyObject, context: object): Promise<void>;
@@ -56,7 +57,7 @@ declare function dispatch(event: AnyObject, context: object): Promise<void>;
 export async function mcpRequestEntrypoint(event: RequestEvent, context: Context): Promise<ResponseEvent> {
   Runtime.initialize(context.invokedFunctionArn);
 
-  const traceId = resolveTraceId(event.headers['x-trace-id']);
+  const traceId = resolveTraceId(event.headers['x-trace-id'] ?? event.requestContext?.authorizer?.lambda?.traceId);
 
   Runtime.setTraceId(traceId);
 
@@ -77,22 +78,25 @@ export async function mcpRequestEntrypoint(event: RequestEvent, context: Context
   try {
     const result = await processMcpMethod(event, context, message, traceId);
 
-    return getMcpSuccessResponse(message.id, result);
+    return getSuccessResponse(message.id, result);
   } catch (error) {
-    if (error instanceof McpError) {
-      return getMcpErrorResponse(message.id, error);
-    }
-
     if (error instanceof HttpError) {
       return getHttpErrorResponse(error);
     }
 
-    return getMcpErrorResponse(
-      message.id,
-      new McpInternalError(undefined, {
-        reason: error instanceof Error ? error.message : String(error)
-      })
-    );
+    if (error instanceof McpError) {
+      return getMcpErrorResponse(message.id, error);
+    }
+
+    if (error instanceof McpToolError) {
+      return getErrorResponse(message.id, error);
+    }
+
+    if (error instanceof Error) {
+      return getMappedErrorResponse(message.id, error);
+    }
+
+    return getErrorResponse(message.id);
   }
 }
 
@@ -206,13 +210,10 @@ const invokeMcpTool = async (
   } catch (error) {
     await onError(error, request);
 
-    if (!(error instanceof McpError)) {
-      return resolveMcpToolError(error);
-    }
-
     throw error;
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 };
@@ -257,24 +258,31 @@ const getRequestBody = (event: RequestEvent) => {
 };
 
 const getMcpEmptyResponse = (): ResponseEvent => {
+  const traceId = Runtime.getTraceId();
+
   return {
     statusCode: 202,
-    headers: getMcpHeaders()
-  };
-};
-
-const getMcpSuccessResponse = (id: JsonRpcId | undefined, result: unknown): ResponseEvent => {
-  return {
-    statusCode: 200,
-    headers: getMcpHeaders(true),
-    body: JSON.stringify(getRpcSuccessResponse(id, result))
+    headers: {
+      ['mcp-protocol-version']: McpProtocol.Version,
+      ...(traceId && {
+        'x-trace-id': traceId
+      })
+    }
   };
 };
 
 const getMcpErrorResponse = (id: JsonRpcId | undefined, error: McpError): ResponseEvent => {
+  const traceId = Runtime.getTraceId();
+
   return {
     statusCode: 200,
-    headers: getMcpHeaders(true),
+    headers: {
+      ['content-type']: 'application/json',
+      ['mcp-protocol-version']: McpProtocol.Version,
+      ...(traceId && {
+        'x-trace-id': traceId
+      })
+    },
     body: JSON.stringify(
       getRpcErrorResponse(id, {
         code: error.code,
@@ -285,30 +293,75 @@ const getMcpErrorResponse = (id: JsonRpcId | undefined, error: McpError): Respon
   };
 };
 
-const getMcpHeaders = (json = false) => {
+const getHttpErrorResponse = (error: HttpError) => {
+  const response = getJsonError(error);
   const traceId = Runtime.getTraceId();
 
   return {
-    ...(json && {
-      'content-type': 'application/json'
-    }),
-    'mcp-protocol-version': McpProtocol.Version,
-    ...(traceId && {
-      'x-trace-id': traceId
-    })
+    statusCode: response.status,
+    body: JSON.stringify(response.body),
+    headers: {
+      ['content-type']: 'application/json',
+      ...(traceId && {
+        ['x-trace-id']: traceId
+      })
+    }
   };
 };
 
-const getHttpErrorResponse = (error: HttpError) => {
-  const response = getJsonError(error);
+const getSuccessResponse = (id: JsonRpcId | undefined, result: unknown): ResponseEvent => {
+  const response = getRpcSuccessResponse(id, result);
+  const traceId = Runtime.getTraceId();
 
   return {
-    statusCode: response.status,
+    statusCode: 200,
+    body: JSON.stringify(response),
     headers: {
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify(response.body)
+      ['content-type']: 'application/json',
+      ['mcp-protocol-version']: McpProtocol.Version,
+      ...(traceId && {
+        'x-trace-id': traceId
+      })
+    }
   };
+};
+
+const getErrorResponse = (id: JsonRpcId | undefined, error?: Error) => {
+  const traceId = Runtime.getTraceId();
+
+  return {
+    statusCode: 200,
+    headers: {
+      ['content-type']: 'application/json',
+      ['mcp-protocol-version']: McpProtocol.Version,
+      ...(traceId && {
+        'x-trace-id': traceId
+      })
+    },
+    body: JSON.stringify(
+      getRpcSuccessResponse(id, {
+        isError: true,
+        content: [
+          {
+            type: 'text' as const,
+            text: error?.message ?? 'Tool execution failed.'
+          }
+        ]
+      })
+    )
+  };
+};
+
+const getMappedErrorResponse = (id: JsonRpcId | undefined, error: Error) => {
+  if (__EZ4_ERRORS_MAP) {
+    const mcpError = getMappedMcpError(error, __EZ4_ERRORS_MAP);
+
+    if (mcpError) {
+      return getErrorResponse(id, mcpError);
+    }
+  }
+
+  return getErrorResponse(id);
 };
 
 const getPermissionSet = (event: RequestEvent) => {

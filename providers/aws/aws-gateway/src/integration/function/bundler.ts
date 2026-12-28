@@ -163,6 +163,7 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
     projectName,
     release,
     mcpTools,
+    mcpErrors,
     mcpInfo
   } = parameters;
 
@@ -173,7 +174,8 @@ export const bundleMcpFunction = (exportName: string, parameters: IntegrationFun
     __EZ4_MCP_INFO: JSON.stringify(mcpInfo),
     __EZ4_MCP_TOOLS: JSON.stringify(mcpTools ?? []),
     __EZ4_PERMISSIONS: permissions ? JSON.stringify(permissions) : 'undefined',
-    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined'
+    __EZ4_PREFERENCES: preferences ? JSON.stringify(preferences) : 'undefined',
+    __EZ4_ERRORS_MAP: mcpErrors ? JSON.stringify(mcpErrors) : 'undefined'
   };
 
   return getFunctionBundle(IntegrationServiceName, {

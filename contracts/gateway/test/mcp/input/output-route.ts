@@ -1,6 +1,8 @@
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { Http } from '@ez4/gateway';
 
+class TestMcpError extends Error {}
+
 export declare class TestService extends Http.Service {
   routes: [
     /**
@@ -10,12 +12,13 @@ export declare class TestService extends Http.Service {
      */
     Http.UseMcpRoute<{
       path: 'POST /mcp';
-      tools: [];
+      mcpErrors: [TestMcpError];
       runtime: RuntimeType.Node24;
       logRetention: 7;
+      disabled: true;
       timeout: 30;
       memory: 512;
-      disabled: true;
+      tools: [];
       variables: {
         TEST_VAR: 'test-value';
       };
@@ -31,10 +34,11 @@ export declare class TestService extends Http.Service {
  */
 declare class DeclaredMcpRoute implements Http.McpRoute {
   path: 'POST /declared-mcp';
-  tools: [];
+  mcpErrors: [TestMcpError];
   logLevel: LogLevel.Debug;
   architecture: ArchitectureType.Arm;
   debug: false;
   cors: true;
   vpc: true;
+  tools: [];
 }

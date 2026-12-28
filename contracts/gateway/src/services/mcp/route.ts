@@ -51,6 +51,24 @@ export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U ext
   readonly permissions?: string[];
 
   /**
+   * Exception classes whose messages may be returned as MCP tool errors.
+   *
+   * - `McpToolError` does not need to be listed.
+   * - Mapped exceptions expose their original message as tool result text.
+   * - Exceptions are allowlisted by class identity.
+   * - Unmapped exceptions are sanitized.
+   *
+   * @example
+   * ```ts
+   * mcpErrors: [
+   *   ResourceNotFoundError,
+   *   ResourceConflictError
+   * ];
+   * ```
+   */
+  readonly mcpErrors?: Error[];
+
+  /**
    * Disables deployment of the MCP route.
    */
   readonly disabled?: boolean;

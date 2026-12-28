@@ -1,5 +1,5 @@
 import type { WsResponse } from '@ez4/gateway/library';
-import { HttpError, type Ws } from '@ez4/gateway';
+import type { HttpError, Ws } from '@ez4/gateway';
 
 import { getJsonError, resolveResponseBody } from '@ez4/gateway/utils';
 import { isScalarSchema } from '@ez4/schema';
@@ -18,12 +18,8 @@ export const getWsSuccessResponse = (metadata: WsResponse, response: Ws.Response
   return body.toString();
 };
 
-export const getWsErrorResponse = (error: Error) => {
-  if (error instanceof HttpError) {
-    const { body } = getJsonError(error);
+export const getWsErrorResponse = (error: HttpError) => {
+  const { body } = getJsonError(error);
 
-    return JSON.stringify(body);
-  }
-
-  throw error;
+  return JSON.stringify(body);
 };

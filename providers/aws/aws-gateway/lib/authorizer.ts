@@ -67,7 +67,8 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
 
     return getAuthorizationResponse(!!identity, resourceArn, {
       permissions: JSON.stringify(permissions ?? []),
-      identity: JSON.stringify(identity ?? {})
+      identity: JSON.stringify(identity ?? {}),
+      traceId
     });
   } catch (error) {
     await onError(error, request);
@@ -83,6 +84,7 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
     throw error;
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 }

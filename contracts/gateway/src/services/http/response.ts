@@ -31,7 +31,7 @@ export interface HttpResponse {
    * }
    * ```
    */
-  readonly headers?: WebHeaders;
+  readonly headers?: WebHeaders & object;
 
   /**
    * Typed HTTP response body.

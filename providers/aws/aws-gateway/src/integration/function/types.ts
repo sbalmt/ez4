@@ -32,6 +32,7 @@ export type IntegrationFunctionParameters = Omit<
   responseSchema?: ObjectSchema | UnionSchema | ArraySchema | ScalarSchema;
   errorsMap?: Record<string, number>;
   mcpTools?: McpToolDefinition[];
+  mcpErrors?: string[];
   mcpInfo?: McpServerInfo;
   context?: Record<string, ContextSource>;
   variables: (LinkedVariables | undefined)[];

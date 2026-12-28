@@ -1,10 +1,10 @@
 # EZ4: MCP Errors
 
-MCP distinguishes protocol errors from tool execution errors. EZ4 maps each category to the correct JSON-RPC or MCP tool result.
+MCP gateway errors are automatically mapped to JSON-RPC errors or tool results. Handlers may throw a typed `McpError`, use `McpToolError`, or use an exception configured in `mcpErrors`.
 
 ## Protocol errors
 
-Throw an `McpError` or one of its specialized variants for protocol-level failures:
+`McpError` represents a protocol-level failure.
 
 - `McpParseError`
 - `McpInvalidRequestError`
@@ -12,11 +12,11 @@ Throw an `McpError` or one of its specialized variants for protocol-level failur
 - `McpInvalidParamsError`
 - `McpInternalError`
 
-These errors are returned as JSON-RPC errors with a code, message, and optional data.
+The configured MCP response contains the error code, message, and optional context.
 
 ## Tool errors
 
-Use `McpToolError` for failures that belong to the tool operation.
+`McpToolError` represents a tool execution failure.
 
 ```ts
 throw new McpToolError('Unable to perform the operation.', {
@@ -38,15 +38,28 @@ Tool errors are returned as a successful `tools/call` result with:
 }
 ```
 
+## Error mapping
+
+Route-level `mcpErrors` may allowlist exception types whose messages are safe for MCP clients.
+
+```ts
+mcpErrors: [ResourceNotFoundError, ResourceConflictError];
+```
+
+- `McpToolError` does not need to be listed.
+- Mapped exceptions expose their original message as tool result text.
+- Mapped exceptions return `isError: true`; they are not protocol errors.
+- Unmapped exceptions become sanitized tool errors.
+
+> See [MCP routes](./mcp-routes.md) for error mapping configuration.
+
 ## Unexpected errors
 
-Unexpected tool exceptions are sanitized.
+Unexpected tool exceptions are captured automatically:
 
-- The original exception is logged and sent through gateway lifecycle listeners.
-- The MCP client receives the generic message `Tool execution failed.`
-- Sensitive internal messages are not exposed.
-
-> Keep diagnostic details in the `McpToolError` context when internal observability is required.
+- The client receives the generic message `Tool execution failed.`
+- Sensitive internal messages are not exposed unless explicitly represented by a mapped error.
+- The exception is logged and sent through lifecycle listeners.
 
 ## What's next
 

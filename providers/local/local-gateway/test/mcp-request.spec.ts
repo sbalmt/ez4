@@ -135,6 +135,22 @@ describe('local mcp request handler', () => {
     equal(result.instructions, 'Use the route-specific MCP tools.');
   });
 
+  it('assert :: propagates the incoming trace ID', async () => {
+    const route = makeRoute({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'initialize'
+    });
+
+    route.headers = {
+      'x-trace-id': 'incoming-trace-id'
+    };
+
+    const response = await processMcpRequest(service, options, context, route);
+
+    equal(response.headers?.['x-trace-id'], 'incoming-trace-id');
+  });
+
   it('assert :: lists reflected tools as json schema', async () => {
     const response = await processMcpRequest(
       service,

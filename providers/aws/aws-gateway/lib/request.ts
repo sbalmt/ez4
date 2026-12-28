@@ -5,10 +5,10 @@ import type { HttpPreferences } from '@ez4/gateway/library';
 import type { AnyObject } from '@ez4/utils';
 import type { Http } from '@ez4/gateway';
 
-import { ServiceEventType, Runtime, ServiceError } from '@ez4/runtime';
 import { assertRequiredPermissions, getJsonError } from '@ez4/gateway/utils';
 import { HttpError, HttpInternalServerError } from '@ez4/gateway';
 import { isObjectSchema, isScalarSchema } from '@ez4/schema';
+import { ServiceEventType, Runtime } from '@ez4/runtime';
 
 import {
   resolveHeaders,
@@ -18,7 +18,8 @@ import {
   resolveIdentity,
   resolveRequestBody,
   resolveValidation,
-  resolveResponseBody
+  resolveResponseBody,
+  getMappedHttpError
 } from '@ez4/gateway/utils';
 
 type RequestEvent = APIGatewayProxyEventV2WithLambdaAuthorizer<any>;
@@ -49,7 +50,7 @@ export async function httpRequestEntrypoint(event: RequestEvent, context: Contex
   const milliseconds = Math.max(0, context.getRemainingTimeInMillis() - 1000);
   const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
 
-  const traceId = resolveTraceId(event.headers['x-trace-id']);
+  const traceId = resolveTraceId(event.headers['x-trace-id'] ?? event.requestContext?.authorizer?.lambda?.traceId);
 
   const request: Http.Incoming<Http.Request> = {
     requestId: context.awsRequestId,
@@ -81,16 +82,17 @@ export async function httpRequestEntrypoint(event: RequestEvent, context: Contex
     await onError(error, request);
 
     if (error instanceof HttpError) {
-      return getDefaultErrorResponse(error);
+      return getErrorResponse(error);
     }
 
     if (error instanceof Error) {
       return getMappedErrorResponse(error);
     }
 
-    return getDefaultErrorResponse();
+    return getErrorResponse();
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 }
@@ -207,7 +209,7 @@ const getSuccessResponse = (status: number, body?: Http.JsonBody | Http.RawBody,
   };
 };
 
-const getDefaultErrorResponse = (error?: HttpError) => {
+const getErrorResponse = (error?: HttpError) => {
   const response = getJsonError(error ?? new HttpInternalServerError());
   const traceId = Runtime.getTraceId();
 
@@ -224,28 +226,15 @@ const getDefaultErrorResponse = (error?: HttpError) => {
 };
 
 const getMappedErrorResponse = (error: Error) => {
-  if (!__EZ4_ERRORS_MAP) {
-    return getDefaultErrorResponse();
+  if (__EZ4_ERRORS_MAP) {
+    const httpError = getMappedHttpError(error, __EZ4_ERRORS_MAP);
+
+    if (httpError) {
+      return getErrorResponse(httpError);
+    }
   }
 
-  const errorType = Object.getPrototypeOf(error);
-  const errorClass = errorType?.constructor;
-  const errorName = errorClass?.name;
-
-  const statusCode = __EZ4_ERRORS_MAP[errorName];
-
-  if (!statusCode) {
-    return getDefaultErrorResponse();
-  }
-
-  return getDefaultErrorResponse({
-    status: statusCode,
-    message: error.message,
-    name: errorName,
-    ...(error instanceof ServiceError && {
-      context: error.context
-    })
-  });
+  return getErrorResponse();
 };
 
 const getPermissionSet = (event: RequestEvent) => {

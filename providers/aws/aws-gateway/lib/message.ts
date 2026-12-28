@@ -79,6 +79,7 @@ export async function wsMessageEntrypoint(event: RequestEvent, context: Context)
     return getErrorResponse();
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 }

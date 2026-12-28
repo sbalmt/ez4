@@ -241,11 +241,13 @@ describe('worker http gateway handlers', () => {
   });
 
   it('assert :: http request with authorizer', async () => {
+    const traceId = 'request-trace';
     const response = await notifyHttpRequest(httpEmulator.identifier, {
       method: 'POST',
       path: '/items/123',
       headers: {
-        authorization: 'user-1'
+        authorization: 'user-1',
+        'x-trace-id': traceId
       },
       query: {
         page: '2'
@@ -258,6 +260,7 @@ describe('worker http gateway handlers', () => {
     });
 
     equal(response?.status, 200);
+    equal(response?.headers?.['x-trace-id'], traceId);
 
     deepEqual(parseBody(response), {
       id: '123',
@@ -295,13 +298,17 @@ describe('worker http gateway handlers', () => {
   });
 
   it('assert :: http error from handler', async () => {
+    const traceId = 'handler-error-trace';
     const response = await notifyHttpRequest(httpEmulator.identifier, {
       method: 'GET',
       path: '/not-found',
-      headers: {},
+      headers: {
+        'x-trace-id': traceId
+      },
       query: {}
     });
 
+    equal(response?.headers?.['x-trace-id'], traceId);
     equal(response?.status, 404);
 
     deepEqual(parseBody(response), {
@@ -321,22 +328,28 @@ describe('worker http gateway handlers', () => {
       query: {}
     });
 
+    equal(typeof response?.headers?.['x-trace-id'], 'string');
     equal(response?.status, 422);
+
     deepEqual(parseBody(response), {
       type: 'error',
       message: 'Custom failure.'
     });
   });
 
-  it('assert :: http errors from authorizers are mapped inside the worker', async () => {
+  it('assert :: http errors from authorizers are mapped by route handling', async () => {
     const response = await notifyHttpRequest(httpEmulator.identifier, {
       method: 'GET',
       path: '/authorizer-error',
-      headers: {},
+      headers: {
+        'x-trace-id': 'authorizer-error-trace'
+      },
       query: {}
     });
 
+    equal(response?.headers?.['x-trace-id'], undefined);
     equal(response?.status, 404);
+
     deepEqual(parseBody(response), {
       type: 'error',
       message: 'Resource not found.',
@@ -346,7 +359,7 @@ describe('worker http gateway handlers', () => {
     });
   });
 
-  it('assert :: custom authorizer errors use route mappings inside the worker', async () => {
+  it('assert :: custom authorizer errors use route mappings', async () => {
     const response = await notifyHttpRequest(httpEmulator.identifier, {
       method: 'GET',
       path: '/authorizer-custom-error',

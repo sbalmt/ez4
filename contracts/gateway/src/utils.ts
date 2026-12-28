@@ -9,6 +9,8 @@ export * from './utils/body';
 export * from './utils/validation';
 export * from './utils/errors';
 
+export * from './utils/http/errors';
+
 export * from './utils/rpc/parse';
 export * from './utils/rpc/request';
 export * from './utils/rpc/response';

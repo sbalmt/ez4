@@ -7,9 +7,8 @@ import type { InvokerIncoming } from '../../types/invoker';
 
 import { resolveMcpToolResponse, resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { McpInvalidParamsError } from '@ez4/gateway';
+import { Runtime, ServiceError } from '@ez4/runtime';
 import { getRandomUUID } from '@ez4/utils';
-import { Runtime } from '@ez4/runtime';
-import { ServiceError } from '@ez4/runtime';
 
 import { getIncomingMcpArguments } from '../../utils/mcp/arguments';
 import { getIncomingRequestIdentity } from '../../utils/identity';

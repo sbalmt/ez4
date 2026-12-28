@@ -9,8 +9,8 @@ import { resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
-import { getWsErrorResponse, getWsSuccessResponse } from '../../utils/ws/response';
 import { getIncomingRequestIdentity } from '../../utils/identity';
+import { getWsSuccessResponse } from '../../utils/ws/response';
 import { getIncomingRequestBody } from '../../utils/body';
 
 export type WsMessageInvokerOptions = {
@@ -66,10 +66,6 @@ export const makeWsMessageInvoker = (options: WsMessageInvokerOptions): ModuleIn
       return getWsSuccessResponse(options.response, response, preferences);
     } catch (error) {
       await invocation.error(error, request);
-
-      if (error instanceof Error) {
-        return getWsErrorResponse(error);
-      }
 
       throw error;
     } finally {

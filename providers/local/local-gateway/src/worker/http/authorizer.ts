@@ -1,4 +1,4 @@
-import type { AuthRequest, HttpErrors, HttpPreferences } from '@ez4/gateway/library';
+import type { AuthRequest, HttpPreferences } from '@ez4/gateway/library';
 import type { ModuleInvocation, ModuleInvoker } from '@ez4/emulator';
 import type { ValidationCustomContext } from '@ez4/validator';
 import type { AnyObject } from '@ez4/utils';
@@ -10,13 +10,11 @@ import { Runtime } from '@ez4/runtime';
 
 import { getIncomingRequestHeaders } from '../../utils/headers';
 import { getIncomingRequestParameters } from '../../utils/parameters';
-import { getHttpErrorResponse } from '../../utils/http/response';
 import { getIncomingRequestQuery } from '../../utils/query';
 
 export type HttpAuthorizerInvokerOptions = {
   request?: AuthRequest;
   preferences?: HttpPreferences;
-  httpErrors?: HttpErrors;
 };
 
 export const makeHttpAuthorizerInvoker = (options: HttpAuthorizerInvokerOptions): ModuleInvoker => {
@@ -68,10 +66,6 @@ export const makeHttpAuthorizerInvoker = (options: HttpAuthorizerInvokerOptions)
       return response;
     } catch (error) {
       await invocation.error(error, request);
-
-      if (error instanceof Error) {
-        return getHttpErrorResponse(error, options.httpErrors);
-      }
 
       throw error;
     } finally {

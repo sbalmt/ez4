@@ -68,11 +68,26 @@ const service = {
   routes: [
     {
       path: 'POST /mcp',
-      tools: [tool('Echo'), tool('Error'), tool('ProtocolError'), tool('UnexpectedError'), tool('Structured')]
+      tools: [
+        tool('Echo'),
+        tool('Error'),
+        tool('ProtocolError'),
+        tool('CustomError'),
+        tool('HttpError'),
+        tool('NonError'),
+        tool('UnexpectedError'),
+        tool('Structured')
+      ],
+      mcpErrors: ['CustomError']
     },
     {
       path: 'POST /disabled',
       disabled: true,
+      tools: [tool('Echo')]
+    },
+    {
+      path: 'POST /authorizer-error',
+      authorizer: handler('mcpHttpErrorAuthorizer'),
       tools: [tool('Echo')]
     },
     {
@@ -265,6 +280,34 @@ describe('worker mcp gateway handlers', () => {
     equal(response.status, 403);
   });
 
+  it('assert :: maps http errors from mcp authorizers', async () => {
+    const traceId = 'mcp-authorizer-error-trace';
+
+    const response = await fetch(BASE_URL + '/authorizer-error', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-trace-id': traceId
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 11,
+        method: 'tools/list'
+      })
+    });
+
+    equal(response.headers.get('x-trace-id'), null);
+    equal(response.status, 404);
+
+    deepEqual(await response.json(), {
+      type: 'error',
+      message: 'MCP authorizer resource not found.',
+      context: {
+        resource: 'mcp-authorizer'
+      }
+    });
+  });
+
   it('assert :: maps thrown tool errors to mcp tool results', async () => {
     const response = await fetch(BASE_URL + '/mcp', {
       method: 'POST',
@@ -282,6 +325,40 @@ describe('worker mcp gateway handlers', () => {
           }
         }
       })
+    });
+
+    it('assert :: exposes mapped internal tool errors', async () => {
+      const response = await fetch(BASE_URL + '/mcp', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 8,
+          method: 'tools/call',
+          params: {
+            name: 'CustomError',
+            arguments: {
+              message: 'test'
+            }
+          }
+        })
+      });
+
+      deepEqual(await response.json(), {
+        jsonrpc: '2.0',
+        id: 8,
+        result: {
+          isError: true,
+          content: [
+            {
+              type: 'text',
+              text: 'Mapped MCP failure.'
+            }
+          ]
+        }
+      });
     });
 
     equal(response.status, 200);
@@ -318,6 +395,65 @@ describe('worker mcp gateway handlers', () => {
     deepEqual(await response.json(), {
       jsonrpc: '2.0',
       id: 5,
+      result: {
+        content: [{ type: 'text', text: 'Tool execution failed.' }],
+        isError: true
+      }
+    });
+  });
+
+  it('assert :: preserves http errors from mcp tools', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 9,
+        method: 'tools/call',
+        params: {
+          name: 'HttpError',
+          arguments: {
+            message: 'test'
+          }
+        }
+      })
+    });
+
+    equal(response.status, 404);
+
+    deepEqual(await response.json(), {
+      type: 'error',
+      message: 'MCP resource not found.',
+      context: {
+        resource: 'test'
+      }
+    });
+  });
+
+  it('assert :: sanitizes non-error mcp tool values', async () => {
+    const response = await fetch(BASE_URL + '/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 10,
+        method: 'tools/call',
+        params: {
+          name: 'NonError',
+          arguments: {
+            message: 'test'
+          }
+        }
+      })
+    });
+
+    deepEqual(await response.json(), {
+      jsonrpc: '2.0',
+      id: 10,
       result: {
         content: [{ type: 'text', text: 'Tool execution failed.' }],
         isError: true

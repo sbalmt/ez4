@@ -1,23 +1,12 @@
-import type { McpToolResult } from '../../types/mcp/result';
+export const getMappedMcpError = (error: Error, mcpErrors: string[]) => {
+  const errorName = Object.getPrototypeOf(error)?.constructor?.name;
 
-import { McpToolError } from '@ez4/gateway';
-
-/**
- * Resolve an MCP tool execution error into a graceful tool result.
- *
- * @param error Tool execution error.
- * @returns Returns the resolved MCP tool error result.
- */
-export const resolveMcpToolError = (error: unknown): McpToolResult => {
-  const message = error instanceof McpToolError ? error.message : 'Tool execution failed.';
+  if (!mcpErrors.includes(errorName) && !mcpErrors.includes(error.name)) {
+    return undefined;
+  }
 
   return {
-    isError: true,
-    content: [
-      {
-        type: 'text',
-        text: message
-      }
-    ]
+    message: error.message,
+    name: errorName
   };
 };

@@ -161,7 +161,7 @@ describe('worker ws gateway handlers', () => {
     }
   });
 
-  it('assert :: ws errors preserve their context when mapped inside the worker', async () => {
+  it('assert :: ws errors preserve their context when mapped by route handling', async () => {
     const emulator = registerWsLocalService(
       {
         ...wsService,
@@ -195,7 +195,7 @@ describe('worker ws gateway handlers', () => {
     }
   });
 
-  it('assert :: ws validation errors are mapped inside the worker', async () => {
+  it('assert :: ws validation errors are mapped by route handling', async () => {
     await notifyWsConnect(wsEmulator.identifier, {
       id: client.id,
       headers: {}

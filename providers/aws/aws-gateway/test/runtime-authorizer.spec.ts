@@ -81,7 +81,11 @@ describe('gateway authorizer runtime', { timeout: 60000 }, () => {
 
     equal(response.policyDocument.Statement[0].Effect, 'Allow');
 
-    deepEqual(response.context, {
+    const { traceId, ...authorizerContext } = response.context ?? {};
+
+    equal(typeof traceId, 'string');
+
+    deepEqual(authorizerContext, {
       permissions: '[]',
       identity: JSON.stringify({
         user: 'user-1'

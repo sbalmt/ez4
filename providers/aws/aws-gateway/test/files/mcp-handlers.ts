@@ -2,6 +2,8 @@ import type { Http } from '@ez4/gateway';
 
 import { McpToolError } from '@ez4/gateway';
 
+export class CustomError extends Error {}
+
 type AddRequest = {
   arguments: {
     a: number;
@@ -9,6 +11,9 @@ type AddRequest = {
   };
 };
 
+/**
+ * Handler to test mcp tool requests and responses.
+ */
 export const add = (request: Http.Incoming<AddRequest>): Http.McpResponse => {
   const { a, b } = request.arguments;
 
@@ -30,6 +35,9 @@ type EchoRequest = {
   };
 };
 
+/**
+ * Handler to test mcp tool requests and responses.
+ */
 export const echo = (request: Http.Incoming<EchoRequest>): Http.McpResponse => {
   const { message } = request.arguments;
 
@@ -55,10 +63,20 @@ type ErrorRequest = {
   };
 };
 
+/**
+ * Handler to test mcp tool execution errors.
+ */
 export const error = (request: Http.Incoming<ErrorRequest>): Http.McpResponse => {
   const { reason } = request.arguments;
 
   throw new McpToolError(reason, {
     reason
   });
+};
+
+/**
+ * Handler to test MCP tool execution mapped errors.
+ */
+export const mcpCustomError = () => {
+  throw new CustomError('Mapped MCP failure.');
 };

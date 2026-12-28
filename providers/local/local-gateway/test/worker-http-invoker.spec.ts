@@ -10,8 +10,15 @@ import { CustomError, makeInvocation } from './common/invocation';
 
 describe('worker http invoker', () => {
   it('assert :: propagates the incoming trace ID', async () => {
-    const { invocation } = makeInvocation(() => ({ status: 204 }));
-    const invoke = makeHttpRequestInvoker({ response: { status: 204 } });
+    const { invocation } = makeInvocation(() => ({
+      status: 204
+    }));
+
+    const invoke = makeHttpRequestInvoker({
+      response: {
+        status: 204
+      }
+    });
 
     const traceId = 'incoming-trace-id';
 
@@ -27,48 +34,72 @@ describe('worker http invoker', () => {
   });
 
   it('assert :: formats successful http responses inside the invoker', async () => {
-    const { invocation, phases } = makeInvocation(() => ({ status: 204 }));
-    const invoke = makeHttpRequestInvoker({ response: { status: 204 } });
+    const { invocation, phases } = makeInvocation(() => ({
+      status: 204
+    }));
 
-    deepEqual(await invoke(invocation), { status: 204, headers: {} });
+    const invoke = makeHttpRequestInvoker({
+      response: {
+        status: 204
+      }
+    });
+
+    const result = await invoke(invocation);
+
+    deepEqual(result, {
+      status: 204,
+      headers: {
+        'x-trace-id': Runtime.getTraceId()
+      }
+    });
+
     deepEqual(phases, ['begin', 'ready', 'invoke', 'done', 'end']);
   });
 
-  it('assert :: preserves http error context and the error lifecycle', async () => {
-    const error = new HttpNotFoundError('Not found.', { resource: 'item' });
+  it('assert :: propagates http errors after the error lifecycle', async () => {
+    const error = new HttpNotFoundError('Not found.', {
+      resource: 'item'
+    });
+
     const { invocation, phases, getReportedError } = makeInvocation(() => {
       throw error;
     });
-    const invoke = makeHttpRequestInvoker({ response: { status: 204 } });
 
-    deepEqual(await invoke(invocation), {
-      status: 404,
-      body: JSON.stringify({ type: 'error', message: 'Not found.', context: { resource: 'item' } }),
-      headers: { 'content-type': 'application/json' }
+    const invoke = makeHttpRequestInvoker({
+      response: {
+        status: 204
+      }
     });
 
+    await rejects(invoke(invocation), (received: unknown) => received === error);
+
     equal(getReportedError(), error);
+
     deepEqual(phases, ['begin', 'ready', 'invoke', 'error', 'end']);
   });
 
-  it('assert :: maps custom authorizer errors before leaving the worker', async () => {
-    const { invocation } = makeInvocation(() => {
-      throw new CustomError('Denied.');
+  it('assert :: propagates custom authorizer errors after the error lifecycle', async () => {
+    const error = new CustomError('Denied.');
+
+    const { invocation, phases, getReportedError } = makeInvocation(() => {
+      throw error;
     });
 
-    const invoke = makeHttpAuthorizerInvoker({
-      httpErrors: { CustomError: 409 }
-    });
+    const invoke = makeHttpAuthorizerInvoker({});
 
-    deepEqual(await invoke(invocation), {
-      status: 409,
-      body: JSON.stringify({ type: 'error', message: 'Denied.' }),
-      headers: { 'content-type': 'application/json' }
-    });
+    await rejects(invoke(invocation), (received: unknown) => received === error);
+
+    equal(getReportedError(), error);
+
+    deepEqual(phases, ['begin', 'ready', 'invoke', 'error', 'end']);
   });
 
   it('assert :: leaves successful authorizer identities distinguishable from errors', async () => {
-    const { invocation } = makeInvocation(() => ({ identity: { user: 'test' } }));
+    const { invocation } = makeInvocation(() => ({
+      identity: {
+        user: 'test'
+      }
+    }));
 
     const invoke = makeHttpAuthorizerInvoker({});
 
@@ -84,9 +115,14 @@ describe('worker http invoker', () => {
       throw error;
     });
 
-    const invoke = makeHttpRequestInvoker({ response: { status: 204 } });
+    const invoke = makeHttpRequestInvoker({
+      response: {
+        status: 204
+      }
+    });
 
     await rejects(invoke(invocation), error);
+
     deepEqual(phases, ['begin', 'ready', 'invoke', 'error', 'end']);
   });
 });

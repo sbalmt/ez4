@@ -4,6 +4,7 @@ import type { Http } from '@ez4/gateway';
 import type { MatchingHttpRoute } from '../../utils/route';
 
 import { reconstructGatewayError } from '../../utils/errors';
+import { getHttpErrorResponse } from '../../utils/http/response';
 import { invokeGatewayModule } from '../../utils/module';
 
 export const processHttpAuthorization = async (
@@ -20,38 +21,45 @@ export const processHttpAuthorization = async (
 
   const { provider } = authorizer;
 
-  return invokeGatewayModule<Http.AuthResponse | EmulatorResponse | undefined>(
-    options,
-    context,
-    {
-      handler: authorizer,
-      listener: route.listener ?? service.defaults?.listener,
-      services: provider?.services,
-      timeout: route.timeout ?? service.defaults?.timeout,
-      memory: route.memory ?? service.defaults?.memory,
-      errors: reconstructGatewayError,
-      variables: {
-        ...service.variables,
-        ...route.variables,
-        ...provider?.variables
-      },
-      invoker: {
-        name: 'makeHttpAuthorizerInvoker',
-        options: {
-          request: authorizer.request,
-          httpErrors: {
-            ...service.defaults?.httpErrors,
-            ...route.httpErrors
+  try {
+    return await invokeGatewayModule<Http.AuthResponse | EmulatorResponse | undefined>(
+      options,
+      context,
+      {
+        handler: authorizer,
+        listener: route.listener ?? service.defaults?.listener,
+        services: provider?.services,
+        timeout: route.timeout ?? service.defaults?.timeout,
+        memory: route.memory ?? service.defaults?.memory,
+        errors: reconstructGatewayError,
+        variables: {
+          ...service.variables,
+          ...route.variables,
+          ...provider?.variables
+        },
+        invoker: {
+          name: 'makeHttpAuthorizerInvoker',
+          options: {
+            request: authorizer.request
           }
         }
+      },
+      {
+        method: route.method,
+        path: route.path,
+        headers: route.headers,
+        parameters: route.parameters,
+        query: route.query
       }
-    },
-    {
-      method: route.method,
-      path: route.path,
-      headers: route.headers,
-      parameters: route.parameters,
-      query: route.query
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return getHttpErrorResponse(error, {
+        ...service.defaults?.httpErrors,
+        ...route.httpErrors
+      });
     }
-  );
+
+    throw error;
+  }
 };

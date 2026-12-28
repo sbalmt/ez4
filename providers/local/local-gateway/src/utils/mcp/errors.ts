@@ -10,6 +10,8 @@ import {
   McpToolError
 } from '@ez4/gateway';
 
+import { reconstructGatewayError } from '../errors';
+
 export const reconstructMcpError = (error: WorkerError) => {
   const data = {
     ...error.data,
@@ -46,7 +48,7 @@ export const reconstructMcpError = (error: WorkerError) => {
     }
 
     default: {
-      return undefined;
+      return reconstructGatewayError(error);
     }
   }
 };

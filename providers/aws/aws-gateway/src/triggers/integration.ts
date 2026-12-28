@@ -101,6 +101,7 @@ export const getIntegrationMcpRequestFunction = (
       timeout: Math.max(5, timeout - 1),
       context: service.context,
       permissions: target.permissions,
+      mcpErrors: target.mcpErrors,
       dependencies: [gatewayState.entryId],
       workspacePath: options.workspacePath,
       entrypointFile: options.bundle?.entrypointFile,

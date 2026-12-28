@@ -1,4 +1,4 @@
-import type { HttpErrors, HttpPreferences, HttpRequest, HttpResponse } from '@ez4/gateway/library';
+import type { HttpPreferences, HttpRequest, HttpResponse } from '@ez4/gateway/library';
 import type { ModuleInvocation, ModuleInvoker } from '@ez4/emulator';
 import type { ValidationCustomContext } from '@ez4/validator';
 import type { AnyObject } from '@ez4/utils';
@@ -9,7 +9,7 @@ import { resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { getRandomUUID } from '@ez4/utils';
 import { Runtime } from '@ez4/runtime';
 
-import { getHttpErrorResponse, getHttpSuccessResponse } from '../../utils/http/response';
+import { getHttpSuccessResponse } from '../../utils/http/response';
 
 import { getIncomingRequestHeaders } from '../../utils/headers';
 import { getIncomingRequestIdentity } from '../../utils/identity';
@@ -21,7 +21,6 @@ export type HttpRequestInvokerOptions = {
   request?: HttpRequest;
   preferences?: HttpPreferences;
   response: HttpResponse;
-  httpErrors?: HttpErrors;
 };
 
 export const makeHttpRequestInvoker = (options: HttpRequestInvokerOptions): ModuleInvoker<Http.Response> => {
@@ -77,10 +76,6 @@ export const makeHttpRequestInvoker = (options: HttpRequestInvokerOptions): Modu
       return getHttpSuccessResponse(options.response, response, preferences);
     } catch (error) {
       await invocation.error(error, request);
-
-      if (error instanceof Error) {
-        return getHttpErrorResponse(error, options.httpErrors);
-      }
 
       throw error;
     } finally {

@@ -1,8 +1,8 @@
 import { ok, deepEqual } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { IncompleteRouteError, InvalidMcpErrorsTypeError, registerTriggers } from '@ez4/gateway/library';
 import { InvalidServicePropertyError } from '@ez4/common/library';
-import { IncompleteRouteError, registerTriggers } from '@ez4/gateway/library';
 
 import { parseFile } from './common/parser';
 
@@ -24,5 +24,11 @@ describe('mcp route metadata errors', () => {
 
     ok(error1 instanceof InvalidServicePropertyError);
     deepEqual(error1.propertyName, 'invalid_property');
+  });
+
+  it('assert :: invalid MCP errors type', () => {
+    const [error] = parseFile('invalid-mcp-errors-type', 1);
+
+    ok(error instanceof InvalidMcpErrorsTypeError);
   });
 });

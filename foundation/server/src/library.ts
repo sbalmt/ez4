@@ -12,3 +12,4 @@ export * from './errors/ws';
 
 export * from './types/provider';
 export * from './types/server';
+export * from './types/http';

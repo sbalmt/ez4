@@ -10,25 +10,34 @@ import { Runtime } from '@ez4/runtime';
 
 import {
   isJsonRpcRequest,
-  parseJsonRpcRequestBody,
   hasRequiredPermissions,
+  parseJsonRpcRequestBody,
   resolveMcpToolCallParameters,
-  resolveMcpToolError
+  resolveTraceId
 } from '@ez4/gateway/utils';
 
 import {
+  HttpError,
   McpError,
-  McpInternalError,
   McpInvalidParamsError,
   McpInvalidRequestError,
   McpMethodNotFoundError,
   McpParseError,
+  McpToolError,
   McpProtocol
 } from '@ez4/gateway';
 
-import { getMcpEmptyResponse, getMcpErrorResponse, getMcpSuccessResponse } from '../../utils/mcp/response';
+import { getHttpErrorResponse } from '../../utils/http/response';
 import { reconstructMcpError } from '../../utils/mcp/errors';
 import { invokeGatewayModule } from '../../utils/module';
+
+import {
+  getEmptyResponse,
+  getSuccessResponse,
+  getMcpErrorResponse,
+  getMappedErrorResponse,
+  getErrorResponse
+} from '../../utils/mcp/response';
 
 type McpToolInvoker = (
   service: HttpService,
@@ -48,34 +57,43 @@ export const processMcpRequest = async (
   permissions?: string[],
   identity?: Http.Identity
 ): Promise<EmulatorResponse> => {
+  const traceId = resolveTraceId(route.headers?.['x-trace-id']);
   const message = parseJsonRpcRequestBody(route.body);
 
   if (message instanceof Error) {
-    return getMcpErrorResponse(undefined, new McpParseError(undefined, { reason: message.message }));
+    return getMcpErrorResponse(undefined, new McpParseError(undefined, { reason: message.message }), traceId);
   }
 
   if (!isJsonRpcRequest(message)) {
-    return getMcpErrorResponse(null, new McpInvalidRequestError());
+    return getMcpErrorResponse(null, new McpInvalidRequestError(), traceId);
   }
 
   if (message.id === undefined) {
-    return getMcpEmptyResponse();
+    return getEmptyResponse(traceId);
   }
 
   try {
     const result = await processMcpMethod(service, options, context, route, message, permissions, identity);
 
-    return getMcpSuccessResponse(message.id, result);
+    return getSuccessResponse(message.id, result, traceId);
   } catch (error) {
-    if (error instanceof McpError) {
-      return getMcpErrorResponse(message.id, error);
+    if (error instanceof HttpError) {
+      return getHttpErrorResponse(error, undefined, traceId);
     }
 
-    const internalError = new McpInternalError(undefined, {
-      reason: error instanceof Error ? error.message : String(error)
-    });
+    if (error instanceof McpError) {
+      return getMcpErrorResponse(message.id, error, traceId);
+    }
 
-    return getMcpErrorResponse(message.id, internalError);
+    if (error instanceof McpToolError) {
+      return getErrorResponse(message.id, error, traceId);
+    }
+
+    if (error instanceof Error) {
+      return getMappedErrorResponse(message.id, error, route.mcpErrors, traceId);
+    }
+
+    return getErrorResponse(message.id, undefined, traceId);
   }
 };
 
@@ -168,15 +186,7 @@ const processToolCall = async (
     throw new McpInvalidParamsError(`Unknown tool: ${name}`);
   }
 
-  try {
-    return await invokeMcpTool(service, options, context, route, tool, argumentsValue, identity);
-  } catch (error) {
-    if (!(error instanceof McpError)) {
-      return resolveMcpToolError(error);
-    }
-
-    throw error;
-  }
+  return invokeMcpTool(service, options, context, route, tool, argumentsValue, identity);
 };
 
 const invokeMcpTool: McpToolInvoker = async (service, options, context, route, tool, argumentsValue, identity) => {

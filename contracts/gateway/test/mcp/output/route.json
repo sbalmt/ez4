@@ -27,6 +27,9 @@
           "instructions": "Use the inline MCP tools."
         },
         "path": "POST /mcp",
+        "mcpErrors": [
+          "TestMcpError"
+        ],
         "tools": [],
         "runtime": "node24",
         "logRetention": 7,
@@ -44,6 +47,9 @@
           "instructions": "Use the declared MCP tools."
         },
         "path": "POST /declared-mcp",
+        "mcpErrors": [
+          "TestMcpError"
+        ],
         "tools": [],
         "logLevel": "debug",
         "architecture": "arm",

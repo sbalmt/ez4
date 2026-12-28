@@ -1,6 +1,8 @@
 import type { AnyObject } from '@ez4/utils';
 
-import { McpInvalidParamsError, McpToolError } from '@ez4/gateway';
+import { HttpNotFoundError, McpInvalidParamsError, McpToolError } from '@ez4/gateway';
+
+export class CustomError extends Error {}
 
 /**
  * Authorizer to test MCP identity resolution.
@@ -12,6 +14,15 @@ export const mcpAuthorizer = ({ headers }: AnyObject) => {
       user: headers.authorization
     }
   };
+};
+
+/**
+ * Authorizer to test HTTP errors from MCP authorization.
+ */
+export const mcpHttpErrorAuthorizer = () => {
+  throw new HttpNotFoundError('MCP authorizer resource not found.', {
+    resource: 'mcp-authorizer'
+  });
 };
 
 /**
@@ -49,10 +60,33 @@ export const mcpProtocolError = () => {
 };
 
 /**
+ * Handler to test custom MCP tool execution errors.
+ */
+export const mcpCustomError = () => {
+  throw new CustomError('Mapped MCP failure.');
+};
+
+/**
+ * Handler to test HTTP errors from MCP tools.
+ */
+export const mcpHttpError = () => {
+  throw new HttpNotFoundError('MCP resource not found.', {
+    resource: 'test'
+  });
+};
+
+/**
  * Handler to test unexpected MCP tool errors.
  */
 export const mcpUnexpectedError = () => {
   throw new Error('Sensitive internal failure.');
+};
+
+/**
+ * Handler to test unexpected MCP values.
+ */
+export const mcpNonError = () => {
+  throw 'Sensitive non-error failure.';
 };
 
 /**

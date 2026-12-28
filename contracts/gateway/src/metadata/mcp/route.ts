@@ -26,12 +26,13 @@ import {
 } from '@ez4/common/library';
 
 import { IncompleteRouteError } from '../../errors/http/route';
-import { getWebPreferencesMetadata } from '../preferences';
 import { getAuthHandlerMetadata } from '../auth/handler';
 import { HttpNamespaceType } from '../http/types';
-import { isHttpPath } from '../utils/path';
-import { getMcpToolsMetadata } from './tools';
 import { getFullTypeName } from '../utils/name';
+import { isHttpPath } from '../utils/path';
+import { getWebPreferencesMetadata } from '../preferences';
+import { getMcpErrorsMetadata } from './errors';
+import { getMcpToolsMetadata } from './tools';
 
 export const isMcpRouteDeclaration = (type: AllType) => {
   return isModelDeclaration(type) && hasHeritageType(type, getFullTypeName(HttpNamespaceType, 'McpRoute'));
@@ -113,6 +114,11 @@ const getMcpRouteFromMembers = (
 
       case 'preferences': {
         route.preferences = getWebPreferencesMetadata(member.value, parent, reflection, errorList, HttpNamespaceType);
+        break;
+      }
+
+      case 'mcpErrors': {
+        route.mcpErrors = getMcpErrorsMetadata(member.value, parent, reflection, errorList);
         break;
       }
 

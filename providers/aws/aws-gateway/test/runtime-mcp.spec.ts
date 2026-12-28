@@ -58,12 +58,18 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
           sourceFile,
           functionName: 'error',
           dependencies: []
+        },
+        {
+          sourceFile,
+          functionName: 'mcpCustomError',
+          dependencies: []
         }
       ],
       mcpInfo: {
         name: 'Test MCP',
         description: 'MCP deployment test'
       },
+      mcpErrors: ['CustomError'],
       mcpTools: [
         {
           name: 'add',
@@ -133,6 +139,18 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
               }
             }
           }
+        },
+        {
+          name: 'customError',
+          permissions: ['mcp:admin'],
+          arguments: {
+            type: SchemaType.Object,
+            properties: {
+              message: {
+                type: SchemaType.String
+              }
+            }
+          }
         }
       ]
     });
@@ -191,7 +209,7 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
 
     deepEqual(
       catalog.result.tools.map(({ name }: { name: string }) => name),
-      ['add', 'echo', 'error']
+      ['add', 'echo', 'error', 'customError']
     );
 
     const restrictedCatalog = await invoke(21, 'tools/list', undefined, ['mcp:tools']);
@@ -249,6 +267,23 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
     );
 
     equal(forbiddenEvent.statusCode, 403);
+
+    const mapped = await invoke(24, 'tools/call', {
+      name: 'customError',
+      arguments: {
+        message: 'test'
+      }
+    });
+
+    deepEqual(mapped.result, {
+      isError: true,
+      content: [
+        {
+          type: 'text',
+          text: 'Mapped MCP failure.'
+        }
+      ]
+    });
 
     const added = await invoke(3, 'tools/call', {
       name: 'add',

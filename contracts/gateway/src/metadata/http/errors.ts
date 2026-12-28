@@ -2,6 +2,9 @@ import type { AllType, ModelProperty, ReflectionTypes, TypeModel, TypeObject } f
 import type { MemberType } from '@ez4/common/library';
 import type { HttpErrors } from './types';
 
+import { isModelProperty, isTypeClass, isTypeObject, isTypeReference } from '@ez4/reflection';
+import { isAnyNumber, isEmptyObject } from '@ez4/utils';
+
 import {
   InvalidServicePropertyError,
   getModelMembers,
@@ -10,8 +13,6 @@ import {
   getReferenceType,
   isModelDeclaration
 } from '@ez4/common/library';
-import { isModelProperty, isTypeClass, isTypeObject, isTypeReference } from '@ez4/reflection';
-import { isAnyNumber, isEmptyObject } from '@ez4/utils';
 
 import { InvalidHttpErrorsTypeError, InvalidRouteErrorsTypeError, InvalidRouteErrorTypeError } from '../../errors/http/route';
 

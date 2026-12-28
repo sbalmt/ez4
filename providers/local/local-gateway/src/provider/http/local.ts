@@ -6,8 +6,8 @@ import type { MatchingRoute } from '../../utils/route';
 
 import { ProviderType, registerProvider as registerServerProvider, unregisterProvider as unregisterServerProvider } from '@ez4/server';
 import { getClientOperations, getCorsConfiguration } from '@ez4/gateway/library';
-import { HttpForbiddenError, HttpNotFoundError } from '@ez4/gateway';
-import { assertRequiredPermissions } from '@ez4/gateway/utils';
+import { HttpError, HttpForbiddenError, HttpNotFoundError } from '@ez4/gateway';
+import { assertRequiredPermissions, resolveTraceId } from '@ez4/gateway/utils';
 import { getServiceName } from '@ez4/project/library';
 
 import { HttpManifest } from '../../service/manifest/http';
@@ -35,7 +35,15 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
   const handleRequest = async (request: EmulatorRequestEvent) => {
     const methodRoutes = { ...routes.ANY, ...routes[request.method] };
 
-    const route = getMatchingRoute(methodRoutes, request);
+    const traceId = resolveTraceId(request.headers?.['x-trace-id']);
+
+    const route = getMatchingRoute(methodRoutes, {
+      ...request,
+      headers: {
+        ...request.headers,
+        'x-trace-id': traceId
+      }
+    });
 
     try {
       if (!route) {
@@ -62,14 +70,14 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
         return await processRoute(service, options, context, route, authorization.permissions, identity);
       }
 
-      return getHttpErrorResponse(new HttpForbiddenError());
+      return getHttpErrorResponse(new HttpForbiddenError(), undefined, traceId);
       //
     } catch (error) {
-      if (!(error instanceof Error)) {
-        throw error;
+      if (error instanceof HttpError) {
+        return getHttpErrorResponse(error, undefined, traceId);
       }
 
-      return getHttpErrorResponse(error);
+      throw error;
     }
   };
 

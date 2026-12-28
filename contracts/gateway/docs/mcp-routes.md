@@ -37,6 +37,16 @@ export declare class MyServer extends Http.Service {
 
 The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including permissions, authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
 
+#### MCP errors (optional)
+
+Allowlist exception types whose messages are safe to return as MCP tool errors.
+
+```ts
+mcpErrors: [ResourceNotFoundError, ResourceConflictError];
+```
+
+> See [MCP errors](./mcp-errors.md) for error mapping behavior.
+
 ## Route labels
 
 MCP metadata belongs to the route rather than the HTTP service. This keeps labels specific to each MCP endpoint when a service also contains regular API routes.

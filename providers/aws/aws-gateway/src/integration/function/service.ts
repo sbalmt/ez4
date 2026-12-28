@@ -53,6 +53,7 @@ export const createIntegrationFunction = <E extends EntryState>(
     preferences,
     errorsMap,
     mcpTools,
+    mcpErrors,
     mcpInfo
   } = parameters;
 
@@ -102,6 +103,7 @@ export const createIntegrationFunction = <E extends EntryState>(
         responseSchema,
         handlers,
         mcpTools,
+        mcpErrors,
         mcpInfo,
         permissions,
         preferences,
