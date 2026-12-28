@@ -57,7 +57,7 @@ function matchRewriteRule(uri: string) {
 }
 
 function applyTargetVariables(target: string, variables: string[]) {
-  return target.replaceAll(/\$([0-1]+)/g, (_, index) => variables[Number(index)]);
+  return target.replaceAll(/\$([0-9]+)/g, (_, index) => variables[Number(index)]);
 }
 
 function isRedirectTarget(target: string) {
