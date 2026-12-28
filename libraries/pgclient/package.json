@@ -53,7 +53,8 @@
     "live:publish": "npm run build && npm publish --access public"
   },
   "devDependencies": {
-    "@ez4/pgmigration": "^0.62.0"
+    "@ez4/pgmigration": "^0.62.0",
+    "@ez4/tests-database": "^0.62.0"
   },
   "dependencies": {
     "@ez4/common": "^0.62.0",

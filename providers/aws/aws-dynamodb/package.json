@@ -55,6 +55,7 @@
     "live:publish": "npm run build && npm publish --access public"
   },
   "devDependencies": {
+    "@ez4/tests-database": "^0.62.0",
     "@types/aws-lambda": "^8.10.156"
   },
   "dependencies": {

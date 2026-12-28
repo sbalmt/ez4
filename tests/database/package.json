@@ -1,7 +1,7 @@
 {
   "name": "@ez4/tests-database",
   "description": "Database contract test helpers",
-  "version": "0.0.0",
+  "version": "0.62.0",
   "author": "Silas B.",
   "license": "MIT",
   "type": "module",
