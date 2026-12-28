@@ -12,7 +12,7 @@ npm install @ez4/distribution @ez4/aws-cloudfront -D
 
 #### Create a distribution
 
-Here's a minimal example of a distribution with a default origin, certificate, and fallback rules.
+Here's a minimal example of a distribution with a default origin, certificate, and rewrite rules.
 
 ```ts
 import type { Environment } from '@ez4/common';
@@ -24,6 +24,16 @@ export declare class MySite extends Cdn.Service {
 
   defaultOrigin: Cdn.UseDefaultOrigin<{
     bucket: Environment.Service<MySiteBucket>;
+    rewrite: [
+      Cdn.UseRewriteRule<{
+        from: '/old/*';
+        to: '/new/$1';
+      }>,
+      Cdn.UseRewriteRule<{
+        from: '!*.{js|css|txt|png|svg}';
+        to: '/';
+      }>
+    ];
   }>;
 
   certificate: Cdn.UseCertificate<{
@@ -31,33 +41,19 @@ export declare class MySite extends Cdn.Service {
   }>;
 
   aliases: ['home.my-site.tld'];
-
-  fallbacks: [
-    Cdn.UseFallback<{
-      code: 404;
-      location: '/index.html';
-    }>
-  ];
 }
 ```
 
 With your distribution defined, EZ4 handles provisioning, certificate wiring, origin routing, and global delivery automatically according to your contract.
 
-## Distribution properties
+## Documentation
 
-#### Service
-
-| Name          | Type                   | Description                                                          |
-| ------------- | ---------------------- | -------------------------------------------------------------------- |
-| defaultIndex  | string                 | Default index file name.                                             |
-| certificate   | Cdn.UseCertificate<>   | Custom certificate associated with the distribution.                 |
-| fallbacks     | Cdn.UseFallback<>[]    | Fallback rules applied when an origin returns specific status codes. |
-| defaultOrigin | Cdn.UseDefaultOrigin<> | Default origin for the distribution.                                 |
-| origins       | Cdn.UseOrigin<>        | Distribution origins.                                                |
-| aliases       | string[]               | List of CNAME aliases for the distribution.                          |
-| disabled      | boolean                | Determines whether or not the distribution is disabled.              |
-
-> Use type helpers for `origins`, `defaultOrigin`, `certificate` and `fallbacks` properties.
+- [Distribution service](./docs/distribution-service.md)
+- [Distribution origins](./docs/distribution-origins.md)
+- [Distribution cache](./docs/distribution-cache.md)
+- [Distribution rewrites](./docs/distribution-rewrites.md)
+- [Distribution certificates](./docs/distribution-certificates.md)
+- [Distribution fallbacks](./docs/distribution-fallbacks.md)
 
 ## Examples
 
