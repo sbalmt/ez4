@@ -95,6 +95,8 @@ const rolloutResource = (candidate: PolicyState, current: PolicyState) => {
     }
 
     if (current.partial || hasDocumentUpdates(parameters, current.parameters)) {
+      await cleanupPolicyVersions(logger, result.policyArn);
+
       await createPolicyVersion(logger, result.policyArn, parameters.policyDocument);
     }
 
