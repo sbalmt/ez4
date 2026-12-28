@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { NamingStyle, SchemaType } from '@ez4/schema';
 
-import { makeMcpToolInvoker } from '../src/worker/mcp/tool';
+import { makeMcpToolInvoker } from '../src/worker/mcp/request';
 import { makeInvocation } from './common/invocation';
 
 describe('worker mcp invoker', () => {

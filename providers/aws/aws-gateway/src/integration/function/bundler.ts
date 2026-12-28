@@ -15,10 +15,10 @@ import { IntegrationFunctionType } from './types';
 declare const __MODULE_PATH: string;
 
 const bundleTemplateFiles: Record<IntegrationFunctionType, string> = {
-  [IntegrationFunctionType.HttpRequest]: 'request.ts',
-  [IntegrationFunctionType.McpRequest]: 'mcp.ts',
-  [IntegrationFunctionType.WsConnection]: 'connection.ts',
-  [IntegrationFunctionType.WsMessage]: 'message.ts'
+  [IntegrationFunctionType.HttpRequest]: 'http-request.ts',
+  [IntegrationFunctionType.McpRequest]: 'mcp-request.ts',
+  [IntegrationFunctionType.WsConnection]: 'ws-connection.ts',
+  [IntegrationFunctionType.WsMessage]: 'ws-message.ts'
 };
 
 export const getBundleTemplateFile = (type: IntegrationFunctionType) => {
