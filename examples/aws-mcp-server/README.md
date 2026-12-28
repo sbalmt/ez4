@@ -1,6 +1,6 @@
 # AWS MCP Server
 
-This example showcases an authenticated MCP server declared with `Http.McpRoute`. It exposes typed `add` and `echo` tools, with EZ4 generating the MCP catalog, protocol handling, and JSON Schema metadata.
+This example showcases an authenticated MCP server declared with `Http.McpRoute`. It exposes typed `add`, `echo`, and `error` tools, with EZ4 generating the MCP catalog, protocol handling, and JSON Schema metadata.
 
 ## Getting started
 
@@ -37,6 +37,8 @@ To use it from VS Code, add this server configuration:
 The authorization header is required for every MCP request. The `echo` tool prefixes its result with the identity returned by the authorizer, making authentication visible in the response. Requests with a missing or invalid token are rejected before tool execution.
 
 The authorizer maps accepted permissions into `identity.permissions`. The MCP route requires `mcp:tools`, while each tool declares its own permission. Tools without the corresponding permission are omitted from `tools/list` and rejected as unknown during `tools/call`.
+
+The `error` tool throws `McpToolError` by default, which is always safe to expose. Pass `custom: true` to throw the route's allowlisted `CustomError` and demonstrate mapped internal errors. Other unexpected exceptions remain sanitized.
 
 ### Deploy
 

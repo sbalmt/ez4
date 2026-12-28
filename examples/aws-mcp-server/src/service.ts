@@ -3,6 +3,7 @@ import type { authorize } from './authorizers/strategies/header';
 import type { echoHandler } from './tools/echo';
 import type { errorHandler } from './tools/error';
 import type { addHandler } from './tools/add';
+import type { CustomError } from './errors';
 
 export declare class Mcp extends Http.Service {
   /**
@@ -34,6 +35,11 @@ export declare class Mcp extends Http.Service {
        * Authorizer executed before MCP requests.
        */
       authorizer: typeof authorize;
+
+      /**
+       * Internal exceptions whose messages are safe to return to MCP clients.
+       */
+      mcpErrors: [CustomError];
 
       /**
        * Tools exposed through this MCP endpoint.
