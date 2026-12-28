@@ -136,7 +136,7 @@ const processInitialize = (service: HttpService, route: MatchingMcpRoute) => {
     protocolVersion: McpProtocol.Version,
     instructions: route.labels?.instructions ?? service.labels?.instructions,
     serverInfo: {
-      name: service.name,
+      name: route.name,
       title: route.labels?.title ?? service.labels?.title ?? displayName,
       description: route.labels?.description ?? route.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
       version: Runtime.getReleaseVersion()

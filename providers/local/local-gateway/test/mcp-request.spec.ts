@@ -66,6 +66,7 @@ const tool = {
 const makeRoute = (message: unknown, labels?: Record<string, string>) => {
   return {
     type: 'mcp',
+    name: 'test',
     method: 'POST',
     path: '/mcp',
     headers: {},
@@ -100,7 +101,7 @@ describe('local mcp request handler', () => {
         tools: {}
       },
       serverInfo: {
-        name: 'TestMcpService',
+        name: 'test',
         title: 'Test MCP Service',
         description: 'Test MCP instructions.',
         version: 'unknown'

@@ -67,6 +67,7 @@ const service = {
   services: {},
   routes: [
     {
+      name: 'main',
       path: 'POST /mcp',
       tools: [
         tool('Echo'),
@@ -81,16 +82,19 @@ const service = {
       mcpErrors: ['CustomError']
     },
     {
+      name: 'disabled',
       path: 'POST /disabled',
       disabled: true,
       tools: [tool('Echo')]
     },
     {
+      name: 'authorizer-error',
       path: 'POST /authorizer-error',
       authorizer: handler('mcpHttpErrorAuthorizer'),
       tools: [tool('Echo')]
     },
     {
+      name: 'authorized',
       path: 'POST /authorized',
       permissions: ['mcp:tools'],
       authorizer: handler('mcpAuthorizer', {
@@ -143,6 +147,7 @@ const service = {
       ]
     },
     {
+      name: 'forbidden',
       path: 'POST /forbidden',
       permissions: ['mcp:admin'],
       authorizer: handler('mcpAuthorizer', {

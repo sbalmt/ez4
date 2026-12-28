@@ -10,13 +10,16 @@ describe('mcp route metadata errors', () => {
   registerTriggers();
 
   it('assert :: incomplete route', () => {
-    const [error1, error2] = parseFile('incomplete-route', 2);
+    const [error1, error2, error3] = parseFile('incomplete-route', 3);
 
     ok(error1 instanceof IncompleteRouteError);
     deepEqual(error1.properties, ['path']);
 
     ok(error2 instanceof IncompleteRouteError);
     deepEqual(error2.properties, ['tools']);
+
+    ok(error3 instanceof IncompleteRouteError);
+    deepEqual(error3.properties, ['name']);
   });
 
   it('assert :: invalid route (property)', () => {

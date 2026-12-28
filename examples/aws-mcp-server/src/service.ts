@@ -22,6 +22,11 @@ export declare class Mcp extends Http.Service {
      */
     Http.UseMcpRoute<{
       /**
+       * Stable MCP server and generated handler name.
+       */
+      name: 'example';
+
+      /**
        * Path of the MCP endpoint.
        */
       path: 'POST /mcp';

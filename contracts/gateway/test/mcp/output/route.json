@@ -26,16 +26,17 @@
           "description": "Inline MCP route metadata.",
           "instructions": "Use the inline MCP tools."
         },
+        "name": "inline",
         "path": "POST /mcp",
         "mcpErrors": [
           "TestMcpError"
         ],
-        "tools": [],
         "runtime": "node24",
         "logRetention": 7,
+        "disabled": true,
         "timeout": 30,
         "memory": 512,
-        "disabled": true,
+        "tools": [],
         "variables": {
           "TEST_VAR": "test-value"
         }
@@ -46,16 +47,17 @@
           "description": "Declared MCP route metadata.",
           "instructions": "Use the declared MCP tools."
         },
+        "name": "declared",
         "path": "POST /declared-mcp",
         "mcpErrors": [
           "TestMcpError"
         ],
-        "tools": [],
         "logLevel": "debug",
         "architecture": "arm",
         "debug": false,
         "cors": true,
-        "vpc": true
+        "vpc": true,
+        "tools": []
       }
     ]
   }

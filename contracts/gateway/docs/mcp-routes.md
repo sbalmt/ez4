@@ -12,6 +12,7 @@ export declare class MyServer extends Http.Service {
 
   routes: [
     Http.UseMcpRoute<{
+      name: 'mcp';
       path: 'POST /mcp';
       authorizer: typeof authorizeHandler;
       middlewares: [typeof routeMiddleware];
@@ -36,6 +37,18 @@ export declare class MyServer extends Http.Service {
 ## Route fields
 
 The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including permissions, authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
+
+#### Name
+
+Stable MCP server name and generated handler identifier.
+
+- Used to name the generated MCP handler.
+- Used as `serverInfo.name` during MCP initialization.
+- Changing the route path does not rename the MCP server or generated handler.
+
+```ts
+name: 'app-mcp';
+```
 
 #### MCP errors (optional)
 
@@ -63,6 +76,7 @@ routes: [
    * @instructions Use the available tools to inspect and update application data.
    */
   Http.UseMcpRoute<{
+    name: 'app-mcp';
     path: 'POST /mcp';
     tools: [ApplicationTool];
   }>
@@ -80,6 +94,7 @@ Place the labels on the route declaration:
  * @instructions Use the available tools to inspect and update application data.
  */
 declare class ApplicationMcpRoute implements Http.McpRoute<ApplicationTool> {
+  name: 'app-mcp';
   path: 'POST /mcp';
   tools: [ApplicationTool];
 }

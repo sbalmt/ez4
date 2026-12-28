@@ -5,6 +5,7 @@ export declare class TestService extends Http.Service {
   routes: [
     // @ts-expect-error MCP errors must be a tuple of error classes.
     Http.UseMcpRoute<{
+      name: 'test';
       path: 'POST /mcp';
       mcpErrors: string;
       tools: [];

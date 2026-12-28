@@ -13,6 +13,7 @@ export declare class TestService extends Http.Service {
       handler: typeof testHandler;
     }>,
     Http.UseMcpRoute<{
+      name: 'mcp';
       path: 'POST /mcp';
       tools: [
         Http.UseMcpTool<{

@@ -14,6 +14,11 @@ import type { McpTool } from './tool';
  */
 export interface McpRoute<T extends McpTool<any, any> = McpTool<any, any>, U extends AuthRequest = any> extends WebTarget {
   /**
+   * Stable MCP server and generated handler name.
+   */
+  readonly name: string;
+
+  /**
    * MCP endpoint path.
    *
    * - Must use the POST method.

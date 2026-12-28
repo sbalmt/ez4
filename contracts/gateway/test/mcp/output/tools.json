@@ -21,17 +21,18 @@
     "services": {},
     "routes": [
       {
+        "name": "test",
         "path": "POST /mcp",
         "permissions": [
           "mcp:tools"
         ],
         "tools": [
           {
-            "name": "add",
             "labels": {
               "title": "Add Resource",
               "description": "Add two numbers for the resource."
             },
+            "name": "add",
             "permissions": [
               "mcp:tools:add"
             ],
@@ -43,7 +44,7 @@
                 "description": "Add two numbers."
               },
               "position": [
-                53,
+                54,
                 1
               ],
               "request": {
@@ -72,7 +73,7 @@
                 "description": "Echo a message."
               },
               "position": [
-                67,
+                68,
                 1
               ],
               "request": {

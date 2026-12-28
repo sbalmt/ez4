@@ -11,6 +11,7 @@ export declare class TestService extends Http.Service {
      * @instructions Use the inline MCP tools.
      */
     Http.UseMcpRoute<{
+      name: 'inline';
       path: 'POST /mcp';
       mcpErrors: [TestMcpError];
       runtime: RuntimeType.Node24;
@@ -33,6 +34,7 @@ export declare class TestService extends Http.Service {
  * @instructions Use the declared MCP tools.
  */
 declare class DeclaredMcpRoute implements Http.McpRoute {
+  name: 'declared';
   path: 'POST /declared-mcp';
   mcpErrors: [TestMcpError];
   logLevel: LogLevel.Debug;

@@ -33,7 +33,7 @@
           "file": "test/http/input/output-import.ts",
           "labels": {},
           "position": [
-            36,
+            37,
             1
           ]
         },
@@ -42,7 +42,7 @@
           "file": "test/http/input/output-import.ts",
           "labels": {},
           "position": [
-            38,
+            39,
             1
           ],
           "response": {
@@ -51,6 +51,7 @@
         }
       },
       {
+        "name": "mcp",
         "path": "POST /mcp",
         "tools": [
           {
@@ -59,7 +60,7 @@
               "file": "test/http/input/output-import.ts",
               "labels": {},
               "position": [
-                58,
+                59,
                 1
               ],
               "request": {
@@ -118,7 +119,7 @@
           "file": "test/http/input/output-import.ts",
           "labels": {},
           "position": [
-            36,
+            37,
             1
           ]
         },
@@ -127,7 +128,7 @@
           "file": "test/http/input/output-import.ts",
           "labels": {},
           "position": [
-            38,
+            39,
             1
           ],
           "response": {
@@ -136,6 +137,7 @@
         }
       },
       {
+        "name": "mcp",
         "path": "POST /mcp",
         "tools": [
           {
@@ -144,7 +146,7 @@
               "file": "test/http/input/output-import.ts",
               "labels": {},
               "position": [
-                58,
+                59,
                 1
               ],
               "request": {

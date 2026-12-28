@@ -134,7 +134,7 @@ export const getIntegrationMcpRequestFunction = (
       },
       references,
       mcpInfo: {
-        name: service.name,
+        name: target.name,
         title: target.labels?.title ?? service.labels?.title ?? service.displayName,
         description: target.labels?.description ?? target.labels?.summary ?? service.labels?.description ?? service.labels?.summary,
         instructions: target.labels?.instructions ?? service.labels?.instructions

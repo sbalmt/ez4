@@ -56,7 +56,7 @@ export const getMcpRouteMetadata = (
 };
 
 const isCompleteMcpRoute = (type: Incomplete<McpRoute>): type is McpRoute => {
-  return isObjectWith(type, ['path', 'tools']);
+  return isObjectWith(type, ['name', 'path', 'tools']);
 };
 
 const getMcpRouteFromMembers = (
@@ -69,7 +69,7 @@ const getMcpRouteFromMembers = (
   workspacePath?: string
 ) => {
   const route: Incomplete<McpRoute> = {};
-  const properties = new Set(['path', 'tools']);
+  const properties = new Set(['name', 'path', 'tools']);
 
   const labels = getDeclarationLabels(type);
 
@@ -94,6 +94,14 @@ const getMcpRouteFromMembers = (
         if (path && isHttpPath(path) && path.startsWith('POST ')) {
           properties.delete(member.name);
           route.path = path;
+        }
+
+        break;
+      }
+
+      case 'name': {
+        if ((route.name = getPropertyString(member))) {
+          properties.delete(member.name);
         }
 
         break;

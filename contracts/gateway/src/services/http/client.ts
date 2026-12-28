@@ -5,7 +5,7 @@ import type { Http } from './contract';
  * HTTP client.
  */
 export type HttpClient<T extends Http.Service | Http.Import<any>> = {
-  [P in ClientRoutes<T> as P extends { name: infer N } ? (N extends string ? N : never) : never]: P extends {
+  [P in ClientRoutes<T> as P extends { name: infer N; handler: unknown } ? (N extends string ? N : never) : never]: P extends {
     handler: infer H;
     authorizer: infer A;
   }

@@ -23,13 +23,9 @@ export const getInternalName = (service: HttpService | WsService, suffixName: st
 };
 
 export const getMcpInternalName = (service: HttpService, route: McpRoute) => {
-  return `${toKebabCase(service.name)}-mcp-${getMcpRouteName(route)}`;
+  return `${toKebabCase(service.name)}-${toKebabCase(route.name)}-mcp`;
 };
 
 export const getMcpFunctionName = (service: HttpService, route: McpRoute, options: DeployOptions) => {
-  return `${getServiceName(service, options)}-mcp-${getMcpRouteName(route)}`;
-};
-
-const getMcpRouteName = (route: McpRoute) => {
-  return toKebabCase(route.path.split(' ', 2)[1]);
+  return `${getServiceName(service, options)}-${toKebabCase(route.name)}-mcp`;
 };

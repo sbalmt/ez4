@@ -30,6 +30,7 @@ export type McpTool = {
 };
 
 export type McpRoute = Omit<HttpDefaults, 'httpErrors'> & {
+  name: string;
   path: HttpPath;
   tools: McpTool[];
   authorizer?: AuthHandler;

@@ -21,6 +21,7 @@
     "services": {},
     "routes": [
       {
+        "name": "test",
         "path": "POST /mcp",
         "tools": [
           {
@@ -29,7 +30,7 @@
               "file": "test/mcp/input/output-request.ts",
               "labels": {},
               "position": [
-                38,
+                39,
                 1
               ],
               "request": {

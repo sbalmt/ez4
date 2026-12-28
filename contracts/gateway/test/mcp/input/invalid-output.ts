@@ -15,6 +15,7 @@ declare class TestResponse implements Http.McpResponse {
 export declare class TestService extends Http.Service {
   routes: [
     Http.UseMcpRoute<{
+      name: 'test';
       path: 'POST /mcp';
       tools: [
         Http.UseMcpTool<{
