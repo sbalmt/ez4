@@ -49,8 +49,8 @@ const __EZ4_MAKE_LAZY_CONTEXT_FACTORY = (context)=> {
   });
 }
 
-const __EZ4_CONTEXT = ${context.services};
 const __EZ4_REPOSITORY = ${context.repository};
+const __EZ4_CONTEXT = ${context.services};
 const __EZ4_HANDLERS = [${handlers.map((_, index) => getHandlerComposition(`__EZ4_HANDLER_${index}`, middlewares)).join(', ')}];
 
 const handle = __EZ4_HANDLERS[0];
