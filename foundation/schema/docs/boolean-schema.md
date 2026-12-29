@@ -9,20 +9,15 @@ This guide covers all boolean‑related schema patterns supported by EZ4.
 #### Schema definition
 
 ```ts
-import type { Boolean } from '@ez4/schema';
-
 type AwesomeType = {
   // Accept any boolean
   foo: boolean;
 
-  // Same as just `boolean`
-  bar: Boolean.Any;
-
   // Accept only `true`
-  baz: true;
+  bar: true;
 
   // Accept only `false`
-  qux: false;
+  baz: false;
 };
 ```
 
@@ -31,13 +26,12 @@ type AwesomeType = {
 ```json
 {
   "foo": true,
-  "bar": false,
-  "baz": true,
-  "qux": false
+  "bar": true,
+  "baz": false
 }
 ```
 
-> Note that `baz` must always be `true` and `qux` must always be `false` due to the literal values in the schema definition.
+> Note that `bar` must always be `true` and `baz` must always be `false` due to the literal values in the schema definition.
 
 ## Default boolean
 

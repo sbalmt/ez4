@@ -83,6 +83,8 @@ type AwesomeType = {
 
 ## Integer range
 
+The minimum and maximum values are inclusive.
+
 #### Schema definition
 
 ```ts

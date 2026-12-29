@@ -91,6 +91,8 @@ type AwesomeType = {
 
 ## Decimal range
 
+The minimum and maximum values are inclusive.
+
 #### Schema definition
 
 ```ts
