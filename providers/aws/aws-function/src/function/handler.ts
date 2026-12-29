@@ -303,7 +303,7 @@ const checkConfigurationUpdates = async (
 
   const hasConfigurationChanges = !deepEqual(protectedCandidate, current, {
     exclude: {
-      sourceFile: true,
+      sourceFiles: true,
       functionName: true,
       workspacePath: true,
       projectPrefix: true,

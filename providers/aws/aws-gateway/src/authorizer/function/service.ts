@@ -23,7 +23,7 @@ export const createAuthorizerFunction = <E extends EntryState>(
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
-    sourceFile: authorizer.sourceFile,
+    sourceFiles: [authorizer.sourceFile],
     dependencies: parameters.dependencies,
     functionName: parameters.functionName,
     description: parameters.description,

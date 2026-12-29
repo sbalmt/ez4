@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestQueue": {
     "type": "@ez4/queue",
     "name": "TestQueue",
     "context": {},
+    "labels": {},
     "file": "test/input/output-empty-dependencies.ts",
     "variables": {},
     "services": {},
@@ -30,6 +33,7 @@
         "handler": {
           "name": "handler",
           "file": "test/input/output-empty-dependencies.ts",
+          "labels": {},
           "position": [
             16,
             1

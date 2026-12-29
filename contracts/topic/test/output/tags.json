@@ -2,18 +2,21 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
-    "file": "test/input/output-tags.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-tags.ts",
     "variables": {},
     "services": {},
     "schema": {

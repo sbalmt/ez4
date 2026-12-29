@@ -41,6 +41,8 @@ Defines the connect route for the service.
 - May include a gateway [authorizer](./gateway-authorizer.md).
 - Receives a typed WS [event](./ws-events.md).
 
+The optional `x-trace-id` connection header sets the trace ID propagated to supported resources. Values longer than 128 UTF-16 code units are truncated. If omitted, each invocation generates a trace ID. Truncation can split a Unicode character or cause different trace IDs to become identical. WebSocket messages always generate a new trace ID.
+
 ```ts
 connect: Ws.UseConnect<{
   handler: typeof connectHandler;

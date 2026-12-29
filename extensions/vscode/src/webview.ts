@@ -86,7 +86,7 @@ const updateRequestPath = (action: WebviewUpdateSignal['action']) => {
 };
 
 const handleActionUpdate = setUpdatingFunction(({ action, model }: WebviewUpdateSignal) => {
-  const { title, description, sourceLinks, actionType, actionPath, runAction, tabs, forms, editors } = elements;
+  const { title, description, sourceLinks, actionType, actionPath, runAction, cancelAction, tabs, forms, editors } = elements;
   const { request, response } = action;
 
   const localState = vscode.getState();
@@ -137,6 +137,8 @@ const handleActionUpdate = setUpdatingFunction(({ action, model }: WebviewUpdate
 
     runAction.onclick = () => {
       runAction.disabled = true;
+      cancelAction.disabled = false;
+      cancelAction.hidden = false;
 
       const payload = {
         headers: getFieldsPayload(forms.headersForm, 'headers', request?.headers),
@@ -152,17 +154,28 @@ const handleActionUpdate = setUpdatingFunction(({ action, model }: WebviewUpdate
         data: payload
       });
     };
+
+    cancelAction.onclick = () => {
+      cancelAction.disabled = true;
+
+      vscode.postMessage({
+        type: SignalType.Cancel
+      });
+    };
   }
 });
 
-const handleActionResults = setUpdatingFunction(({ success, status, time, results }: WebviewResultSignal) => {
-  const { runAction, editors, badges, tabs } = elements;
+const handleActionResults = setUpdatingFunction(({ success, cancelled, status, time, results }: WebviewResultSignal) => {
+  const { runAction, cancelAction, editors, badges, tabs } = elements;
 
   badges.responseTime.textContent = time ? formatTime(time) : '';
   badges.responseStatus.textContent = status ?? '';
 
-  badges.responseStatus.classList.remove(success ? 'response-error' : 'response-success');
-  badges.responseStatus.classList.add(success ? 'response-success' : 'response-error');
+  badges.responseStatus.classList.remove('response-error', 'response-success');
+
+  if (!cancelled) {
+    badges.responseStatus.classList.add(success ? 'response-success' : 'response-error');
+  }
 
   if (results) {
     tabs.actionResponse.click();
@@ -171,6 +184,7 @@ const handleActionResults = setUpdatingFunction(({ success, status, time, result
   setResponseEditorValue(editors.responseEditor, results);
 
   runAction.disabled = false;
+  cancelAction.hidden = true;
 });
 
 const saveCurrentState = notUpdatingFunction(() => {

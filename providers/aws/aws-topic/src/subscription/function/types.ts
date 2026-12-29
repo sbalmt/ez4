@@ -14,7 +14,7 @@ export type SubscriptionEntrypoint = SubscriptionFunction & {
 
 export type SubscriptionFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   handler: SubscriptionEntrypoint;
   middlewares?: SubscriptionFunction[];

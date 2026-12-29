@@ -8,10 +8,20 @@ import {
   HttpConflictError,
   HttpError,
   HttpForbiddenError,
+  HttpMethodNotAllowedError,
+  HttpRequestTimeoutError,
+  HttpGoneError,
+  HttpPayloadTooLargeError,
   HttpNotFoundError,
+  HttpTooManyRequestsError,
   HttpUnauthorizedError,
   HttpUnprocessableEntityError,
-  HttpUnsupportedMediaTypeError
+  HttpUnsupportedMediaTypeError,
+  HttpInternalServerError,
+  HttpNotImplementedError,
+  HttpBadGatewayError,
+  HttpServiceUnavailableError,
+  HttpGatewayTimeoutError
 } from '@ez4/gateway';
 
 describe('http error utils', () => {
@@ -70,6 +80,116 @@ describe('http error utils', () => {
     deepEqual(error.context, { reason: 'test' });
   });
 
+  it('assert :: map method not allowed', () => {
+    const error = getHttpException(405, 'Method not allowed', { reason: 'test' });
+
+    ok(error instanceof HttpMethodNotAllowedError);
+
+    equal(error.status, 405);
+    equal(error.message, 'Method not allowed');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map request timeout', () => {
+    const error = getHttpException(408, 'Request timeout', { reason: 'test' });
+
+    ok(error instanceof HttpRequestTimeoutError);
+
+    equal(error.status, 408);
+    equal(error.message, 'Request timeout');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map gone', () => {
+    const error = getHttpException(410, 'Gone', { reason: 'test' });
+
+    ok(error instanceof HttpGoneError);
+
+    equal(error.status, 410);
+    equal(error.message, 'Gone');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map payload too large', () => {
+    const error = getHttpException(413, 'Payload too large', { reason: 'test' });
+
+    ok(error instanceof HttpPayloadTooLargeError);
+
+    equal(error.status, 413);
+    equal(error.message, 'Payload too large');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map too many requests', () => {
+    const error = getHttpException(429, 'Too many requests', { reason: 'test' });
+
+    ok(error instanceof HttpTooManyRequestsError);
+
+    equal(error.status, 429);
+    equal(error.message, 'Too many requests');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map internal server error', () => {
+    const error = getHttpException(500, 'Internal server error', { reason: 'test' });
+
+    ok(error instanceof HttpInternalServerError);
+
+    equal(error.status, 500);
+    equal(error.message, 'Internal server error');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map not implemented', () => {
+    const error = getHttpException(501, 'Not implemented', { reason: 'test' });
+
+    ok(error instanceof HttpNotImplementedError);
+
+    equal(error.status, 501);
+    equal(error.message, 'Not implemented');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map bad gateway', () => {
+    const error = getHttpException(502, 'Bad gateway', { reason: 'test' });
+
+    ok(error instanceof HttpBadGatewayError);
+
+    equal(error.status, 502);
+    equal(error.message, 'Bad gateway');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map service unavailable', () => {
+    const error = getHttpException(503, 'Service unavailable', { reason: 'test' });
+
+    ok(error instanceof HttpServiceUnavailableError);
+
+    equal(error.status, 503);
+    equal(error.message, 'Service unavailable');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
+  it('assert :: map gateway timeout', () => {
+    const error = getHttpException(504, 'Gateway timeout', { reason: 'test' });
+
+    ok(error instanceof HttpGatewayTimeoutError);
+
+    equal(error.status, 504);
+    equal(error.message, 'Gateway timeout');
+
+    deepEqual(error.context, { reason: 'test' });
+  });
+
   it('assert :: map unsupported media type', () => {
     const error = getHttpException(415, 'Unsupported media type', { reason: 'test' });
 
@@ -93,13 +213,13 @@ describe('http error utils', () => {
   });
 
   it('assert :: map unsupported status', () => {
-    const error = getHttpException(500, 'Internal server error', { reason: 'test' });
+    const error = getHttpException(599, 'Unknown status', { reason: 'test' });
 
     ok(error instanceof HttpError);
 
     equal(error.constructor, HttpError);
-    equal(error.status, 500);
-    equal(error.message, 'Internal server error');
+    equal(error.status, 599);
+    equal(error.message, 'Unknown status');
 
     deepEqual(error.context, { reason: 'test' });
   });

@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedVariablesObject,
   getLinkedServicesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyNumber,
   getPropertyString,
@@ -42,7 +42,7 @@ export const getBucketServicesMetadata = (reflection: ReflectionTypes, workspace
 
     const { file: fileName } = declaration;
 
-    const service = createBucketService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createBucketService(declaration.name, fileName, getDeclarationLabels(declaration));
 
     for (const member of getModelMembers(declaration)) {
       if (!isModelProperty(member) || member.inherited) {

@@ -1,49 +1,58 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-route.ts",
     "context": {},
+    "labels": {},
+    "file": "test/http/input/output-route.ts",
     "variables": {},
     "services": {},
     "routes": [
       {
         "path": "ANY /test-route-1",
-        "logLevel": "debug",
-        "logRetention": 7,
-        "disabled": true,
-        "runtime": "node24",
+        "permissions": [
+          "test:read"
+        ],
         "handler": {
           "name": "testRoute1",
           "file": "test/http/input/output-route.ts",
+          "labels": {},
           "position": [
-            43,
+            51,
             1
           ],
           "response": {
             "status": 204
           }
-        }
+        },
+        "runtime": "node24",
+        "logLevel": "debug",
+        "logRetention": 7,
+        "disabled": true
       },
       {
         "path": "GET /test-route-2",
-        "architecture": "arm",
-        "debug": false,
+        "permissions": [
+          "test:write"
+        ],
         "handler": {
           "name": "testRoute2",
           "file": "test/http/input/output-route.ts",
+          "labels": {},
           "position": [
-            49,
+            57,
             1
           ],
           "response": {
@@ -52,12 +61,29 @@
         },
         "timeout": 30,
         "memory": 512,
+        "architecture": "arm",
         "files": [
           "path/to/file-a.txt",
           "path/to/file-b.json"
         ],
+        "debug": false,
         "variables": {
           "TEST_VAR": "test-literal-value"
+        }
+      },
+      {
+        "path": "GET /test-route/{*}",
+        "handler": {
+          "name": "testRoute2",
+          "file": "test/http/input/output-route.ts",
+          "labels": {},
+          "position": [
+            57,
+            1
+          ],
+          "response": {
+            "status": 204
+          }
         }
       }
     ]

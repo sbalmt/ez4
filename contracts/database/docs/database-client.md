@@ -50,6 +50,7 @@ const item = await myDb.items.insertOne({
 Finds one record by a primary or unique index and returns the selected record or `undefined`.
 
 The `select` object determines both the returned fields and the TypeScript result type.
+The `where` object must include direct values for every field of a primary or unique index. Other fields, including other indexed fields, can use filter operators.
 
 ```ts
 const item = await myDb.items.findOne({
@@ -243,8 +244,8 @@ Fields can be matched directly or with an operator object. Combine expressions w
 - **`isMissing`** - Missing from the stored record.
 - **`isNull`** - Equal to `null`.
 - **`isMissingOrNull`** - Missing or equal to `null`.
-- **`startsWith`** - Starts with the provided string.
-- **`contains`** - Contains the provided value or object fields.
+- **`startsWith`** - A string field starts with the provided string.
+- **`contains`** - A string or array field contains the provided value.
 - **`insensitive`** - Makes a supported string operation insensitive.
 
 ```ts

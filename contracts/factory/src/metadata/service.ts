@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedVariablesObject,
   getLinkedServicesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   hasHeritageType
 } from '@ez4/common/library';
@@ -38,7 +38,7 @@ export const getFactoryServicesMetadata = (reflection: ReflectionTypes, workspac
 
     const { file: fileName } = declaration;
 
-    const service = createFactoryService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createFactoryService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['handler']);
 
     for (const member of getModelMembers(declaration)) {

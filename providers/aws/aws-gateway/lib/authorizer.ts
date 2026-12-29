@@ -11,10 +11,9 @@ import type {
   Context
 } from 'aws-lambda';
 
-import { resolveHeaders, resolvePathParameters, resolveQueryStrings, resolveValidation } from '@ez4/gateway/utils';
+import { resolveHeaders, resolvePathParameters, resolveQueryStrings, resolveTraceId, resolveValidation } from '@ez4/gateway/utils';
 import { HttpForbiddenError, HttpUnauthorizedError } from '@ez4/gateway';
 import { ServiceEventType, Runtime } from '@ez4/runtime';
-import { getRandomUUID } from '@ez4/utils';
 
 type IncomingRequest = Http.Incoming<Http.AuthRequest> | Ws.Incoming<Ws.AuthRequest>;
 type ServiceEvent = Http.ServiceEvent<Http.AuthRequest> | Ws.ServiceEvent<Ws.AuthRequest>;
@@ -43,7 +42,7 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
   const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
 
   const resourceArn = event.methodArn ?? event.routeArn;
-  const traceId = event.headers['x-trace-id'] ?? getRandomUUID();
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
 
   Runtime.setTraceId(traceId);
 
@@ -62,12 +61,14 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
 
     await onReady(request);
 
-    const { identity } = await handle(request, __EZ4_CONTEXT);
+    const { identity, permissions } = await handle(request, __EZ4_CONTEXT);
 
     await onDone(request);
 
     return getAuthorizationResponse(!!identity, resourceArn, {
-      identity: JSON.stringify(identity ?? {})
+      permissions: JSON.stringify(permissions ?? []),
+      identity: JSON.stringify(identity ?? {}),
+      traceId
     });
   } catch (error) {
     await onError(error, request);
@@ -83,6 +84,7 @@ export async function authorizerEntrypoint(event: RequestEvent, context: Context
     throw error;
   } finally {
     clearTimeout(timeoutEvent);
+
     await onEnd(request);
   }
 }

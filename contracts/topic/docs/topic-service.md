@@ -2,6 +2,10 @@
 
 A topic service defines the **publish/subscribe event stream** interface of an application. It bundles together event schema definitions, subscriptions, shared configuration, environment variables, and the generated topic client. A `Topic.Service` is the top‑level contract that EZ4 uses to generate infrastructure, type‑safe clients, and runtime bindings for event delivery and processing.
 
+## Service labels
+
+Service documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Service declaration
 
 A topic service is declared by extending `Topic.Unordered<T>` or `Topic.Ordered<T>` (FIFO) and providing the subscriptions that compose the topic.

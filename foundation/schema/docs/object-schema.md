@@ -203,9 +203,11 @@ Use `Object.Preserve<T>` when the object keys must remain exactly as provided, w
 import type { Object } from '@ez4/schema';
 
 type AwesomeType = {
-  FOO: string;
-  bar: boolean;
-  ba_z: number;
+  data: Object.Preserve<{
+    FOO: string;
+    bar: boolean;
+    ba_z: number;
+  }>;
 };
 ```
 
@@ -213,9 +215,11 @@ type AwesomeType = {
 
 ```json
 {
-  "FOO": "foo",
-  "bar": true,
-  "ba_z": 123
+  "data": {
+    "FOO": "foo",
+    "bar": true,
+    "ba_z": 123
+  }
 }
 ```
 

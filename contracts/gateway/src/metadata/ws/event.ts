@@ -7,7 +7,7 @@ import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } fr
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getObjectMembers,
   getModelMembers,
   getReferenceType,
@@ -33,7 +33,7 @@ export const getWsEventMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): WsEvent | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getWsEventMetadata(type.elements[0], parent, reflection, errorList);
   }
 
@@ -78,7 +78,7 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

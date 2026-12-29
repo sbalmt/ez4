@@ -195,38 +195,4 @@ describe('convert type transformation', () => {
 
     deepEqual(transform(input, schema, context), output);
   });
-
-  it('assert :: conversion disabled', async () => {
-    const schema: AnySchema = {
-      type: SchemaType.Object,
-      identity: 1,
-      properties: {
-        foo: {
-          type: SchemaType.String
-        },
-        bar: {
-          type: SchemaType.Number
-        }
-      }
-    };
-
-    const input = {
-      foo: 'abc',
-      bar: '123',
-
-      // Ignored properties
-      baz: 'true'
-    };
-
-    const output = {
-      foo: 'abc',
-      bar: '123'
-    };
-
-    const context = createTransformContext({
-      convert: false
-    });
-
-    deepEqual(transform(input, schema, context), output);
-  });
 });

@@ -118,6 +118,7 @@ The process is intentionally transparent: you review all affected project plans,
 - [Listeners overview](./listeners.md)
 - [Middlewares overview](./middlewares.md)
 - [Architecture overview](./architecture.md)
+- [Labels overview](./labels.md)
 - [Philosophy](./philosophy.md)
 
 ## License

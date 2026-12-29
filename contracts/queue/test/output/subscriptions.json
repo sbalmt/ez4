@@ -2,25 +2,29 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "name": "@variables",
     "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestQueue": {
     "type": "@ez4/queue",
     "name": "TestQueue",
     "file": "test/input/output-subscriptions.ts",
     "context": {},
+    "labels": {
+      "description": "Queue to test subscriptions."
+    },
     "variables": {},
     "services": {
       "selfClient": {
         "reference": "TestQueue"
       }
     },
-    "description": "Queue to test subscriptions.",
     "schema": {
       "type": "object",
       "identity": 1,
@@ -40,6 +44,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
+          "labels": {},
           "position": [
             60,
             1
@@ -53,6 +58,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
+          "labels": {},
           "position": [
             60,
             1
@@ -70,6 +76,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-subscriptions.ts",
+          "labels": {},
           "position": [
             60,
             1

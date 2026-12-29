@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   hasHeritageType
 } from '@ez4/common/library';
@@ -38,7 +38,7 @@ export const getCacheServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
     const { file: fileName } = declaration;
 
-    const service = createCacheService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createCacheService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['engine']);
 
     for (const member of getModelMembers(declaration)) {

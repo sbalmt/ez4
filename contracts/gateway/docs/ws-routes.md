@@ -37,6 +37,10 @@ export declare class MyServer extends Ws.Service<MyMessages> {
 
 > The generic `MyMessages` defines the typed message payloads exchanged over the WebSocket connection.
 
+## Route labels
+
+Handler documentation labels control generated route descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Route fields
 
 The following fields define the behavior, infrastructure, and runtime configuration of a gateway route. Unless otherwise noted, fields apply to connect, message, and disconnect routes.
@@ -82,9 +86,9 @@ authorizer: typeof authorizeHandler;
 
 #### Listener (optional)
 
-Lifecycle listener for the connect, message, and disconnect handlers (and the authorizer, if defined).
+Lifecycle listener for the connect, message, and disconnect handlers.
 
-- Runs inside the same cloud resource as the handler and authorizer.
+- Runs inside the same cloud resource as its handler. Authorizers run in a separate resource.
 - Receives events such as request begin, request end, and internal transitions.
 - Useful for logging, tracing, metrics, and instrumentation.
 

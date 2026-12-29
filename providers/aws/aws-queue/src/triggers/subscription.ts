@@ -69,7 +69,7 @@ export const prepareSubscriptions = (
       handlerState = createQueueFunction(state, context.role, logGroupState, {
         functionName: subscriptionName,
         messageSchema: service.schema,
-        description: handler.summary ?? handler.description,
+        description: handler.labels.description ?? handler.labels.summary,
         variables: [options.variables, service.variables, subscription.variables],
         timeout: service.timeout ?? Defaults.Timeout,
         dependencies: [queueState.entryId],

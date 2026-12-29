@@ -28,7 +28,7 @@ export namespace Database {
   export type Middleware<T extends Schema> = TableStreamMiddleware<T>;
   export type Handler<T extends Schema> = TableStreamHandler<T>;
 
-  export type Stream<T extends Schema = Schema> = TableStream<T>;
+  export type Stream<T extends Schema = any> = TableStream<T>;
   export type Table<T extends Schema, E extends DatabaseEngine> = DatabaseTable<T, E>;
 
   export type Scalability = DatabaseScalability;

@@ -1,5 +1,5 @@
-import type { FunctionSignature } from '@ez4/common/library';
 import type { ObjectSchema, UnionSchema } from '@ez4/schema';
+import type { FunctionSignature } from '@ez4/common/library';
 import type { WebProvider } from '../types';
 
 export type AuthHandler = FunctionSignature & {

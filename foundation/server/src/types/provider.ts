@@ -1,3 +1,5 @@
+import type { HttpHeaders, HttpQuery } from './http';
+
 export type ProviderOptions = HttpProviderOptions | WsProviderOptions;
 
 export type HttpProviderHandler = (request: HttpProviderRequest) => Promise<HttpProviderResponse | void> | HttpProviderResponse | void;
@@ -34,14 +36,14 @@ export type WsProviderOptions = {
 export type HttpProviderRequest = {
   path: string;
   method: string;
-  headers?: Record<string, string>;
-  query?: Record<string, string>;
+  headers?: HttpHeaders;
+  query?: HttpQuery;
   body?: Buffer | string;
 };
 
 export type HttpProviderResponse = {
   status: number;
-  headers?: Record<string, string>;
+  headers?: HttpHeaders;
   body?: Buffer | string;
 };
 
@@ -54,8 +56,8 @@ export type WsProviderClient = {
 
 export type WsProviderConnection = {
   id: string;
-  headers: Record<string, string>;
-  query?: Record<string, string>;
+  headers: HttpHeaders;
+  query?: HttpQuery;
 };
 
 export type WsProviderMessage = {

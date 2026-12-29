@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { ObjectSchema, UnionSchema } from '@ez4/schema';
@@ -16,7 +16,7 @@ export type CronService = Omit<ServiceMetadata, 'variables' | 'services'> &
     name: string;
     file?: string;
     schema?: CronEventSchema;
-    description?: string;
+    labels?: DeclarationLabels;
     tags?: Service.Tags;
     target: CronTarget;
     group?: string;
@@ -57,10 +57,9 @@ export const isDynamicCronService = (service: CronService) => {
   return service.expression === DynamicExpression;
 };
 
-export const createCronService = (name: string, file?: string, description?: string) => {
+export const createCronService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<CronService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<CronService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

@@ -8,6 +8,11 @@ export type TopicRequest = {
   readonly requestId: string;
 
   /**
+   * Time the event was published to the topic.
+   */
+  readonly publishedAt: Date;
+
+  /**
    * Unique identifier across multiple services.
    */
   readonly traceId?: string;

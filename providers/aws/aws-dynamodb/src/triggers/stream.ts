@@ -75,7 +75,7 @@ export const prepareTableStream = (
     handlerState = createStreamFunction(state, context.role, logGroupState, {
       functionName: streamName,
       tableSchema: table.schema,
-      description: handler.summary ?? handler.description,
+      description: handler.labels.description ?? handler.labels.summary,
       variables: [options.variables, service.variables, variables],
       dependencies: [tableState.entryId],
       workspacePath: options.workspacePath,

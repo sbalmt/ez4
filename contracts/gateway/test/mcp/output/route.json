@@ -1,0 +1,64 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "labels": {},
+    "file": "test/mcp/input/output-route.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "labels": {
+          "title": "Inline MCP",
+          "description": "Inline MCP route metadata.",
+          "instructions": "Use the inline MCP tools."
+        },
+        "name": "inline",
+        "path": "POST /mcp",
+        "mcpErrors": [
+          "TestMcpError"
+        ],
+        "runtime": "node24",
+        "logRetention": 7,
+        "disabled": true,
+        "timeout": 30,
+        "memory": 512,
+        "tools": [],
+        "variables": {
+          "TEST_VAR": "test-value"
+        }
+      },
+      {
+        "labels": {
+          "title": "Declared MCP",
+          "description": "Declared MCP route metadata.",
+          "instructions": "Use the declared MCP tools."
+        },
+        "name": "declared",
+        "path": "POST /declared-mcp",
+        "mcpErrors": [
+          "TestMcpError"
+        ],
+        "logLevel": "debug",
+        "architecture": "arm",
+        "debug": false,
+        "cors": true,
+        "vpc": true,
+        "tools": []
+      }
+    ]
+  }
+}

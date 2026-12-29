@@ -1,4 +1,4 @@
-import { editor, Range } from 'monaco-editor/esm/vs/editor/editor.api.js';
+import { editor, Range } from 'monaco-editor/editor/editor.api.js';
 
 export const registerEditorDecorations = (instance: editor.IStandaloneCodeEditor) => {
   const decorations = instance.createDecorationsCollection([]);

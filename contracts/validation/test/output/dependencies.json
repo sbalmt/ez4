@@ -2,18 +2,21 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestValidation": {
     "type": "@ez4/validation",
     "name": "TestValidation",
-    "file": "test/input/output-dependencies.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-dependencies.ts",
     "variables": {},
     "services": {
       "selfOptions": {
@@ -41,6 +44,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/input/output-dependencies.ts",
+      "labels": {},
       "position": [
         19,
         1

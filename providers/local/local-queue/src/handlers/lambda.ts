@@ -6,6 +6,8 @@ import { QueueDefaults } from '@ez4/queue/library';
 import { getContextReferences } from '@ez4/project/library';
 import { createModule } from '@ez4/emulator';
 
+import { reconstructQueueError } from '../utils/error';
+
 export const processLambdaMessage = async (
   service: QueueService | QueueImport,
   options: ServeOptions,
@@ -22,6 +24,7 @@ export const processLambdaMessage = async (
     services: context.makeDescriptors(services),
     references: context.makeReferences(services, references),
     workspacePath: options.workspacePath,
+    errors: reconstructQueueError,
     handler,
     middlewares,
     listener,

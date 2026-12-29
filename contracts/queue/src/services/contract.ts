@@ -22,7 +22,7 @@ export namespace Queue {
 
   export type RetryOptions = QueueRetryOptions;
 
-  export type DeadLetter<T extends Message = Message> = QueueDeadLetter<T>;
+  export type DeadLetter<T extends Message = any> = QueueDeadLetter<T>;
   export type Backoff = QueueBackoff;
 
   export type FifoMode<T extends Message> = QueueFifoMode<T>;

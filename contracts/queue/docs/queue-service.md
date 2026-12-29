@@ -23,6 +23,10 @@ export declare class MyQueue extends Queue.Unordered<MyMessage> {
 
 > Each entry in subscriptions is a fully typed definition created using the `Queue.UseSubscription` type helper.
 
+## Service labels
+
+Service documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Service fields
 
 The following fields define the behavior, configuration, and runtime environment of a queue service.
@@ -138,7 +142,7 @@ retention: 60;
 
 #### Timeout (optional)
 
-Maximum acknowledge time (in seconds) for the handler.
+Queue visibility timeout (in seconds). This differs from the subscription handler's execution timeout.
 
 ```ts
 timeout: 90;

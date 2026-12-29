@@ -1,11 +1,13 @@
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
-import { dirname, normalize, resolve, sep, parse } from 'node:path';
+import { dirname, normalize, resolve, relative, sep, isAbsolute, parse } from 'node:path';
 import { existsSync } from 'node:fs';
 
 const TEMPORARY_FOLDER = '.ez4';
 
 export const getTemporaryPath = (workspacePath: string, filePath: string) => {
-  const { dir, base } = parse(filePath);
+  const relativePath = isAbsolute(filePath) ? relative(workspacePath, filePath) : filePath;
+
+  const { dir, base } = parse(relativePath);
 
   const path = normalize(dir).replaceAll(`..${sep}`, '');
 

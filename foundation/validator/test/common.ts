@@ -1,4 +1,5 @@
 import type { AnySchema } from '@ez4/schema';
+import type { ValidationContext } from '@ez4/validator';
 
 import { equal, ok } from 'node:assert/strict';
 
@@ -10,6 +11,9 @@ import {
   ExpectedDateFormatError,
   ExpectedEmailFormatError,
   ExpectedIntegerTypeError,
+  ExpectedNumberTypeError,
+  ExpectedStringTypeError,
+  ExpectedBooleanTypeError,
   ExpectedRegexFormatError,
   ExpectedTimeFormatError,
   ExpectedUUIDTypeError,
@@ -29,6 +33,9 @@ type ErrorTypes =
   | typeof ExpectedDateFormatError
   | typeof ExpectedEmailFormatError
   | typeof ExpectedIntegerTypeError
+  | typeof ExpectedNumberTypeError
+  | typeof ExpectedStringTypeError
+  | typeof ExpectedBooleanTypeError
   | typeof ExpectedRegexFormatError
   | typeof ExpectedTimeFormatError
   | typeof ExpectedUUIDTypeError
@@ -40,8 +47,8 @@ type ErrorTypes =
   | typeof UnexpectedNumberError
   | typeof UnexpectedStringError;
 
-export const assertError = async (value: unknown, schema: AnySchema, errors: ErrorTypes[]) => {
-  const resultErrors = await validate(value, schema);
+export const assertError = async (value: unknown, schema: AnySchema, errors: ErrorTypes[], context?: ValidationContext) => {
+  const resultErrors = await validate(value, schema, context);
 
   equal(resultErrors.length, errors.length);
 

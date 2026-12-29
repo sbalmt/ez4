@@ -3,7 +3,7 @@ import type { HttpImport, HttpService, HttpRoute } from '../metadata/http/types'
 
 import { getObjectSchemaProperty } from '@ez4/schema';
 
-import { isHttpImport } from '../metadata/http/types';
+import { isHttpImport, isHttpMcpRoute } from '../metadata/http/types';
 
 export type ClientOperation = {
   namingStyle?: NamingStyle;
@@ -22,7 +22,7 @@ export const getClientOperations = (service: HttpService | HttpImport) => {
   const authorizationHeader = isHttpImport(service) ? service.authorization?.header : undefined;
 
   for (const route of service.routes) {
-    if (!route.name) {
+    if (isHttpMcpRoute(route) || !route.name) {
       continue;
     }
 

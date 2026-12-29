@@ -18,6 +18,10 @@ export function myHandler(request: Queue.Incoming<MyMessage>, { myClient, myVari
 
 > Queue handlers use the [queue service](./queue-service.md) context to access linked services and variables.
 
+## Handler labels
+
+Handler documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Handler middlewares
 
 Subscriptions can wrap their handler with ordered [middleware](./queue-middleware.md). Middleware runs after validation and immediately before the next middleware or user handler. It can observe handler execution, short-circuit it, and catch or modify its result.

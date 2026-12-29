@@ -2,6 +2,8 @@
 
 Scheduler requests define the **typed payload** available to handlers and listeners when a scheduled event executes. The scheduler event payload is validated and transformed before your handler runs.
 
+The incoming handler value is `Cron.Incoming<T>` and contains the typed `event` plus request metadata such as `requestId` and optional `traceId`. When the target is configured without an event schema, `event` may be `null`.
+
 ## Event declaration
 
 Declare the scheduler event type that describes the shape of the payload.

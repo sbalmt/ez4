@@ -48,12 +48,12 @@ const getOriginCache = <T extends DistributionDefaultOrigin | DistributionAdditi
 
   if (!cacheState) {
     cacheState = createCachePolicy(state, {
-      policyName,
-      description: service.description,
+      description: service.labels.description ?? service.labels.summary,
       compress: cache?.compress ?? true,
       defaultTTL: cache?.ttl ?? 86400,
       maxTTL: cache?.maxTTL ?? 31536000,
       minTTL: cache?.minTTL ?? 0,
+      policyName,
       cacheKeys: {
         headers: cache?.headers,
         cookies: cache?.cookies,

@@ -1,3 +1,4 @@
+import type { DeclarationLabels } from '@ez4/common/library';
 import type { ServiceMetadata } from '@ez4/project/library';
 
 import { createServiceMetadata } from '@ez4/project/library';
@@ -8,7 +9,7 @@ export type EmailService = Omit<ServiceMetadata, 'variables' | 'services'> &
   Required<Pick<ServiceMetadata, 'variables' | 'services'>> & {
     type: typeof ServiceType;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     domain: string;
   };
 
@@ -16,10 +17,9 @@ export const isEmailService = (service: ServiceMetadata): service is EmailServic
   return service.type === ServiceType;
 };
 
-export const createEmailService = (name: string, file?: string, description?: string) => {
+export const createEmailService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<EmailService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<EmailService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

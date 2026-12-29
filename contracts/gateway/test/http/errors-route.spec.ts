@@ -56,6 +56,16 @@ describe('http route metadata errors', () => {
     deepEqual(error1.routeType, 'TestRoute');
   });
 
+  it('assert :: invalid catch-all position', () => {
+    const [error1, error2] = parseFile('invalid-route-catch-all', 2);
+
+    ok(error1 instanceof IncompleteRouteError);
+    deepEqual(error1.properties, ['path']);
+
+    ok(error2 instanceof IncompleteRouteError);
+    deepEqual(error2.properties, ['path']);
+  });
+
   it('assert :: invalid HTTP errors type', () => {
     const [error1] = parseFile('invalid-http-errors-type', 1);
 

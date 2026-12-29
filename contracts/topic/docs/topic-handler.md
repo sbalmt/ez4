@@ -2,6 +2,10 @@
 
 Topic handlers define the **business logic** executed when a function subscription receives an event. A handler receives a fully typed request object, a runtime context, and returns void. Handlers run inside an isolated cloud resource and represent the core execution unit of a topic function subscription.
 
+## Handler labels
+
+Handler documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Event handler
 
 Use `Topic.Incoming<T>` to access the validated event and delivery metadata.

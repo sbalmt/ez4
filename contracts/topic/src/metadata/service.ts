@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getServiceTags,
   hasHeritageType
@@ -43,7 +43,7 @@ export const getTopicServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
     const { file: fileName } = declaration;
 
-    const service = createTopicService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createTopicService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['schema', 'subscriptions']);
 
     for (const member of getModelMembers(declaration, true)) {

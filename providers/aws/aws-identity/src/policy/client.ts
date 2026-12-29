@@ -2,6 +2,7 @@ import type { Arn, OperationLogLine, ResourceTags } from '@ez4/aws-common';
 import type { PolicyDocument } from '../types/policy';
 
 import {
+  GetPolicyCommand,
   CreatePolicyCommand,
   DeletePolicyCommand,
   ListPolicyVersionsCommand,
@@ -13,6 +14,7 @@ import {
 } from '@aws-sdk/client-iam';
 
 import { getTagList } from '@ez4/aws-common';
+import { Tasks } from '@ez4/utils';
 
 import { getPolicyArn } from '../utils/policy';
 import { getIAMClient } from '../utils/deploy';
@@ -24,13 +26,7 @@ export type CreateRequest = {
 };
 
 export type ImportOrCreateResponse = {
-  versionHistory: string[];
-  currentVersion: string;
   policyArn: Arn;
-};
-
-export type CreateVersionResponse = {
-  versionId: string;
 };
 
 export const importPolicy = async (logger: OperationLogLine, policyName: string): Promise<ImportOrCreateResponse | undefined> => {
@@ -39,31 +35,13 @@ export const importPolicy = async (logger: OperationLogLine, policyName: string)
   const policyArn = await getPolicyArn(policyName);
 
   try {
-    const response = await getIAMClient().send(
-      new ListPolicyVersionsCommand({
+    await getIAMClient().send(
+      new GetPolicyCommand({
         PolicyArn: policyArn
       })
     );
 
-    const versionHistory = [];
-
-    for (const { VersionId, IsDefaultVersion } of response.Versions!) {
-      if (IsDefaultVersion) {
-        versionHistory.unshift(VersionId!);
-      } else {
-        versionHistory.push(VersionId!);
-      }
-    }
-
-    const currentVersion = versionHistory.shift();
-
-    if (!currentVersion) {
-      return undefined;
-    }
-
     return {
-      currentVersion,
-      versionHistory,
       policyArn
     };
   } catch (error) {
@@ -94,8 +72,6 @@ export const createPolicy = async (logger: OperationLogLine, request: CreateRequ
   const policy = response.Policy!;
 
   return {
-    versionHistory: [],
-    currentVersion: policy.DefaultVersionId!,
     policyArn: policy.Arn as Arn
   };
 };
@@ -125,48 +101,49 @@ export const untagPolicy = async (logger: OperationLogLine, policyArn: Arn, tagK
   );
 };
 
-export const createPolicyVersion = async (
-  logger: OperationLogLine,
-  policyArn: Arn,
-  document: PolicyDocument
-): Promise<CreateVersionResponse> => {
+export const createPolicyVersion = async (logger: OperationLogLine, policyArn: Arn, document: PolicyDocument) => {
   logger.update(`Creating policy version`);
 
-  const response = await getIAMClient().send(
+  await getIAMClient().send(
     new CreatePolicyVersionCommand({
       PolicyArn: policyArn,
       PolicyDocument: JSON.stringify(document),
       SetAsDefault: true
     })
   );
-
-  const policyVersion = response.PolicyVersion!;
-
-  const versionId = policyVersion.VersionId!;
-
-  return {
-    versionId
-  };
 };
 
-export const deletePolicyVersion = async (logger: OperationLogLine, policyArn: Arn, versionId: string) => {
-  logger.update(`Deleting policy version`);
+export const cleanupPolicyVersions = async (logger: OperationLogLine, policyArn: Arn) => {
+  logger.update(`Cleaning up policy versions`);
+
+  const client = getIAMClient();
 
   try {
-    await getIAMClient().send(
-      new DeletePolicyVersionCommand({
+    const response = await client.send(
+      new ListPolicyVersionsCommand({
         PolicyArn: policyArn,
-        VersionId: versionId
+        MaxItems: 25
       })
     );
 
-    return true;
+    const cleanupTasks = response.Versions?.map(({ VersionId, IsDefaultVersion }) => async () => {
+      if (VersionId && !IsDefaultVersion) {
+        await client.send(
+          new DeletePolicyVersionCommand({
+            PolicyArn: policyArn,
+            VersionId
+          })
+        );
+      }
+    });
+
+    if (cleanupTasks) {
+      await Tasks.safeRun(cleanupTasks);
+    }
   } catch (error) {
     if (!(error instanceof NoSuchEntityException)) {
       throw error;
     }
-
-    return false;
   }
 };
 

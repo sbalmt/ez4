@@ -1,30 +1,34 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-headers.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-headers.ts",
     "variables": {},
     "services": {},
     "schema": {
       "type": "object",
-      "identity": 1,
-      "properties": {}
+      "properties": {},
+      "identity": 1
     },
     "connect": {
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-headers.ts",
+        "labels": {},
         "position": [
           26,
           1
@@ -32,13 +36,13 @@
         "request": {
           "headers": {
             "type": "object",
-            "description": "Connect headers.",
-            "identity": 1,
             "properties": {
               "x-secret": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Connect headers."
           }
         }
       }
@@ -47,6 +51,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-headers.ts",
+        "labels": {},
         "position": [
           37,
           1
@@ -54,13 +59,13 @@
         "request": {
           "headers": {
             "type": "object",
-            "description": "Disconnect headers.",
-            "identity": 1,
             "properties": {
               "x-secret": {
                 "type": "string"
               }
-            }
+            },
+            "identity": 1,
+            "description": "Disconnect headers."
           }
         }
       }
@@ -69,6 +74,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-headers.ts",
+        "labels": {},
         "position": [
           39,
           1

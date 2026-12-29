@@ -14,7 +14,7 @@ export type TargetEntrypoint = TargetFunction & {
 
 export type TargetFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   handler: TargetEntrypoint;
   middlewares?: TargetFunction[];

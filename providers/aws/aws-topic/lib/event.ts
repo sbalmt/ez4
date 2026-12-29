@@ -42,8 +42,11 @@ export async function snsEventEntrypoint(event: SNSEvent, context: Context): Pro
       const payload = JSON.parse(Sns.Message);
       const event = await getJsonEvent(payload, __EZ4_SCHEMA);
 
+      const publishedAt = new Date(Sns.Timestamp);
+
       currentRequest = {
         ...request,
+        publishedAt,
         traceId,
         event
       };

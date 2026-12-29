@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic1": {
     "type": "@ez4/topic",
     "name": "TestTopic1",
     "file": "test/input/output-event.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -45,6 +48,7 @@
         "handler": {
           "name": "testHandler1",
           "file": "test/input/output-event.ts",
+          "labels": {},
           "position": [
             13,
             1
@@ -58,6 +62,7 @@
     "name": "TestTopic2",
     "file": "test/input/output-event.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -78,6 +83,7 @@
         "handler": {
           "name": "testHandler2",
           "file": "test/input/output-event.ts",
+          "labels": {},
           "position": [
             25,
             1

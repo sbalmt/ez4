@@ -6,7 +6,7 @@ import {
   InvalidServicePropertyError,
   isModelDeclaration,
   hasHeritageType,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getObjectMembers,
   getReferenceType
@@ -67,7 +67,7 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

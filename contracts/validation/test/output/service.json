@@ -1,20 +1,24 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestValidation": {
     "type": "@ez4/validation",
     "name": "TestValidation",
-    "file": "test/input/output-service.ts",
-    "description": "Test validation service.",
     "context": {},
+    "labels": {
+      "description": "Test validation service."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {
       "TEST_VAR": "test-var"
     },
@@ -41,6 +45,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/input/output-service.ts",
+      "labels": {},
       "position": [
         31,
         1

@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyNumber,
   getServiceTags,
@@ -50,7 +50,7 @@ export const getQueueServicesMetadata = (reflection: ReflectionTypes, workspaceP
 
     const { file: fileName } = declaration;
 
-    const service = createQueueService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createQueueService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['schema', 'subscriptions']);
 
     for (const member of getModelMembers(declaration, true)) {

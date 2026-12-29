@@ -3,20 +3,20 @@ import type { MemberType } from '@ez4/common/library';
 import type { WsRequest } from './types';
 
 import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } from '@ez4/reflection';
-
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
   hasHeritageType,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getObjectMembers,
   getModelMembers,
   getReferenceType
 } from '@ez4/common/library';
 
+import { getFullTypeName } from '../utils/name';
 import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getAuthIdentityMetadata } from '../auth/identity';
-import { getFullTypeName } from '../utils/name';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebBodyMetadata } from '../body';
 import { WsNamespaceType } from './types';
 
@@ -32,7 +32,7 @@ export const getWsRequestMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): WsRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getWsRequestMetadata(type.elements[0], parent, reflection, errorList);
   }
 
@@ -77,7 +77,11 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    if (isIncomingProperty(member.name)) {
+      continue;
+    }
+
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

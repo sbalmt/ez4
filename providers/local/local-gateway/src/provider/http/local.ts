@@ -1,24 +1,28 @@
 import type { EmulateServiceContext, EmulatorRequestEvent, ServeOptions, ServiceEmulator } from '@ez4/project/library';
 import type { HttpService } from '@ez4/gateway/library';
 import type { HttpProviderRequest } from '@ez4/server';
-import type { RouteData } from '../../utils/route';
+import type { Http } from '@ez4/gateway';
+import type { MatchingRoute } from '../../utils/route';
 
-import { HttpForbiddenError, HttpNotFoundError } from '@ez4/gateway';
 import { ProviderType, registerProvider as registerServerProvider, unregisterProvider as unregisterServerProvider } from '@ez4/server';
 import { getClientOperations, getCorsConfiguration } from '@ez4/gateway/library';
+import { HttpError, HttpForbiddenError, HttpNotFoundError } from '@ez4/gateway';
+import { assertRequiredPermissions, resolveTraceId } from '@ez4/gateway/utils';
 import { getServiceName } from '@ez4/project/library';
 
 import { HttpManifest } from '../../service/manifest/http';
-import { processHttpRequest } from '../../handlers/http/request';
-import { processHttpAuthorization } from '../../handlers/http/authorizer';
 import { getHttpErrorResponse } from '../../utils/http/response';
-import { getMatchingRoute } from '../../utils/route';
+import { buildRoutes, getMatchingRoute, RouteType } from '../../utils/route';
+import { processHttpAuthorization } from '../../handlers/http/authorizer';
+import { processMcpAuthorization } from '../../handlers/mcp/authorizer';
+import { processHttpRequest } from '../../handlers/http/request';
+import { processMcpRequest } from '../../handlers/mcp/request';
 
 export const registerHttpLocalService = (service: HttpService, options: ServeOptions, context: EmulateServiceContext): ServiceEmulator => {
   const { name: resourceName } = service;
 
   const httpCors = service.cors && getCorsConfiguration(service.routes, service.cors);
-  const httpRoutes = buildHttpRoutes(service);
+  const routes = buildRoutes(service);
 
   const identifier = getServiceName(resourceName, options);
 
@@ -29,19 +33,30 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
   };
 
   const handleRequest = async (request: EmulatorRequestEvent) => {
-    const methodRoutes = { ...httpRoutes.ANY, ...httpRoutes[request.method] };
-    const currentRoute = getMatchingRoute(methodRoutes, request);
+    const methodRoutes = { ...routes.ANY, ...routes[request.method] };
+
+    const traceId = resolveTraceId(request.headers?.['x-trace-id']);
+
+    const route = getMatchingRoute(methodRoutes, {
+      ...request,
+      headers: {
+        ...request.headers,
+        'x-trace-id': traceId
+      }
+    });
 
     try {
-      if (!currentRoute) {
+      if (!route) {
         throw new HttpNotFoundError();
       }
 
-      if (!currentRoute.authorizer) {
-        return await processHttpRequest(service, options, context, currentRoute);
+      if (!route.authorizer) {
+        assertRequiredPermissions(undefined, route.permissions);
+
+        return await processRoute(service, options, context, route);
       }
 
-      const authorization = await processHttpAuthorization(service, options, context, currentRoute);
+      const authorization = await processAuthorization(service, options, context, route);
 
       if (authorization && 'status' in authorization) {
         return authorization;
@@ -50,17 +65,19 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
       const identity = authorization?.identity;
 
       if (identity) {
-        return await processHttpRequest(service, options, context, currentRoute, identity);
+        assertRequiredPermissions(authorization.permissions, route.permissions);
+
+        return await processRoute(service, options, context, route, authorization.permissions, identity);
       }
 
-      return getHttpErrorResponse(new HttpForbiddenError());
+      return getHttpErrorResponse(new HttpForbiddenError(), undefined, traceId);
       //
     } catch (error) {
-      if (!(error instanceof Error)) {
-        throw error;
+      if (error instanceof HttpError) {
+        return getHttpErrorResponse(error, undefined, traceId);
       }
 
-      return getHttpErrorResponse(error);
+      throw error;
     }
   };
 
@@ -86,7 +103,9 @@ export const registerHttpLocalService = (service: HttpService, options: ServeOpt
       registerServerProvider(identifier, {
         type: ProviderType.Http,
         cors: httpCors,
-        requestHandler: async (request) => handleRequest(getRequestEvent(request))
+        requestHandler: (request) => {
+          return handleRequest(getRequestEvent(request));
+        }
       });
     },
     shutdownHandler: () => {
@@ -107,32 +126,25 @@ const getRequestEvent = (request: HttpProviderRequest): EmulatorRequestEvent => 
   };
 };
 
-const buildHttpRoutes = (service: HttpService) => {
-  const httpRoutes: Record<string, Record<string, RouteData>> = {
-    ANY: {}
-  };
-
-  const defaultPreferences = service.defaults?.preferences;
-
-  for (const route of service.routes) {
-    const [method, path] = route.path.split(' ', 2);
-
-    if (!httpRoutes[method]) {
-      httpRoutes[method] = {};
-    }
-
-    httpRoutes[method][path] = {
-      httpErrors: route.httpErrors,
-      preferences: route.preferences ?? defaultPreferences,
-      variables: route.variables,
-      authorizer: route.authorizer,
-      middlewares: route.middlewares,
-      listener: route.listener,
-      handler: route.handler,
-      timeout: route.timeout,
-      memory: route.memory
-    };
+const processAuthorization = (service: HttpService, options: ServeOptions, context: EmulateServiceContext, route: MatchingRoute) => {
+  if (route.type === RouteType.Mcp) {
+    return processMcpAuthorization(service, options, context, route);
   }
 
-  return httpRoutes;
+  return processHttpAuthorization(service, options, context, route);
+};
+
+const processRoute = (
+  service: HttpService,
+  options: ServeOptions,
+  context: EmulateServiceContext,
+  route: MatchingRoute,
+  permissions?: string[],
+  identity?: Http.Identity
+) => {
+  if (route.type === RouteType.Mcp) {
+    return processMcpRequest(service, options, context, route, permissions, identity);
+  }
+
+  return processHttpRequest(service, options, context, route, identity);
 };

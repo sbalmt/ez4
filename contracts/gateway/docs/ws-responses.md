@@ -58,7 +58,7 @@ body: string;
 
 ## Contract schema
 
-Responses are not validated or transformed in the same way requests are. Instead, EZ4 uses the rich schema system provided by the [@ez4/schema](../../../foundation/schema/) package to enrich OpenAPI documentation and strip any fields that do not match the declared response shape.
+Responses are not validated or transformed in the same way requests are. Instead, EZ4 uses the rich schema system provided by the [@ez4/schema](../../../foundation/schema/) package to reflect the response shape and strip fields that do not match the declared contract.
 
 Learn more about schemas:
 

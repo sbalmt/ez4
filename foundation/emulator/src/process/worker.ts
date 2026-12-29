@@ -7,17 +7,12 @@ import { WorkerSignal } from '../types/signal';
 import { dispatch } from '../process/dispatcher';
 import { getServiceVariables } from './variables';
 
-// __MODULE_PATH is defined by the package bundler.
-declare const __MODULE_URL: string;
-
-const WORKER_URL = new URL('./worker.mjs', import.meta.url);
-
 export const createWorker = (options: WorkerOptions): WorkerInstance => {
-  const { environment, invoker, handler, listener, middlewares, services = {}, references = {}, workspacePath = process.cwd() } = options;
+  const { workspacePath, environment, invoker, errors, handler, listener, middlewares, services = {}, references = {} } = options;
 
   const variables = getServiceVariables(handler.name, services);
 
-  const worker = new Worker(WORKER_URL, {
+  const worker = new Worker(new URL('./worker.mjs', import.meta.url), {
     resourceLimits: {
       maxOldGenerationSizeMb: environment.memory
     },
@@ -29,17 +24,23 @@ export const createWorker = (options: WorkerOptions): WorkerInstance => {
   });
 
   const initialize = async () => {
-    await dispatch(worker, {
-      signal: WorkerSignal.Start,
-      timeout: environment.timeout,
-      services,
-      references,
-      workspacePath,
-      listener,
-      middlewares,
-      handler,
-      invoker
-    });
+    await dispatch(
+      worker,
+      {
+        signal: WorkerSignal.Start,
+        workspacePath: workspacePath ?? process.cwd(),
+        timeout: environment.timeout,
+        services,
+        references,
+        listener,
+        middlewares,
+        handler,
+        invoker
+      },
+      {
+        errors
+      }
+    );
   };
 
   const terminate = async () => {
@@ -47,10 +48,16 @@ export const createWorker = (options: WorkerOptions): WorkerInstance => {
   };
 
   const invoke = (request: AnyObject) => {
-    return dispatch(worker, {
-      signal: WorkerSignal.Invoke,
-      request
-    });
+    return dispatch(
+      worker,
+      {
+        signal: WorkerSignal.Invoke,
+        request
+      },
+      {
+        errors
+      }
+    );
   };
 
   return {

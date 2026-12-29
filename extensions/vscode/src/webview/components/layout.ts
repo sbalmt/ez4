@@ -14,6 +14,7 @@ export const registerLayout = () => {
     actionType: getElementById('div', 'actionType'),
     actionPath: getElementById('div', 'actionPath'),
     runAction: getElementById('button', 'runAction'),
+    cancelAction: getElementById('button', 'cancelAction'),
     badges: {
       responseStatus: getElementById('span', 'response-status'),
       responseTime: getElementById('span', 'response-time')

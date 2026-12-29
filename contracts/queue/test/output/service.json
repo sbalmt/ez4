@@ -1,34 +1,32 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestQueue1": {
     "type": "@ez4/queue",
     "name": "TestQueue1",
-    "file": "test/input/output-service.ts",
     "context": {},
+    "labels": {
+      "description": "Test queue service."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {},
     "services": {
       "testQueue": {
         "reference": "TestQueue2"
       }
     },
-    "description": "Test queue service.",
-    "subscriptions": [],
-    "fifoMode": {
-      "uniqueId": "id",
-      "groupId": "user"
-    },
     "schema": {
       "type": "object",
-      "identity": 1,
       "properties": {
         "id": {
           "type": "string"
@@ -39,28 +37,31 @@
         "user": {
           "type": "string"
         }
-      }
+      },
+      "identity": 1
+    },
+    "subscriptions": [],
+    "fifoMode": {
+      "uniqueId": "id",
+      "groupId": "user"
     }
   },
   "TestQueue2": {
     "type": "@ez4/queue",
     "name": "TestQueue2",
-    "file": "test/input/output-service.ts",
     "context": {},
+    "labels": {
+      "description": "Description of the second test queue."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {},
     "services": {
       "testQueue": {
         "reference": "TestQueue3"
       }
     },
-    "description": "Description of the second test queue.",
-    "subscriptions": [],
-    "fairMode": {
-      "groupId": "tenant"
-    },
     "schema": {
       "type": "object",
-      "identity": 1,
       "properties": {
         "id": {
           "type": "string"
@@ -71,28 +72,29 @@
         "user": {
           "type": "string"
         }
-      }
+      },
+      "identity": 1
+    },
+    "subscriptions": [],
+    "fairMode": {
+      "groupId": "tenant"
     }
   },
   "TestQueue3": {
     "type": "@ez4/queue",
     "name": "TestQueue3",
-    "file": "test/input/output-service.ts",
     "context": {},
+    "labels": {
+      "description": "Third test queue description."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
     },
     "services": {},
-    "description": "Third test queue description.",
-    "subscriptions": [],
-    "timeout": 5,
-    "retention": 60,
-    "polling": 10,
-    "delay": 15,
     "schema": {
       "type": "object",
-      "identity": 1,
       "properties": {
         "id": {
           "type": "string"
@@ -103,7 +105,13 @@
         "user": {
           "type": "string"
         }
-      }
-    }
+      },
+      "identity": 1
+    },
+    "subscriptions": [],
+    "timeout": 5,
+    "retention": 60,
+    "polling": 10,
+    "delay": 15
   }
 }

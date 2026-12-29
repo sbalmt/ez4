@@ -2,8 +2,9 @@
   "TestCdn": {
     "type": "@ez4/cdn",
     "name": "TestCdn",
-    "file": "test/input/output-rewrite.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-rewrite.ts",
     "defaultOrigin": {
       "domain": "example.com",
       "type": "regular",
@@ -11,18 +12,18 @@
         {
           "status": 301,
           "from": "/old/*",
-          "pattern": "^/old/(.+)$",
-          "to": "/new/*"
+          "to": "/new/*",
+          "pattern": "^/old/(.+)$"
         },
         {
           "from": "/legacy/*",
-          "pattern": "^/legacy/(.+)$",
-          "to": "/internal/*"
+          "to": "/internal/*",
+          "pattern": "^/legacy/(.+)$"
         },
         {
           "from": "/exact",
-          "pattern": "^/exact$",
-          "to": "/exact-target"
+          "to": "/exact-target",
+          "pattern": "^/exact$"
         }
       ]
     },
@@ -35,35 +36,35 @@
           {
             "status": 301,
             "from": "/app/old/*",
-            "pattern": "^/app/old/(.+)$",
-            "to": "/new/*"
+            "to": "/new/*",
+            "pattern": "^/app/old/(.+)$"
           },
           {
             "from": "/app/internal/*",
-            "pattern": "^/app/internal/(.+)$",
-            "to": "/modern/*"
+            "to": "/modern/*",
+            "pattern": "^/app/internal/(.+)$"
           },
           {
             "from": "/app/redirect/*",
-            "pattern": "^/app/redirect/(.+)$",
             "to": "https://docs.example.com/*",
-            "status": 301
+            "status": 301,
+            "pattern": "^/app/redirect/(.+)$"
           },
           {
             "from": "/app/temporary/*",
-            "pattern": "^/app/temporary/(.+)$",
             "to": "/temp/*",
-            "status": 302
+            "status": 302,
+            "pattern": "^/app/temporary/(.+)$"
           },
           {
             "from": "/app/!*.css",
-            "pattern": "^/app/(?!(.+)\\.css$)(.+)$",
-            "to": "/index.html"
+            "to": "/index.html",
+            "pattern": "^/app/(?!(.+)\\.css$)(.+)$"
           },
           {
             "from": "/app/!*.{css|ttf|png|jpg}",
-            "pattern": "^/app/(?!(.+)\\.(?:css|ttf|png|jpg)$)(.+)$",
-            "to": "/index.html?file=$1"
+            "to": "/index.html?file=$1",
+            "pattern": "^/app/(?!(.+)\\.(?:css|ttf|png|jpg)$)(.+)$"
           }
         ]
       }

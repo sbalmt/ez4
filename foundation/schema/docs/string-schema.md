@@ -71,7 +71,7 @@ type AwesomeType = {
   // Max 1 character long
   foo: String.Max<1>;
 
-  // Min 5 characters long
+  // Max 5 characters long
   bar: String.Max<5>;
 };
 ```
@@ -184,6 +184,20 @@ type AwesomeType = {
 }
 ```
 
+## Duration string
+
+Use `String.Duration` to declare a duration string.
+
+```ts
+import type { String } from '@ez4/schema';
+
+type AwesomeType = {
+  foo: String.Duration;
+};
+```
+
+> `String.Duration` currently behaves as a plain string and does not apply duration-format validation.
+
 ## Identity string
 
 #### Schema definition
@@ -229,6 +243,57 @@ type AwesomeType = {
   "foo": "abc"
 }
 ```
+
+## Trimmed string
+
+EZ4 removes leading and trailing whitespace before validating and transforming these string types:
+
+- `String.Trim`
+- `String.Min`, `String.Max`, and `String.Size`
+- `String.UUID` and `String.Email`
+- `String.Time`, `String.Date`, and `String.DateTime`
+- `String.Base64`
+
+```ts
+import type { String } from '@ez4/schema';
+
+type AwesomeType = {
+  name: String.Trim;
+  email: String.Email;
+};
+```
+
+For this contract, `"  Ada  "` becomes `"Ada"`, and `" ada@example.com "` becomes `"ada@example.com"`.
+
+`string`, `String.Any`, `String.Default`, and `String.Regex` preserve leading and trailing whitespace. `String.Upper` and `String.Lower` transform case but do not trim.
+
+## Uppercase string
+
+Use `String.Upper` to normalize a string to uppercase during transformation.
+
+```ts
+import type { String } from '@ez4/schema';
+
+type AwesomeType = {
+  foo: String.Upper;
+};
+```
+
+For this contract, `"hello"` becomes `"HELLO"`. `String.Upper` does not trim whitespace.
+
+## Lowercase string
+
+Use `String.Lower` to normalize a string to lowercase during transformation.
+
+```ts
+import type { String } from '@ez4/schema';
+
+type AwesomeType = {
+  foo: String.Lower;
+};
+```
+
+For this contract, `"WORLD"` becomes `"world"`. `String.Lower` does not trim whitespace.
 
 ## License
 

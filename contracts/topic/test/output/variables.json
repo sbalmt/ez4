@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestTopic": {
     "type": "@ez4/topic",
     "name": "TestTopic",
     "file": "test/input/output-variables.ts",
     "context": {},
+    "labels": {},
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -38,6 +41,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-variables.ts",
+          "labels": {},
           "position": [
             26,
             1

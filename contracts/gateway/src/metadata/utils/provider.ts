@@ -2,6 +2,7 @@ import type { LinkedServices } from '@ez4/project/library';
 import type { ReflectionTypes } from '@ez4/reflection';
 import type { AuthHandler } from '../auth/types';
 import type { HttpHandler } from '../http/types';
+import type { McpHandler } from '../mcp/types';
 
 import { deepEqual } from '@ez4/utils';
 
@@ -9,7 +10,7 @@ import { ServiceCollisionError } from '../../errors/service';
 import { attachValidatorLinkedServices } from './validator';
 
 export const attachProviderLinkedServices = (
-  handler: HttpHandler | AuthHandler,
+  handler: HttpHandler | AuthHandler | McpHandler,
   services: LinkedServices,
   reflection: ReflectionTypes,
   errorList: Error[],

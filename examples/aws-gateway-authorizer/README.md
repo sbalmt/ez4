@@ -2,6 +2,8 @@
 
 This example showcases how to set and use API Gateway authorizers.
 
+Both private routes require the `routes:private` permission, which is granted by the header and query authorizers after successful authentication.
+
 ## Getting started
 
 Create a `local.env` following the contents of `example.env` file in the example's root directory, and fill it with the AWS credentials.

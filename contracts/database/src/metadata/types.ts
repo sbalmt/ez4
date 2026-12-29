@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { ObjectSchema } from '@ez4/schema';
@@ -24,7 +24,7 @@ export type DatabaseService = Omit<ServiceMetadata, 'variables' | 'services'> &
   Required<Pick<ServiceMetadata, 'variables' | 'services'>> & {
     type: typeof ServiceType;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     scalability?: DatabaseScalability;
     engine: DatabaseEngine;
     tables: DatabaseTable[];
@@ -98,10 +98,9 @@ export const isDatabaseService = (service: ServiceMetadata): service is Database
   return service.type === ServiceType;
 };
 
-export const createDatabaseService = (name: string, file?: string, description?: string) => {
+export const createDatabaseService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<DatabaseService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<DatabaseService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

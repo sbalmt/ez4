@@ -3,8 +3,11 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderMessage } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { RequestType } from '../../worker/invoker';
-import { invokeGatewayModule } from '../module';
+import { HttpError } from '@ez4/gateway';
+
+import { reconstructGatewayError } from '../../utils/errors';
+import { getWsErrorResponse } from '../../utils/ws/response';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processWsMessage = async (
   service: WsService,
@@ -19,31 +22,42 @@ export const processWsMessage = async (
   const targetMiddlewares = [...(defaults?.middlewares ?? []), ...(route.middlewares ?? [])];
   const targetPreferences = route.preferences ?? defaults?.preferences;
 
-  return invokeGatewayModule<string | undefined>(
-    options,
-    context,
-    {
-      handler,
-      middlewares: targetMiddlewares,
-      listener: route.listener ?? defaults?.listener,
-      timeout: route.timeout ?? defaults?.timeout,
-      memory: route.memory ?? defaults?.memory,
-      services,
-      variables: {
-        ...service.variables,
-        ...route.variables
+  try {
+    return await invokeGatewayModule<string | undefined>(
+      options,
+      context,
+      {
+        handler,
+        middlewares: targetMiddlewares,
+        listener: route.listener ?? defaults?.listener,
+        timeout: route.timeout ?? defaults?.timeout,
+        memory: route.memory ?? defaults?.memory,
+        errors: reconstructGatewayError,
+        services,
+        variables: {
+          ...service.variables,
+          ...route.variables
+        },
+        invoker: {
+          name: 'makeWsMessageInvoker',
+          options: {
+            preferences: targetPreferences,
+            response: handler.response,
+            request: handler.request
+          }
+        }
       },
-      invoker: {
-        type: RequestType.WsMessage,
-        preferences: targetPreferences,
-        response: handler.response,
-        request: handler.request
+      {
+        connectionId: message.client.id,
+        body: message.body.toString(),
+        identity
       }
-    },
-    {
-      connectionId: message.client.id,
-      body: message.body.toString(),
-      identity
+    );
+  } catch (error) {
+    if (error instanceof HttpError) {
+      return getWsErrorResponse(error);
     }
-  );
+
+    throw error;
+  }
 };

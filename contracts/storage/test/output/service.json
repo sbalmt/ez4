@@ -2,19 +2,23 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestStorage": {
     "type": "@ez4/bucket",
     "name": "TestStorage",
-    "file": "test/input/output-service.ts",
-    "description": "Test storage service.",
     "context": {},
+    "labels": {
+      "description": "Test storage service."
+    },
+    "file": "test/input/output-service.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"

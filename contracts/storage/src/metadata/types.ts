@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { Service } from '@ez4/common';
@@ -53,10 +53,9 @@ export const isBucketService = (service: ServiceMetadata): service is BucketServ
   return service.type === ServiceType;
 };
 
-export const createBucketService = (name: string, file?: string, description?: string) => {
+export const createBucketService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<BucketService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<BucketService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

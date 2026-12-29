@@ -18,12 +18,22 @@ const service: TopicService = {
   type: ServiceType,
   name: 'ReceivingTopic',
   context: {},
+  labels: {},
   variables: {},
   services: {},
-  subscriptions: [{ type: TopicSubscriptionType.Queue, service: 'Queue' }],
+  subscriptions: [
+    {
+      type: TopicSubscriptionType.Queue,
+      service: 'Queue'
+    }
+  ],
   schema: {
     type: SchemaType.Object,
-    properties: { value: { type: SchemaType.String } }
+    properties: {
+      value: {
+        type: SchemaType.String
+      }
+    }
   }
 };
 
@@ -172,7 +182,12 @@ describe('topic HTTP requests', () => {
         subscriptions: [
           {
             type: TopicSubscriptionType.Lambda,
-            handler: { file: 'unused.ts', name: 'unused', position: [1, 1] }
+            handler: {
+              file: 'unused.ts',
+              name: 'unused',
+              position: [1, 1],
+              labels: {}
+            }
           }
         ]
       },

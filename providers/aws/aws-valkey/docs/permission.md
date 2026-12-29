@@ -1,5 +1,7 @@
 # EZ4: AWS Valkey: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -21,11 +23,7 @@ Ensure the user performing deployments has the permissions below:
     {
       "Sid": "CacheVpcEndpointRole",
       "Effect": "Allow",
-      "Action": [
-        "ec2:CreateVpcEndpoint",
-        "ec2:DescribeVpcEndpoints",
-        "ec2:CreateTags"
-      ],
+      "Action": ["ec2:CreateVpcEndpoint", "ec2:DescribeVpcEndpoints", "ec2:CreateTags"],
       "Resource": ["*"]
     },
     {

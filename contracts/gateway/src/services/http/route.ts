@@ -25,10 +25,13 @@ export interface HttpRoute<T extends HttpRequest, U extends AuthRequest> extends
    * HTTP verb and path for the route.
    *
    * - Path parameters must be wrapped in `{}`.
+   * - A terminal `{*}` catches one or more remaining path segments.
+   * - The catch-all pattern must appear only once and at the end of the path.
    *
    * @example
    * ```ts
    * path: 'GET /root/{parameter}/path'
+   * path: 'GET /root/{*}'
    * ```
    */
   readonly path: HttpPath;
@@ -59,6 +62,11 @@ export interface HttpRoute<T extends HttpRequest, U extends AuthRequest> extends
    * Optional life‑cycle listener for the route.
    */
   readonly listener?: HttpListener<T>;
+
+  /**
+   * Permissions required before this route can be invoked.
+   */
+  readonly permissions?: string[];
 
   /**
    * Maps known exceptions to HTTP status codes.

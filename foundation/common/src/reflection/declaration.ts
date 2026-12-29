@@ -1,24 +1,32 @@
-import type { EnumMember, EveryMemberType, TypeCallback, TypeClass, TypeEnum, TypeFunction, TypeInterface } from '@ez4/reflection';
+import type {
+  EnumMember,
+  EveryMemberType,
+  TypeCallback,
+  TypeClass,
+  TypeEnum,
+  TypeFunction,
+  TypeInterface,
+  TypeObject
+} from '@ez4/reflection';
 
 import { relative, resolve } from 'node:path';
 
-type DeclarationTypes = TypeEnum | TypeClass | TypeInterface | TypeFunction | TypeCallback;
+type DeclarationTypes = TypeEnum | TypeClass | TypeInterface | TypeFunction | TypeCallback | TypeObject;
 
 type TaggableDeclarationTypes = DeclarationTypes | EveryMemberType | EnumMember;
 
-export const getDeclarationDescription = (type: TaggableDeclarationTypes) => {
-  return getDeclarationTags(type, 'description');
-};
+export type DeclarationLabels = Record<string, string>;
 
-export const getDeclarationSummary = (type: TaggableDeclarationTypes) => {
-  return getDeclarationTags(type, 'summary');
-};
+export const getDeclarationLabels = (type: TaggableDeclarationTypes): DeclarationLabels => {
+  const labels: DeclarationLabels = {};
 
-const getDeclarationTags = (type: TaggableDeclarationTypes, tagName: string) => {
-  return type.tags
-    ?.filter(({ name }) => name === tagName)
-    ?.map(({ text }) => text)
-    ?.join('\n');
+  for (const { name, text } of type.tags ?? []) {
+    if (text) {
+      labels[name] = labels[name] ? `${labels[name]}\n${text}` : text;
+    }
+  }
+
+  return labels;
 };
 
 export const isExternalDeclaration = (type: DeclarationTypes, workspacePath?: string) => {

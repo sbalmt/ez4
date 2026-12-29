@@ -7,16 +7,17 @@ import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } fr
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getObjectMembers,
   getModelMembers,
   getReferenceType,
   hasHeritageType
 } from '@ez4/common/library';
 
+import { getFullTypeName } from '../utils/name';
 import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getAuthIdentityMetadata } from '../auth/identity';
-import { getFullTypeName } from '../utils/name';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebParametersMetadata } from '../parameters';
 import { getWebHeadersMetadata } from '../headers';
 import { getWebQueryMetadata } from '../query';
@@ -35,7 +36,7 @@ export const getHttpRequestMetadata = (
   reflection: ReflectionTypes,
   errorList: Error[]
 ): HttpRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
+  if (isTypeIntersection(type)) {
     return getHttpRequestMetadata(type.elements[0], parent, reflection, errorList);
   }
 
@@ -76,11 +77,11 @@ const getTypeFromMembers = (
   const request: HttpRequest = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member) || isIncomingProperty(member.name) || member.inherited) {
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

@@ -7,11 +7,12 @@ import { equal } from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { startServer } from '@ez4/server';
+import { SchemaType } from '@ez4/schema';
 
 import { registerHttpLocalService } from '../src/provider/http/local';
 
 const handler = (name: string, extra?: AnyObject) => ({
-  file: 'test/files/handlers.ts',
+  file: 'test/files/http-handlers.ts',
   position: [1, 1],
   name,
   ...extra
@@ -61,10 +62,10 @@ const service = {
         },
         request: {
           headers: {
-            type: 'object',
+            type: SchemaType.Object,
             properties: {
               'x-tenant': {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           }
@@ -73,10 +74,10 @@ const service = {
       authorizer: handler('authorizer', {
         request: {
           headers: {
-            type: 'object',
+            type: SchemaType.Object,
             properties: {
               authorization: {
-                type: 'string'
+                type: SchemaType.String
               }
             }
           }
@@ -90,6 +91,15 @@ const service = {
           status: 204
         }
       })
+    },
+    {
+      path: 'GET /disabled',
+      disabled: true,
+      handler: handler('request', {
+        response: {
+          status: 200
+        }
+      })
     }
   ]
 } as unknown as HttpService;
@@ -97,7 +107,7 @@ const service = {
 const emulator = registerHttpLocalService(service, serveOptions, context);
 const BASE_URL = `http://127.0.0.1:3748/${emulator.identifier}`;
 
-describe('local gateway CORS provider', () => {
+describe('local gateway cors provider', () => {
   let server: ServerInstance;
 
   before(async () => {
@@ -157,7 +167,7 @@ describe('local gateway CORS provider', () => {
     equal(response.headers.get('Access-Control-Allow-Credentials'), 'true');
   });
 
-  it('assert :: omits CORS headers on actual responses for a disallowed origin', async () => {
+  it('assert :: omits cors headers on actual responses for a disallowed origin', async () => {
     const response = await fetch(BASE_URL + '/public', {
       headers: {
         Origin: 'https://other.example'
@@ -168,7 +178,7 @@ describe('local gateway CORS provider', () => {
     equal(response.headers.get('Access-Control-Allow-Origin'), null);
   });
 
-  it('assert :: does not enable CORS when the service has no configuration', async () => {
+  it('assert :: does not enable cors when the service has no configuration', async () => {
     const plain = registerHttpLocalService(
       {
         ...service,
@@ -195,5 +205,11 @@ describe('local gateway CORS provider', () => {
     } finally {
       await plain.shutdownHandler!();
     }
+  });
+
+  it('assert :: does not register disabled http routes', async () => {
+    const response = await fetch(BASE_URL + '/disabled');
+
+    equal(response.status, 404);
   });
 });

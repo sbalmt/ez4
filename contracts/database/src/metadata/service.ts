@@ -11,7 +11,7 @@ import {
   isClassDeclaration,
   getLinkedVariablesObject,
   getLinkedServicesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   hasHeritageType
 } from '@ez4/common/library';
@@ -43,7 +43,7 @@ export const getDatabaseServicesMetadata = (reflection: ReflectionTypes, workspa
 
     const { file: fileName } = declaration;
 
-    const service = createDatabaseService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createDatabaseService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['engine', 'tables']);
 
     for (const member of getModelMembers(declaration, true)) {

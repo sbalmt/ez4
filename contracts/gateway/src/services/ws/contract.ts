@@ -51,9 +51,9 @@ export namespace Ws {
   export type Middleware<T extends Request | Event, U extends Response | void> = WsMiddleware<T, U>;
   export type Listener<T extends Request | Event> = WsListener<T>;
 
-  export type Connect<T extends Event = Event, U extends AuthRequest = AuthRequest> = WsConnect<T, U>;
-  export type Disconnect<T extends Event = Event> = WsDisconnect<T>;
-  export type Message<T extends Request = Request> = WsMessage<T>;
+  export type Connect<T extends Event = any, U extends AuthRequest = any> = WsConnect<T, U>;
+  export type Disconnect<T extends Event = any> = WsDisconnect<T>;
+  export type Message<T extends Request = any> = WsMessage<T>;
 
   export type Defaults<T extends Request | Event = any> = WsDefaults<T>;
 

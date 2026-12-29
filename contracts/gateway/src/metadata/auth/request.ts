@@ -3,19 +3,20 @@ import type { MemberType } from '@ez4/common/library';
 import type { AuthRequest } from '../auth/types';
 
 import { isModelProperty, isTypeIntersection, isTypeObject, isTypeReference } from '@ez4/reflection';
-
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
   hasHeritageType,
-  getDeclarationDescription,
+  getDeclarationLabels,
+  getIntersectionMembers,
   getObjectMembers,
   getModelMembers,
   getReferenceType
 } from '@ez4/common/library';
 
-import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
 import { getFullTypeName } from '../utils/name';
+import { IncorrectRequestTypeError, InvalidRequestTypeError } from '../../errors/request';
+import { isIncomingProperty } from '../utils/incoming';
 import { getWebParametersMetadata } from '../parameters';
 import { getWebHeadersMetadata } from '../headers';
 import { getWebQueryMetadata } from '../query';
@@ -33,8 +34,10 @@ export const getAuthRequestMetadata = (
   errorList: Error[],
   namespace: string
 ): AuthRequest | undefined => {
-  if (isTypeIntersection(type) && type.elements.length > 0) {
-    return getAuthRequestMetadata(type.elements[0], parent, reflection, errorList, namespace);
+  if (isTypeIntersection(type)) {
+    const members = getIntersectionMembers(type, reflection);
+
+    return getTypeFromMembers(type, parent, members, reflection, errorList, namespace);
   }
 
   if (!isTypeReference(type)) {
@@ -75,11 +78,11 @@ const getTypeFromMembers = (
   const request: AuthRequest = {};
 
   for (const member of members) {
-    if (!isModelProperty(member) || member.inherited) {
+    if (!isModelProperty(member) || isIncomingProperty(member.name) || member.inherited) {
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

@@ -12,11 +12,13 @@ export type AllRoutes = [
   }>,
   Http.UseRoute<{
     path: 'GET /private-header-route';
+    permissions: ['routes:private'];
     authorizer: typeof headerAuthorizer;
     handler: typeof privateHandler;
   }>,
   Http.UseRoute<{
     path: 'GET /private-query-route';
+    permissions: ['routes:private'];
     authorizer: typeof queryAuthorizer;
     handler: typeof privateHandler;
   }>

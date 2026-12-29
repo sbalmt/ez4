@@ -28,6 +28,7 @@ const service: HttpService = {
   type: HttpServiceType,
   name: 'FirstGateway',
   context: {},
+  labels: {},
   variables: {},
   services: {},
   routes: []

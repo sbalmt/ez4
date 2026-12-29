@@ -7,7 +7,7 @@ import {
   InvalidServicePropertyError,
   isExternalDeclaration,
   isClassDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyString,
   getReferenceName,
@@ -42,7 +42,7 @@ export const getHttpImportsMetadata = (reflection: ReflectionTypes, workspacePat
 
     const { file: fileName } = declaration;
 
-    const service = createHttpImport(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createHttpImport(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['project', 'reference', 'routes']);
 
     for (const member of getModelMembers(declaration, true)) {

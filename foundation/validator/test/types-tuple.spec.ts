@@ -49,6 +49,24 @@ describe('tuple type validation', () => {
     equal((await validate(undefined, schema)).length, 0);
   });
 
+  it('assert :: tuple (cardinality)', async () => {
+    const schema: AnySchema = {
+      type: SchemaType.Tuple,
+      elements: [
+        {
+          type: SchemaType.Number
+        },
+        {
+          type: SchemaType.String
+        }
+      ]
+    };
+
+    equal((await validate([123], schema)).length, 1);
+    equal((await validate([123, undefined], schema)).length, 1);
+    equal((await validate([123, 'abc', true], schema)).length, 0);
+  });
+
   it('assert :: tuple errors', async () => {
     const schema: AnySchema = {
       type: SchemaType.Tuple,

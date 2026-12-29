@@ -1,26 +1,29 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestService1": {
     "type": "@ez4/ws",
     "name": "TestService1",
-    "file": "test/ws/input/output-service.ts",
-    "displayName": "Test Service 1",
-    "description": "Test websocket service.",
     "context": {},
+    "labels": {
+      "description": "Test websocket service."
+    },
+    "file": "test/ws/input/output-service.ts",
     "variables": {},
     "services": {},
+    "displayName": "Test Service 1",
     "schema": {
       "type": "object",
-      "identity": 1,
       "properties": {
         "foo": {
           "type": "string"
@@ -28,12 +31,14 @@
         "bar": {
           "type": "number"
         }
-      }
+      },
+      "identity": 1
     },
     "connect": {
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-service.ts",
+        "labels": {},
         "position": [
           66,
           1
@@ -44,6 +49,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-service.ts",
+        "labels": {},
         "position": [
           68,
           1
@@ -54,6 +60,7 @@
       "handler": {
         "name": "messageHandler1",
         "file": "test/ws/input/output-service.ts",
+        "labels": {},
         "position": [
           70,
           1
@@ -64,14 +71,14 @@
   "TestService2": {
     "type": "@ez4/ws",
     "name": "TestService2",
-    "file": "test/ws/input/output-service.ts",
-    "stageName": "websocket",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-service.ts",
     "variables": {},
     "services": {},
+    "stageName": "websocket",
     "schema": {
       "type": "object",
-      "identity": 1,
       "properties": {
         "foo": {
           "type": "string"
@@ -79,51 +86,48 @@
         "bar": {
           "type": "number"
         }
-      }
+      },
+      "identity": 1
     },
     "connect": {
-      "architecture": "arm",
-      "logLevel": "information",
-      "logRetention": 15,
-      "memory": 128,
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-service.ts",
+        "labels": {},
         "position": [
           66,
           1
         ]
-      }
+      },
+      "architecture": "arm",
+      "logLevel": "information",
+      "logRetention": 15,
+      "memory": 128
     },
     "disconnect": {
-      "runtime": "node24",
-      "preferences": {
-        "namingStyle": "snake"
+      "handler": {
+        "name": "disconnectHandler",
+        "file": "test/ws/input/output-service.ts",
+        "labels": {},
+        "position": [
+          68,
+          1
+        ]
       },
       "files": [
         "path/to/file-a.txt",
         "path/to/file-b.json"
       ],
-      "handler": {
-        "name": "disconnectHandler",
-        "file": "test/ws/input/output-service.ts",
-        "position": [
-          68,
-          1
-        ]
+      "runtime": "node24",
+      "preferences": {
+        "namingStyle": "snake"
       }
     },
     "message": {
-      "architecture": "arm",
-      "runtime": "node24",
-      "timeout": 90,
-      "debug": false,
-      "preferences": {
-        "namingStyle": "camel"
-      },
       "handler": {
         "name": "messageHandler2",
         "file": "test/ws/input/output-service.ts",
+        "labels": {},
         "position": [
           81,
           1
@@ -131,15 +135,22 @@
         "response": {
           "body": {
             "type": "object",
-            "description": "WS Message response.",
-            "identity": 1,
             "properties": {
               "status": {
                 "type": "boolean"
               }
-            }
+            },
+            "identity": 1,
+            "description": "WS Message response."
           }
         }
+      },
+      "architecture": "arm",
+      "runtime": "node24",
+      "timeout": 90,
+      "debug": false,
+      "preferences": {
+        "namingStyle": "camel"
       }
     }
   }

@@ -1,63 +1,69 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
-  },
-  "TestDeadLetterQueue": {
-    "type": "@ez4/queue",
-    "name": "TestDeadLetterQueue",
-    "file": "test/input/output-deadletter.ts",
     "context": {},
-    "variables": {},
-    "services": {},
-    "subscriptions": [],
-    "schema": {
-      "type": "object",
-      "properties": {},
-      "identity": 1
-    }
+    "labels": {}
   },
   "TestQueue": {
     "type": "@ez4/queue",
     "name": "TestQueue",
-    "file": "test/input/output-deadletter.ts",
     "context": {},
+    "labels": {
+      "description": "Queue to test dead-letter configuration."
+    },
+    "file": "test/input/output-deadletter.ts",
     "variables": {},
     "services": {},
-    "description": "Queue to test dead-letter configuration.",
-    "subscriptions": [],
     "schema": {
       "type": "object",
       "properties": {},
       "identity": 1
     },
+    "subscriptions": [],
     "deadLetter": {
       "retention": 60,
       "maxAttempts": 5
     }
   },
-  "TestCustomQueue": {
+  "TestDeadLetterQueue": {
     "type": "@ez4/queue",
-    "name": "TestCustomQueue",
-    "file": "test/input/output-deadletter.ts",
+    "name": "TestDeadLetterQueue",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-deadletter.ts",
     "variables": {},
     "services": {},
-    "subscriptions": [],
     "schema": {
       "type": "object",
       "properties": {},
       "identity": 1
     },
+    "subscriptions": []
+  },
+  "TestCustomQueue": {
+    "type": "@ez4/queue",
+    "name": "TestCustomQueue",
+    "context": {},
+    "labels": {},
+    "file": "test/input/output-deadletter.ts",
+    "variables": {},
+    "services": {},
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "identity": 1
+    },
+    "subscriptions": [],
     "deadLetter": {
-      "maxAttempts": 5,
-      "service": "TestDeadLetterQueue"
+      "service": "TestDeadLetterQueue",
+      "maxAttempts": 5
     }
   }
 }

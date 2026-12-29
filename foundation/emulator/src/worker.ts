@@ -59,6 +59,7 @@ hostWorker.on('message', async (message: string) => {
         timeout = signal.timeout * 1000;
 
         notifyData(hostWorker, undefined);
+
         break;
       }
 
@@ -70,6 +71,7 @@ hostWorker.on('message', async (message: string) => {
         const context = getLazyContext(services, references);
 
         await invokeHandler(hostWorker, handler, middlewares, listener, invoker, context, signal.request, timeout);
+
         break;
       }
 
@@ -77,6 +79,7 @@ hostWorker.on('message', async (message: string) => {
         if (signal.id) {
           resolveReply(signal.id, signal.response);
         }
+
         break;
       }
 
@@ -84,11 +87,13 @@ hostWorker.on('message', async (message: string) => {
         if (signal.id) {
           rejectReply(signal.id, signal.error);
         }
+
         break;
       }
 
-      default:
+      default: {
         throw new UnexpectedSignalError(signal.signal);
+      }
     }
   } catch (error) {
     notifyError(hostWorker, error);

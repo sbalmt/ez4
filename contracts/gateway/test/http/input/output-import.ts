@@ -1,5 +1,6 @@
-import type { NamingStyle } from '@ez4/schema';
+import type { Environment, Service } from '@ez4/common';
 import type { AuthorizationType, Http } from '@ez4/gateway';
+import type { NamingStyle } from '@ez4/schema';
 
 export declare class TestService extends Http.Service {
   name: 'Remote API';
@@ -10,6 +11,15 @@ export declare class TestService extends Http.Service {
       path: 'ANY /test-route';
       listener: typeof testListener;
       handler: typeof testHandler;
+    }>,
+    Http.UseMcpRoute<{
+      name: 'mcp';
+      path: 'POST /mcp';
+      tools: [
+        Http.UseMcpTool<{
+          handler: typeof testTool;
+        }>
+      ];
     }>
   ];
 
@@ -18,6 +28,10 @@ export declare class TestService extends Http.Service {
       namingStyle: NamingStyle.Preserve;
     };
   }>;
+
+  services: {
+    selfClient: Environment.Service<TestService>;
+  };
 }
 
 function testListener(): void {}
@@ -25,6 +39,30 @@ function testListener(): void {}
 function testHandler(): Http.SuccessEmptyResponse {
   return {
     status: 204
+  };
+}
+
+declare class ToolRequest implements Http.McpRequest {
+  arguments: {
+    value: string;
+  };
+}
+
+declare class ToolResponse implements Http.McpResponse {
+  content: [
+    {
+      text: string;
+    }
+  ];
+}
+
+function testTool({ arguments: { value } }: ToolRequest, _context: Service.Context<TestService>): ToolResponse {
+  return {
+    content: [
+      {
+        text: value
+      }
+    ]
   };
 }
 

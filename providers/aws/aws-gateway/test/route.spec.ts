@@ -23,6 +23,7 @@ import { createRole } from '@ez4/aws-identity';
 import { deploy } from '@ez4/aws-common';
 import { deepClone } from '@ez4/utils';
 
+import { formatRoutePath } from '../src/utils/route';
 import { getRoleDocument } from './common/role';
 
 const assertDeploy = async <E extends EntryState>(resourceId: string, newState: EntryStates<E>, oldState: EntryStates<E> | undefined) => {
@@ -55,6 +56,11 @@ describe('gateway route', { timeout: 60000 }, () => {
 
   registerTriggers();
 
+  it('assert :: formats catch-all paths for API Gateway', () => {
+    equal(formatRoutePath('GET /files/{*}'), 'GET /files/{proxy+}');
+    equal(formatRoutePath('GET /files/{id}'), 'GET /files/{id}');
+  });
+
   it('assert :: deploy', async () => {
     const localState: EntryStates = {};
 
@@ -85,11 +91,13 @@ describe('gateway route', { timeout: 60000 }, () => {
       variables: [],
       memory: 128,
       timeout: 5,
-      handler: {
-        sourceFile: join(baseDir, 'lambda.js'),
-        functionName: 'main',
-        dependencies: []
-      }
+      handlers: [
+        {
+          sourceFile: join(baseDir, 'lambda.js'),
+          functionName: 'main',
+          dependencies: []
+        }
+      ]
     });
 
     const integrationResource = createIntegration(localState, gatewayResource, integrationLambdaResource, {

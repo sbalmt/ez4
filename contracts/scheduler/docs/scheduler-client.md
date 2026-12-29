@@ -46,9 +46,11 @@ export async function anotherHandler(_request: any, { myScheduler }: Service.Con
 
 ```ts
 export async function anotherHandler(_request: any, { myScheduler }: Service.Context<MyService>) {
-  await myScheduler.deleteEvent('scheduler-id');
+  const deleted = await myScheduler.deleteEvent('scheduler-id');
 }
 ```
+
+> Returns whether an event was deleted.
 
 #### Create or replace a scheduled event
 

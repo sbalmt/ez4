@@ -6,7 +6,7 @@ import type { HttpResponse } from './types';
 import {
   InvalidServicePropertyError,
   isModelDeclaration,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getObjectMembers,
   getPropertyNumber,
@@ -76,7 +76,7 @@ const getTypeFromMembers = (
       continue;
     }
 
-    const description = getDeclarationDescription(member);
+    const { description } = getDeclarationLabels(member);
 
     switch (member.name) {
       default: {

@@ -2,7 +2,8 @@ import type { ArraySchema, ObjectSchema, ScalarSchema, UnionSchema, NamingStyle 
 import type { HttpClientRequest, HttpClientResponse } from '../services/http/client';
 
 import { prepareRequestBody, prepareResponseBody } from '@ez4/http';
-import { HttpRequestTimeoutError } from '@ez4/gateway';
+import { HttpClientTimeoutError } from '@ez4/gateway';
+import { isAnyObject } from '@ez4/utils';
 
 import { GatewayDefaults } from '../runtime/constants';
 import { getHttpException } from './errors';
@@ -26,13 +27,11 @@ export const sendClientRequest = async (url: string, method: string, request: Cl
 
   const signal = AbortSignal.timeout(timeout * 1000);
 
-  let result: Response;
-
   try {
-    result = await fetch(url, {
+    const result = await fetch(url, {
       signal,
-      body: payload?.body,
       method,
+      body: payload?.body,
       headers: {
         ...headers,
         ...(authorization && {
@@ -43,27 +42,50 @@ export const sendClientRequest = async (url: string, method: string, request: Cl
         })
       }
     });
+
+    if (!result.ok) {
+      const body = await result.text();
+      const error = parseErrorBody(body);
+
+      throw getHttpException(result.status, error.message ?? result.statusText, error.context);
+    }
+
+    const response = await result.text();
+
+    return {
+      status: result.status,
+      headers: Object.fromEntries(result.headers.entries()),
+      ...(response && {
+        body: prepareResponseBody(response, responseSchema, namingStyle)
+      })
+    };
   } catch (error) {
     if (signal.aborted) {
-      throw new HttpRequestTimeoutError();
+      throw new HttpClientTimeoutError();
     }
 
     throw error;
   }
+};
 
-  if (!result.ok) {
-    const error = await result.json();
+const parseErrorBody = (body: string) => {
+  try {
+    const error = JSON.parse(body);
 
-    throw getHttpException(result.status, error.message, error.context);
-  }
+    if (isAnyObject(error)) {
+      return error;
+    }
 
-  const response = await result.text();
+    return {
+      context: {
+        error
+      }
+    };
+  } catch {}
 
   return {
-    status: result.status,
-    headers: Object.fromEntries(result.headers.entries()),
-    ...(response && {
-      body: prepareResponseBody(response, responseSchema, namingStyle)
-    })
+    context: {
+      body
+    }
   };
 };

@@ -1,19 +1,22 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-response.ts",
     "context": {},
+    "labels": {},
+    "file": "test/http/input/output-response.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -22,6 +25,7 @@
         "handler": {
           "name": "testRouteA",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             47,
             1
@@ -30,13 +34,13 @@
             "status": 204,
             "body": {
               "type": "object",
-              "description": "JSON response.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON response."
             }
           }
         }
@@ -46,6 +50,7 @@
         "handler": {
           "name": "testRouteB",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             65,
             1
@@ -54,7 +59,6 @@
             "status": 204,
             "body": {
               "type": "union",
-              "description": "Union response.",
               "elements": [
                 {
                   "type": "boolean"
@@ -62,7 +66,8 @@
                 {
                   "type": "string"
                 }
-              ]
+              ],
+              "description": "Union response."
             }
           }
         }
@@ -72,6 +77,7 @@
         "handler": {
           "name": "testRouteC",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             81,
             1
@@ -79,20 +85,18 @@
           "response": {
             "status": 204,
             "body": {
-              "description": "Scalar response.",
-              "type": "number"
+              "type": "number",
+              "description": "Scalar response."
             }
           }
         }
       },
       {
         "path": "ANY /test-route-d",
-        "preferences": {
-          "namingStyle": "snake"
-        },
         "handler": {
           "name": "testRouteD",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             100,
             1
@@ -101,18 +105,21 @@
             "status": 204,
             "body": {
               "type": "object",
-              "description": "JSON response with `NamingStyle` transformation.",
-              "identity": 1,
               "properties": {
-                "barBaz": {
-                  "type": "number"
-                },
                 "fooBar": {
                   "type": "string"
+                },
+                "barBaz": {
+                  "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "JSON response with `NamingStyle` transformation."
             }
           }
+        },
+        "preferences": {
+          "namingStyle": "snake"
         }
       },
       {
@@ -120,6 +127,7 @@
         "handler": {
           "name": "testRouteE",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             117,
             1
@@ -137,6 +145,7 @@
         "handler": {
           "name": "testRouteF",
           "file": "test/http/input/output-response.ts",
+          "labels": {},
           "position": [
             123,
             1

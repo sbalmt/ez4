@@ -6,11 +6,13 @@ export * from './client/authorization';
 export * from './client/operations';
 
 export * from './utils/cors';
+export * from './utils/route';
 
 export * from './metadata/auth/types';
 export * from './metadata/http/service';
 export * from './metadata/http/import';
 export * from './metadata/http/types';
+export * from './metadata/mcp/types';
 export * from './metadata/ws/service';
 export * from './metadata/ws/types';
 
@@ -22,6 +24,7 @@ export * from './errors/http/route';
 export * from './errors/http/cache';
 export * from './errors/http/access';
 export * from './errors/http/cors';
+export * from './errors/mcp/route';
 export * from './errors/ws/event';
 export * from './errors/ws/target';
 export * from './errors/service';

@@ -50,13 +50,16 @@ export async function processMessage(request: Queue.Incoming<MyMessage>) {
   request.maxAttempts;
   request.requestId;
   request.traceId;
+  request.sentAt;
 }
 ```
 
 - `message` is the validated queue payload.
 - `attempt` is the current delivery attempt.
 - `maxAttempts` is the maximum attempt count configured by the queue dead-letter settings.
-- `requestId` identifies the request, and `traceId` can correlate work across services.
+- `requestId` uniquely identifies the invocation.
+- `traceId` can correlate work across services.
+- `sentAt` is the time the message was sent to the queue.
 
 ## Retrying messages
 

@@ -1,3 +1,4 @@
+import type { DeclarationLabels } from '@ez4/common/library';
 import type { ServiceMetadata } from '@ez4/project/library';
 import type { Service } from '@ez4/common';
 import type { SecretType } from '../types/secrets';
@@ -17,7 +18,7 @@ export type VaultService = Omit<ServiceMetadata, 'variables' | 'services'> &
   Required<Pick<ServiceMetadata, 'variables' | 'services'>> & {
     type: typeof ServiceType;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     secrets: VaultSecrets;
     tags?: Service.Tags;
   };
@@ -26,10 +27,9 @@ export const isVaultService = (service: ServiceMetadata): service is VaultServic
   return service.type === ServiceType;
 };
 
-export const createVaultService = (name: string, file?: string, description?: string) => {
+export const createVaultService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<VaultService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<VaultService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

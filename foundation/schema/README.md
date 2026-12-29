@@ -22,6 +22,12 @@ Follow the guides for working with different schema patterns:
 - [Boolean schema](./docs/boolean-schema.md)
 - [Enum schema](./docs/enum-schema.md)
 
+## Optional, nullable, and union values
+
+Use `?` or `| undefined` to make a property optional, and `| null` when `null` is accepted explicitly. Union types accept any of their declared members. Runtime providers may apply additional nullish handling to their storage or transport representation.
+
+Default helpers apply when a value is `undefined` or missing. They do not replace an explicit `null` unless the surrounding schema accepts `null` separately.
+
 ## Complementary packages
 
 These packages build on top of EZ4 Schema to transform and validate data at runtime:

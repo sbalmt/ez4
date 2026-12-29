@@ -72,10 +72,10 @@ describe('function', { timeout: 60000 }, () => {
       architecture: ArchitectureType.Arm,
       functionName: 'ez4-test-lambda-function',
       description: 'EZ4 Test lambda',
+      sourceFiles: [sourceFile],
       handlerName: 'main',
       memory: 128,
       timeout: 5,
-      sourceFile,
       tags: {
         test1: 'ez4-tag1',
         test2: 'ez4-tag2'
@@ -93,8 +93,6 @@ describe('function', { timeout: 60000 }, () => {
         return undefined;
       }
     });
-
-    equal(resource.parameters.sourceFile, sourceFile);
 
     functionId = resource.entryId;
 
@@ -137,7 +135,7 @@ describe('function', { timeout: 60000 }, () => {
 
     const sourceFile = relative(workspacePath, resolve(baseDir, 'lambda-2.js'));
 
-    resource.parameters.sourceFile = sourceFile;
+    resource.parameters.sourceFiles = [sourceFile];
 
     resource.parameters.getFunctionBundle = () => {
       return [resolve(workspacePath, sourceFile)];

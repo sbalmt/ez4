@@ -2,18 +2,21 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestStorage": {
     "type": "@ez4/bucket",
     "name": "TestStorage",
-    "file": "test/input/output-variables.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-variables.ts",
     "variables": {
       "TEST_VAR1": "test-literal-value",
       "TEST_VAR2": "test-env-var-value"
@@ -29,6 +32,7 @@
         "handler": {
           "name": "eventHandler",
           "file": "test/input/output-variables.ts",
+          "labels": {},
           "position": [
             22,
             1

@@ -2,6 +2,10 @@
 
 A storage service defines the **object storage interface** of an application. It bundles bucket configuration, object-event handlers, environment variables, connected services, and the generated storage client. A `Bucket.Service` is the top-level contract that EZ4 uses to generate infrastructure and runtime bindings.
 
+## Service labels
+
+Service documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Service declaration
 
 A storage service is declared by extending `Bucket.Service` and optionally defining events, lifecycle settings, CORS rules, variables, tags, and connected services.

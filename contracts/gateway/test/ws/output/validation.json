@@ -1,19 +1,22 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestValidationA": {
     "type": "@ez4/validation",
     "name": "TestValidationA",
-    "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
+    "file": "test/common/validations.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -22,6 +25,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/common/validations.ts",
+      "labels": {},
       "position": [
         11,
         1
@@ -31,8 +35,9 @@
   "TestValidationB": {
     "type": "@ez4/validation",
     "name": "TestValidationB",
-    "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
+    "file": "test/common/validations.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -41,6 +46,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/common/validations.ts",
+      "labels": {},
       "position": [
         11,
         1
@@ -50,8 +56,9 @@
   "TestService": {
     "type": "@ez4/ws",
     "name": "TestService",
-    "file": "test/ws/input/output-validation.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-validation.ts",
     "variables": {},
     "services": {
       "@TestValidationA": {
@@ -70,6 +77,7 @@
       "authorizer": {
         "name": "authorizerHandler",
         "file": "test/ws/input/output-validation.ts",
+        "labels": {},
         "position": [
           52,
           1
@@ -77,8 +85,6 @@
         "request": {
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -90,12 +96,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "parameters": {
             "type": "object",
-            "description": "Path parameters.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -107,12 +113,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Path parameters."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -124,7 +130,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         },
         "response": {
@@ -143,6 +151,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-validation.ts",
+        "labels": {},
         "position": [
           83,
           1
@@ -150,8 +159,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -163,12 +170,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -180,12 +187,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -197,7 +204,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         }
       }
@@ -206,6 +215,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-validation.ts",
+        "labels": {},
         "position": [
           85,
           1
@@ -213,8 +223,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -226,12 +234,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "headers": {
             "type": "object",
-            "description": "Request headers.",
-            "identity": 1,
             "properties": {
               "bar": {
                 "type": "string",
@@ -243,12 +251,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Request headers."
           },
           "query": {
             "type": "object",
-            "description": "Query strings.",
-            "identity": 1,
             "properties": {
               "baz": {
                 "type": "string",
@@ -260,7 +268,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Query strings."
           }
         }
       }
@@ -269,6 +279,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-validation.ts",
+        "labels": {},
         "position": [
           103,
           1
@@ -276,8 +287,6 @@
         "request": {
           "identity": {
             "type": "object",
-            "description": "Authorization identity.",
-            "identity": 1,
             "properties": {
               "foo": {
                 "type": "string",
@@ -289,12 +298,12 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Authorization identity."
           },
           "body": {
             "type": "object",
-            "description": "Body payload.",
-            "identity": 1,
             "properties": {
               "yay": {
                 "type": "string",
@@ -306,7 +315,9 @@
                   ]
                 }
               }
-            }
+            },
+            "identity": 1,
+            "description": "Body payload."
           }
         }
       }

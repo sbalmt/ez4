@@ -14,13 +14,15 @@ export type BundlerOptions = {
   workspacePath?: string;
   entrypointFile?: string;
   exportName: string;
+  bundleFile: string;
   resourceName: string;
+  releaseVersion?: string;
   projectPrefix: string;
   projectBranch: string;
   projectName: string;
   listener?: BundlerEntrypoint;
   middlewares?: BundlerEntrypoint[];
-  handler: BundlerEntrypoint;
+  handlers: [BundlerEntrypoint, ...BundlerEntrypoint[]];
   context?: Record<string, LinkedContext>;
   define?: Record<string, string>;
   external?: string[];

@@ -16,11 +16,19 @@ export const getNodeFilePath = (node: Node, workspacePath?: string) => {
   const currentDirectory = workspacePath ?? process.cwd();
   const currentSource = node.getSourceFile();
 
-  return relative(currentDirectory, currentSource.fileName);
+  if (currentSource) {
+    return relative(currentDirectory, currentSource.fileName);
+  }
+
+  return undefined;
 };
 
 export const getNodeFilePosition = (node: Node) => {
   const sourceFile = node.getSourceFile();
+
+  if (!sourceFile || node.pos < 0 || node.end < node.pos) {
+    return undefined;
+  }
 
   const { line, character } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
 

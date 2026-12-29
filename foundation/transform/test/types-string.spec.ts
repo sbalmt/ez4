@@ -44,19 +44,21 @@ describe('string type transformation', () => {
 
     // default
     deepEqual(transform(undefined, schema), 'foo');
+  });
+
+  it('assert :: string (no conversion)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.String
+    };
 
     const context = createTransformContext({
       convert: false
     });
 
-    // incompatible
     deepEqual(transform(true, schema, context), true);
     deepEqual(transform(false, schema, context), false);
     deepEqual(transform(123, schema, context), 123);
     deepEqual(transform(null, schema, context), null);
-
-    // default
-    deepEqual(transform(undefined, schema, context), 'foo');
   });
 
   it('assert :: string (no return)', () => {

@@ -233,7 +233,13 @@ describe('worker tests', { timeout: 10000 }, () => {
     const module = createTestModule('exception');
 
     await rejects(module.invoke({}), {
-      message: 'Fixture handler failed'
+      name: 'TypeError',
+      message: 'Fixture handler failed',
+      internalCode: 5678,
+      code: 1234,
+      context: {
+        marker: 'test'
+      }
     });
   });
 

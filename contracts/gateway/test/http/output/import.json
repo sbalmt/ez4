@@ -1,22 +1,29 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-import.ts",
-    "displayName": "Remote API",
     "context": {},
+    "labels": {},
+    "file": "test/http/input/output-import.ts",
     "variables": {},
-    "services": {},
+    "services": {
+      "selfClient": {
+        "reference": "TestService"
+      }
+    },
+    "displayName": "Remote API",
     "routes": [
       {
         "name": "testRoute",
@@ -24,22 +31,63 @@
         "listener": {
           "name": "testListener",
           "file": "test/http/input/output-import.ts",
+          "labels": {},
           "position": [
-            23,
+            37,
             1
           ]
         },
         "handler": {
           "name": "testHandler",
           "file": "test/http/input/output-import.ts",
+          "labels": {},
           "position": [
-            25,
+            39,
             1
           ],
           "response": {
             "status": 204
           }
         }
+      },
+      {
+        "name": "mcp",
+        "path": "POST /mcp",
+        "tools": [
+          {
+            "handler": {
+              "name": "testTool",
+              "file": "test/http/input/output-import.ts",
+              "labels": {},
+              "position": [
+                59,
+                1
+              ],
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "provider": {
+                "name": "TestService",
+                "file": "test/http/input/output-import.ts",
+                "services": {
+                  "selfClient": {
+                    "reference": "TestService"
+                  }
+                }
+              },
+              "isolated": true,
+              "response": {}
+            }
+          }
+        ]
       }
     ],
     "defaults": {
@@ -51,20 +99,15 @@
   "TestImport": {
     "type": "@ez4/import:http",
     "name": "TestImport",
-    "file": "test/http/input/output-import.ts",
-    "description": "Import API gateway.",
-    "reference": "TestService",
-    "displayName": "Remote API",
-    "project": "name from project in ez4.project.js",
     "context": {},
-    "defaults": {
-      "preferences": {
-        "namingStyle": "preserve"
-      }
+    "labels": {
+      "description": "Import API gateway."
     },
+    "file": "test/http/input/output-import.ts",
+    "reference": "TestService",
     "authorization": {
-      "header": "x-custom-api",
       "type": "bearer",
+      "header": "x-custom-api",
       "value": "secret"
     },
     "routes": [
@@ -74,23 +117,61 @@
         "listener": {
           "name": "testListener",
           "file": "test/http/input/output-import.ts",
+          "labels": {},
           "position": [
-            23,
+            37,
             1
           ]
         },
         "handler": {
           "name": "testHandler",
           "file": "test/http/input/output-import.ts",
+          "labels": {},
           "position": [
-            25,
+            39,
             1
           ],
           "response": {
             "status": 204
           }
         }
+      },
+      {
+        "name": "mcp",
+        "path": "POST /mcp",
+        "tools": [
+          {
+            "handler": {
+              "name": "testTool",
+              "file": "test/http/input/output-import.ts",
+              "labels": {},
+              "position": [
+                59,
+                1
+              ],
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          }
+        ]
       }
-    ]
+    ],
+    "displayName": "Remote API",
+    "defaults": {
+      "preferences": {
+        "namingStyle": "preserve"
+      }
+    },
+    "project": "name from project in ez4.project.js"
   }
 }

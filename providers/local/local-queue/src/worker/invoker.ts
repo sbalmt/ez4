@@ -31,7 +31,7 @@ export const makeInvoker = (options: InvokerOptions, context: ProviderContext): 
       return resolveValidation(value, invocation.context, type);
     };
 
-    let currentRequest: AnyObject | undefined;
+    let currentRequest: Queue.Incoming<AnyObject> | undefined;
 
     try {
       await invocation.begin(request);
@@ -52,6 +52,7 @@ export const makeInvoker = (options: InvokerOptions, context: ProviderContext): 
       currentRequest = {
         ...request,
         message,
+        sentAt: new Date(),
         maxAttempts: 1,
         attempt: 1,
         traceId,

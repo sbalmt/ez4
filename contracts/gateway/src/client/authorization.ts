@@ -15,13 +15,15 @@ export const getClientAuthorization = (service: HttpImport): ClientAuthorization
   }
 
   switch (authorization.type) {
-    default:
+    default: {
       throw new Error(`Authorization type ${authorization.type} isn't supported.`);
+    }
 
-    case AuthorizationType.Bearer:
+    case AuthorizationType.Bearer: {
       return {
         header: authorization.header,
         value: `Bearer ${authorization.value}`
       };
+    }
   }
 };

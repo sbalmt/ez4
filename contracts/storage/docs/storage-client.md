@@ -57,7 +57,7 @@ export async function anotherHandler(_request: any, { myStorage }: Service.Conte
 }
 ```
 
-> Returns the object contents as a `Buffer`.
+> Returns the object contents as a `Buffer`. Missing objects reject with a provider error; use `exists` or `stat` when absence is expected.
 
 #### Delete an object
 

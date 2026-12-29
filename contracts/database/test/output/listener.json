@@ -2,18 +2,21 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
-    "file": "test/input/output-listener.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-listener.ts",
     "variables": {},
     "services": {},
     "engine": {
@@ -23,8 +26,8 @@
       "undefinedMode": "supported",
       "paginationMode": "offset",
       "relationMode": "supported",
-      "orderMode": "any",
       "streamMode": "supported",
+      "orderMode": "any",
       "lockMode": "unsupported",
       "name": "test"
     },
@@ -33,28 +36,30 @@
         "name": "inlineTestTable",
         "schema": {
           "type": "object",
-          "identity": 1,
           "properties": {
             "foo": {
               "type": "string"
             }
-          }
+          },
+          "identity": 1
         },
         "indexes": [],
         "stream": {
-          "listener": {
-            "name": "streamListener",
-            "file": "test/input/output-listener.ts",
-            "position": [
-              24,
-              1
-            ]
-          },
           "handler": {
             "name": "streamHandler",
             "file": "test/input/output-listener.ts",
+            "labels": {},
             "position": [
               26,
+              1
+            ]
+          },
+          "listener": {
+            "name": "streamListener",
+            "file": "test/input/output-listener.ts",
+            "labels": {},
+            "position": [
+              24,
               1
             ]
           }

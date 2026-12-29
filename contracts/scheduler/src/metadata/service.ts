@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedVariablesObject,
   getLinkedServicesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyBoolean,
   getPropertyNumber,
@@ -42,7 +42,7 @@ export const getCronServicesMetadata = (reflection: ReflectionTypes, workspacePa
 
     const { file: fileName } = declaration;
 
-    const service = createCronService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createCronService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['target', 'expression']);
 
     for (const member of getModelMembers(declaration, true)) {

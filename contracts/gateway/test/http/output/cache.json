@@ -1,19 +1,22 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-cache.ts",
     "context": {},
+    "labels": {},
+    "file": "test/http/input/output-cache.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -22,6 +25,7 @@
         "handler": {
           "name": "testRoute",
           "file": "test/http/input/output-cache.ts",
+          "labels": {},
           "position": [
             35,
             1
@@ -36,21 +40,23 @@
         "authorizer": {
           "name": "testAuthorizer",
           "file": "test/http/input/output-cache.ts",
+          "labels": {},
           "position": [
             29,
             1
           ],
           "response": {
             "identity": {
-              "identity": 1,
               "type": "object",
-              "properties": {}
+              "properties": {},
+              "identity": 1
             }
           }
         },
         "handler": {
           "name": "testRoute",
           "file": "test/http/input/output-cache.ts",
+          "labels": {},
           "position": [
             35,
             1

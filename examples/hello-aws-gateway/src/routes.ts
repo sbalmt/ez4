@@ -74,7 +74,7 @@ export type AllRoutes = [
   }>,
   Http.UseRoute<{
     name: 'rawRoute';
-    path: 'ANY /raw-route/{proxy+}';
+    path: 'ANY /raw-route/{*}';
     handler: typeof rawHandler;
   }>,
   Http.UseRoute<{

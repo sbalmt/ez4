@@ -2,18 +2,21 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestScheduler1": {
     "type": "@ez4/cron",
     "name": "TestScheduler1",
-    "file": "test/input/output-event.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-event.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -44,6 +47,7 @@
       "handler": {
         "name": "targetHandler1",
         "file": "test/input/output-event.ts",
+        "labels": {},
         "position": [
           13,
           1
@@ -54,8 +58,9 @@
   "TestScheduler2": {
     "type": "@ez4/cron",
     "name": "TestScheduler2",
-    "file": "test/input/output-event.ts",
     "context": {},
+    "labels": {},
+    "file": "test/input/output-event.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -75,6 +80,7 @@
       "handler": {
         "name": "targetHandler2",
         "file": "test/input/output-event.ts",
+        "labels": {},
         "position": [
           25,
           1

@@ -1,0 +1,97 @@
+{
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
+  },
+  "TestService": {
+    "type": "@ez4/http",
+    "name": "TestService",
+    "context": {},
+    "labels": {},
+    "file": "test/mcp/input/output-tools.ts",
+    "variables": {},
+    "services": {},
+    "routes": [
+      {
+        "name": "test",
+        "path": "POST /mcp",
+        "permissions": [
+          "mcp:tools"
+        ],
+        "tools": [
+          {
+            "labels": {
+              "title": "Add Resource",
+              "description": "Add two numbers for the resource."
+            },
+            "name": "add",
+            "permissions": [
+              "mcp:tools:add"
+            ],
+            "handler": {
+              "name": "addHandler",
+              "file": "test/mcp/input/output-tools.ts",
+              "labels": {
+                "summary": "Add Numbers",
+                "description": "Add two numbers."
+              },
+              "position": [
+                54,
+                1
+              ],
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "first": {
+                      "type": "number"
+                    },
+                    "second": {
+                      "type": "number"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          },
+          {
+            "handler": {
+              "name": "echoHandler",
+              "file": "test/mcp/input/output-tools.ts",
+              "labels": {
+                "summary": "Echo Message",
+                "description": "Echo a message."
+              },
+              "position": [
+                68,
+                1
+              ],
+              "request": {
+                "arguments": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "identity": 1
+                }
+              },
+              "response": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,19 +1,22 @@
 {
+  "@variables": {
+    "type": "@ez4/common",
+    "name": "@variables",
+    "context": {},
+    "labels": {}
+  },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
-  },
-  "@variables": {
-    "name": "@variables",
-    "type": "@ez4/common",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestService": {
     "type": "@ez4/http",
     "name": "TestService",
-    "file": "test/http/input/output-query.ts",
     "context": {},
+    "labels": {},
+    "file": "test/http/input/output-query.ts",
     "variables": {},
     "services": {},
     "routes": [
@@ -22,6 +25,7 @@
         "handler": {
           "name": "testRouteA",
           "file": "test/http/input/output-query.ts",
+          "labels": {},
           "position": [
             26,
             1
@@ -29,8 +33,6 @@
           "request": {
             "query": {
               "type": "object",
-              "description": "Transformed query strings.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
@@ -38,7 +40,9 @@
                 "bar": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Transformed query strings."
             }
           },
           "response": {
@@ -51,6 +55,7 @@
         "handler": {
           "name": "testRouteB",
           "file": "test/http/input/output-query.ts",
+          "labels": {},
           "position": [
             32,
             1
@@ -58,8 +63,6 @@
           "request": {
             "query": {
               "type": "object",
-              "description": "Transformed query strings.",
-              "identity": 1,
               "properties": {
                 "foo": {
                   "type": "string"
@@ -67,7 +70,9 @@
                 "bar": {
                   "type": "number"
                 }
-              }
+              },
+              "identity": 1,
+              "description": "Transformed query strings."
             }
           },
           "response": {

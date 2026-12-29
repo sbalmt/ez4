@@ -1,19 +1,22 @@
 {
-  "@options": {
-    "type": "@ez4/common",
-    "name": "@options",
-    "context": {}
-  },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
+  },
+  "@options": {
+    "type": "@ez4/common",
+    "name": "@options",
+    "context": {},
+    "labels": {}
   },
   "TestService1": {
     "type": "@ez4/ws",
     "name": "TestService1",
-    "file": "test/ws/input/output-event.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-event.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -43,6 +46,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           35,
           1
@@ -53,6 +57,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           37,
           1
@@ -63,6 +68,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           39,
           1
@@ -73,8 +79,9 @@
   "TestService2": {
     "type": "@ez4/ws",
     "name": "TestService2",
-    "file": "test/ws/input/output-event.ts",
     "context": {},
+    "labels": {},
+    "file": "test/ws/input/output-event.ts",
     "variables": {},
     "services": {},
     "schema": {
@@ -93,6 +100,7 @@
       "handler": {
         "name": "connectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           35,
           1
@@ -103,6 +111,7 @@
       "handler": {
         "name": "disconnectHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           37,
           1
@@ -113,6 +122,7 @@
       "handler": {
         "name": "messageHandler",
         "file": "test/ws/input/output-event.ts",
+        "labels": {},
         "position": [
           39,
           1

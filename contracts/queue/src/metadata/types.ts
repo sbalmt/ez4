@@ -1,4 +1,4 @@
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { ObjectSchema, UnionSchema } from '@ez4/schema';
@@ -14,7 +14,7 @@ export type QueueService = Omit<ServiceMetadata, 'variables' | 'services'> &
     type: typeof ServiceType;
     name: string;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     schema: QueueMessageSchema;
     subscriptions: QueueSubscription[];
     tags?: Service.Tags;
@@ -37,7 +37,7 @@ export type QueueImport = Omit<ServiceMetadata, 'variables' | 'services'> &
     project: string;
     schema: QueueMessageSchema;
     subscriptions: QueueSubscription[];
-    description?: string;
+    labels?: DeclarationLabels;
     fifoMode?: QueueFifoMode;
     fairMode?: QueueFairMode;
     deadLetter?: QueueDeadLetter;
@@ -90,10 +90,9 @@ export const isQueueService = (service: ServiceMetadata): service is QueueServic
   return service.type === ServiceType;
 };
 
-export const createQueueService = (name: string, file?: string, description?: string) => {
+export const createQueueService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<QueueService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<QueueService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}
@@ -104,10 +103,9 @@ export const isQueueImport = (service: ServiceMetadata): service is QueueImport 
   return service.type === ImportType;
 };
 
-export const createQueueImport = (name: string, file?: string, description?: string) => {
+export const createQueueImport = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<QueueImport>(ImportType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<QueueImport>(ImportType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

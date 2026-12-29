@@ -24,9 +24,9 @@ export type FunctionParameters = Omit<CreateRequest, 'logGroup' | 'roleArn' | 'p
   getFunctionVariables: GetFunctionVariables;
   getFunctionBundle: GetFunctionBundle;
   getFunctionHash: GetFunctionHash;
+  sourceFiles: string[];
   workspacePath?: string;
   entrypointFile?: string;
-  sourceFile: string;
   projectPrefix: string;
   projectBranch: string;
   projectName: string;

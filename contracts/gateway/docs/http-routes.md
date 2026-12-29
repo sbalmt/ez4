@@ -30,6 +30,10 @@ export declare class MyServer extends Http.Service {
 
 > The route type is always an extension of the base `Http.Route` interface.
 
+## Route labels
+
+Handler documentation labels control the generated route description. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Route fields
 
 The following fields define the behavior, infrastructure, and runtime configuration of a gateway route.
@@ -51,9 +55,29 @@ name: 'getUser';
 HTTP verb and path for the route.
 
 - Path parameters must be wrapped in `{}`.
+- `{*}` is a matching directive and is not exposed as a request path parameter.
+- A single `{*}` at the end of the path matches one or more remaining path segments.
+- Specific routes take precedence over catch-all routes regardless of declaration order.
 
 ```ts
 path: 'GET /users/{id}';
+
+// Catch all paths below /files without matching /files itself.
+path: 'GET /files/{*}';
+```
+
+For example, `/files/{*}` matches `/files/images/logo.png`, but not `/files`.
+
+#### Permissions
+
+Protocol-neutral permissions required before the route handler runs.
+
+- The authorizer must return them as `identity.permissions`.
+- Missing authentication or permissions fails with HTTP 403 at this layer.
+- All declared permissions are required.
+
+```ts
+permissions: ['users:read'];
 ```
 
 #### Handler
@@ -66,7 +90,7 @@ Main entry‑point function for the route.
 ```ts
 handler: typeof routeHandler;
 ```
- 
+
 > Use `typeof` because the route handler is referenced by type. See the gateway [handler](./gateway-handler.md) for more details.
 
 #### Middlewares (optional)
@@ -90,21 +114,21 @@ Entry‑point authorization function.
 ```ts
 authorizer: typeof authorizeHandler;
 ```
- 
+
 > Use `typeof` because the route authorizer is referenced by type. See the gateway [authorizer](./gateway-authorizer.md) for more details.
 
 #### Listener (optional)
 
 Lifecycle listener for the route.
 
-- Runs inside the same cloud resource as the handler and authorizer.
+- Runs inside the same cloud resource as the handler. Authorizers run in a separate resource.
 - Receives events such as request begin, request end, and internal transitions.
 - Useful for logging, tracing, metrics, and instrumentation.
 
 ```ts
 listener: typeof routeListener;
 ```
- 
+
 > Use `typeof` because the route listener is referenced by type. See the gateway [listener](./gateway-listener.md) for more details.
 
 #### HTTP errors (optional)

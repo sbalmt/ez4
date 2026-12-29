@@ -22,7 +22,7 @@ export const createStreamFunction = <E extends EntryState>(
 
   return createFunction(state, roleState, logGroupState, {
     handlerName: HANDLER_NAME,
-    sourceFile: handler.sourceFile,
+    sourceFiles: [handler.sourceFile],
     dependencies: parameters.dependencies,
     functionName: parameters.functionName,
     description: parameters.description,

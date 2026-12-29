@@ -13,7 +13,7 @@ export type BucketEventEntrypoint = BucketEventFunction & {
 
 export type BucketEventFunctionParameters = Omit<
   FunctionParameters,
-  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFile' | 'handlerName'
+  'getFunctionFiles' | 'getFunctionBundle' | 'getFunctionHash' | 'getFunctionVariables' | 'sourceFiles' | 'handlerName'
 > & {
   handler: BucketEventEntrypoint;
   middlewares?: BucketEventFunction[];

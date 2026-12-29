@@ -1,9 +1,9 @@
 import type { AnySchema } from '@ez4/schema';
 
-import { deepEqual } from 'node:assert/strict';
+import { deepEqual, throws } from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createTransformContext, transform } from '@ez4/transform';
+import { createTransformContext, ReferenceNotFoundError, transform } from '@ez4/transform';
 import { SchemaType } from '@ez4/schema';
 
 describe('type transformation', () => {
@@ -87,5 +87,14 @@ describe('type transformation', () => {
     });
 
     deepEqual(transform(input, schema, context), output);
+  });
+
+  it('assert :: reference (not found)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Reference,
+      identity: 1
+    };
+
+    throws(() => transform({ value: 123 }, schema), ReferenceNotFoundError);
   });
 });

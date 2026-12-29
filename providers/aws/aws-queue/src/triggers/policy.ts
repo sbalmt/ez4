@@ -1,4 +1,4 @@
-import type { PolicyResourceEvent } from '@ez4/project/library';
+import type { DeployOptions, PolicyResourceEvent } from '@ez4/project/library';
 
 import { createExecutionPolicy } from '@ez4/aws-function';
 import { createPolicy, tryGetPolicy } from '@ez4/aws-identity';
@@ -15,8 +15,10 @@ export const prepareExecutionPolicy = async (event: PolicyResourceEvent) => {
     return null;
   }
 
-  const prefixList = Object.values({ options, ...options.imports }).map((options) => getServiceName('', options));
-  const policyName = `${prefixList[0]}-queue-policy`;
+  const policyPrefix = getServiceName('', options);
+  const policyName = `${policyPrefix}-queue-policy`;
+
+  const prefixList = [policyPrefix, ...getPolicyPrefixList(options)];
 
   const policy =
     tryGetPolicy(state, policyName) ??
@@ -31,4 +33,10 @@ export const prepareExecutionPolicy = async (event: PolicyResourceEvent) => {
   }
 
   return [policy];
+};
+
+const getPolicyPrefixList = (options: DeployOptions) => {
+  return Object.values(options.imports ?? {})
+    .filter(({ deployDisabled }) => !deployDisabled)
+    .map((importOptions) => getServiceName('', importOptions));
 };

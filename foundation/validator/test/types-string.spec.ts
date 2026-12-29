@@ -55,4 +55,14 @@ describe('string type validation', () => {
     await assertError(undefined, schema, [ExpectedStringTypeError]);
     await assertError(123, schema, [ExpectedStringTypeError]);
   });
+
+  it('assert :: string (cast errors)', async () => {
+    const context = createValidatorContext({ cast: true });
+
+    const schema: AnySchema = {
+      type: SchemaType.String
+    };
+
+    await assertError({}, schema, [ExpectedStringTypeError], context);
+  });
 });

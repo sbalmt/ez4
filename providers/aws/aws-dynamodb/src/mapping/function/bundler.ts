@@ -1,5 +1,5 @@
 import type { EntryState } from '@ez4/state';
-import type { StreamFunctionParameters } from './types';
+import type { StreamEntrypoint, StreamFunctionParameters } from './types';
 
 import { join } from 'node:path';
 
@@ -28,27 +28,34 @@ export const bundleStreamFunction = (exportName: string, parameters: StreamFunct
     entrypointFile,
     projectPrefix,
     projectBranch,
-    projectName
+    projectName,
+    release
   } = parameters;
 
-  const definitions = getDefinitionsObject(connections);
+  const handlers: [StreamEntrypoint] = [handler];
+
+  const releaseVersion = release?.version;
+
+  const define = {
+    ...getDefinitionsObject(connections),
+    __EZ4_SCHEMA: tableSchema ? JSON.stringify(tableSchema) : 'undefined'
+  };
 
   return getFunctionBundle(MappingServiceName, {
     context: context && references ? pickObject(context, references) : context,
     templateFile: getBundleTemplateFile(),
+    bundleFile: handler.sourceFile,
     resourceName: functionName,
     filePrefix: 'db',
     workspacePath,
     entrypointFile,
     exportName,
+    releaseVersion,
     projectPrefix,
     projectBranch,
     projectName,
-    define: {
-      ...definitions,
-      __EZ4_SCHEMA: tableSchema ? JSON.stringify(tableSchema) : 'undefined'
-    },
-    handler,
+    define,
+    handlers,
     middlewares,
     listener,
     debug

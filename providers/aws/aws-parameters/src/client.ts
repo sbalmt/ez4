@@ -19,7 +19,17 @@ export namespace Client {
   };
 
   export const make = <T extends Vault.Service>(parameters: Record<keyof T['secrets'], Parameter>): VaultClient<T> => {
-    const parametersCache = new Cache.Async<keyof T['secrets'], string>();
+    const parametersCache = new Cache.Async<keyof T['secrets'], string>({
+      onResolve(name) {
+        const parameter = parameters[name];
+
+        if (!parameter?.name) {
+          throw new SecretNotDeclaredError(String(name));
+        }
+
+        return getParameterValue(parameter.name);
+      }
+    });
 
     return {
       read(name, options) {
@@ -31,9 +41,7 @@ export namespace Client {
 
         const ttl = options?.ttl ?? parameter.ttl ?? 0;
 
-        return parametersCache.get(name, ttl, () => {
-          return getParameterValue(parameter.name);
-        });
+        return parametersCache.get(name, ttl);
       }
     };
   };

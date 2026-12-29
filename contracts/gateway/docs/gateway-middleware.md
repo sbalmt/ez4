@@ -47,6 +47,7 @@ Gateway authorizers execute in separate resources. Route middleware wraps only t
 ## What's next
 
 - [HTTP routes](./http-routes.md)
+- [MCP routes](./mcp-routes.md)
 - [WebSocket routes](./ws-routes.md)
 - [Gateway defaults](./gateway-defaults.md)
 - [Gateway handlers](./gateway-handler.md)

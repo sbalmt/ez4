@@ -1,9 +1,9 @@
-import type { HttpRequest } from './request';
+import type { AnyObject } from '@ez4/utils';
 
 /**
  * Incoming request.
  */
-export type HttpIncoming<T extends HttpRequest> = T & {
+export type HttpIncoming<T extends AnyObject> = T & {
   /**
    *  Unique identifier for the request.
    */

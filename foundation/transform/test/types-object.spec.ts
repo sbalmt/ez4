@@ -71,6 +71,33 @@ describe('object type transformation', () => {
     deepEqual(transform(undefined, schema), output);
   });
 
+  it('assert :: object (optional property)', () => {
+    const schema: AnySchema = {
+      type: SchemaType.Object,
+      properties: {
+        foo: {
+          type: SchemaType.String
+        },
+        bar: {
+          type: SchemaType.Number,
+          optional: true
+        }
+      }
+    };
+
+    deepEqual(
+      transform(
+        {
+          foo: 'abc'
+        },
+        schema
+      ),
+      {
+        foo: 'abc'
+      }
+    );
+  });
+
   it('assert :: object (no return)', () => {
     const schema: AnySchema = {
       type: SchemaType.Object,
@@ -100,6 +127,7 @@ describe('object type transformation', () => {
     };
 
     deepEqual(transform({ foo: 'true', bar: '123', baz: 'abc' }, schema, context), output);
+    deepEqual(transform({ foo: 'true', bar: '123' }, schema, context), undefined);
 
     deepEqual(transform(undefined, schema, context), undefined);
     deepEqual(transform(null, schema, context), undefined);
@@ -127,6 +155,12 @@ describe('object type transformation', () => {
 
     deepEqual(transform(b64Input, schema), rawInput);
     deepEqual(transform(rawInput, schema), b64Input);
+
+    const context = createTransformContext({
+      convert: false
+    });
+
+    deepEqual(transform(b64Input, schema, context), rawInput);
   });
 
   it('assert :: object (extensible)', () => {

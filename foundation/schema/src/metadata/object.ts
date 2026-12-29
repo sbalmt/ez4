@@ -5,7 +5,7 @@ import type { SchemaDefinitions } from '../types/common';
 import type { SchemaContext } from '../types/context';
 
 import { isTypeIntersection, isTypeModel, isTypeObject } from '@ez4/reflection';
-import { getDeclarationDescription } from '@ez4/common/library';
+import { getDeclarationLabels } from '@ez4/common/library';
 
 import { getPropertyName } from '../utils/naming';
 import { getModelProperties } from '../reflection/model';
@@ -93,7 +93,7 @@ export const getObjectSchema = (
 
     const modelSchema = createObjectSchema({
       properties: getAnySchemaFromMembers(reflection, context, getModelProperties(type)),
-      description: description ?? getDeclarationDescription(type),
+      description: description ?? getDeclarationLabels(type).description,
       definitions: type.definitions,
       identity
     });
@@ -114,7 +114,7 @@ const getAnySchemaFromMembers = (reflection: ReflectionTypes, context: SchemaCon
   for (const member of members) {
     const { name, value } = member;
 
-    const propertyDescription = getDeclarationDescription(member);
+    const propertyDescription = getDeclarationLabels(member).description;
     const propertySchema = getAnySchema(value, reflection, context, propertyDescription);
 
     if (propertySchema) {

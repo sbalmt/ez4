@@ -22,8 +22,10 @@ export const prepareCdnServices = (event: PrepareResourceEvent) => {
     return false;
   }
 
-  const { description, fallbacks, certificate, defaultIndex } = service;
+  const { fallbacks, certificate, defaultIndex } = service;
   const { cache: defaultCache } = service.defaultOrigin;
+
+  const { description } = service.labels;
 
   const defaultOrigin = getDefaultOriginCache(state, service, options, context);
   const otherOrigins = getAdditionalOriginCache(state, service, options, context);

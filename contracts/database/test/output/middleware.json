@@ -2,17 +2,20 @@
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestDatabase": {
     "type": "@ez4/database",
     "name": "TestDatabase",
     "context": {},
+    "labels": {},
     "file": "test/input/output-middleware.ts",
     "variables": {},
     "services": {},
@@ -45,6 +48,7 @@
           "handler": {
             "name": "streamHandler",
             "file": "test/input/output-middleware.ts",
+            "labels": {},
             "position": [
               25,
               1
@@ -54,6 +58,7 @@
             {
               "name": "firstMiddleware",
               "file": "test/input/output-middleware.ts",
+              "labels": {},
               "position": [
                 27,
                 1
@@ -65,6 +70,7 @@
             {
               "name": "secondMiddleware",
               "file": "test/input/output-middleware.ts",
+              "labels": {},
               "position": [
                 33,
                 1
@@ -77,6 +83,7 @@
           "listener": {
             "name": "streamListener",
             "file": "test/input/output-middleware.ts",
+            "labels": {},
             "position": [
               42,
               1

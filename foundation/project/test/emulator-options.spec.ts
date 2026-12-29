@@ -69,12 +69,14 @@ describe('project emulator options', async () => {
       options: {
         type: '@options',
         name: 'Options',
-        context: {}
+        context: {},
+        labels: {}
       },
       service: {
         type: '@service',
         name: 'Service',
         context: {},
+        labels: {},
         options: {
           level: 0,
           defaultValue: 'contract'
@@ -95,6 +97,7 @@ describe('project emulator options', async () => {
         type: '@handler',
         name: 'Handler',
         context: {},
+        labels: {},
         services: {
           serviceA: {
             reference: 'Service',

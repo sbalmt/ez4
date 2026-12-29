@@ -5,7 +5,9 @@ import { getErrorResponse, getSuccessResponse } from '@ez4/server';
 
 describe('HTTP response tests', () => {
   it('assert :: builds a success response with optional content type, body, and headers', () => {
-    deepEqual(getSuccessResponse(200, { 'x-request-id': '123' }, 'application/json', '{"ok":true}'), {
+    const response = getSuccessResponse(200, { 'x-request-id': '123' }, 'application/json', '{"ok":true}');
+
+    deepEqual(response, {
       status: 200,
       headers: {
         'x-request-id': '123',
@@ -16,18 +18,23 @@ describe('HTTP response tests', () => {
   });
 
   it('assert :: builds a success response without optional content', () => {
-    deepEqual(getSuccessResponse(204), {
+    const response = getSuccessResponse(204);
+
+    deepEqual(response, {
       status: 204,
       headers: {}
     });
   });
 
   it('assert :: builds a JSON error response', () => {
-    deepEqual(getErrorResponse(400, { message: 'Invalid request' }), {
+    const response = getErrorResponse(400, { message: 'Invalid request' }, { 'x-trace-id': 'trace-id' });
+
+    deepEqual(response, {
       status: 400,
       body: '{"message":"Invalid request"}',
       headers: {
-        'content-type': 'application/json'
+        'content-type': 'application/json',
+        'x-trace-id': 'trace-id'
       }
     });
   });

@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyString,
   getReferenceName,
@@ -43,7 +43,7 @@ export const getTopicImportsMetadata = (reflection: ReflectionTypes, workspacePa
 
     const { file: fileName } = declaration;
 
-    const service = createTopicImport(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createTopicImport(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['project', 'reference', 'schema']);
 
     for (const member of getModelMembers(declaration, true)) {

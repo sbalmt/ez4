@@ -1,13 +1,15 @@
 import type { ArraySchema, NamingStyle, ObjectSchema, ScalarSchema, UnionSchema } from '@ez4/schema';
+import type { DeclarationLabels, FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { LinkedVariables, ServiceMetadata } from '@ez4/project/library';
-import type { FunctionSignature, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { ArchitectureType, LogLevel, RuntimeType } from '@ez4/project';
 import type { AuthorizationType } from '../../services/http/authorization';
 import type { HttpPath } from '../../services/http/path';
 import type { AuthHandler } from '../auth/types';
+import type { McpRoute } from '../mcp/types';
 import type { WebProvider } from '../types';
 
 import { createServiceMetadata } from '@ez4/project/library';
+import { isEmptyObject } from '@ez4/utils';
 
 export const HttpServiceType = '@ez4/http';
 
@@ -22,9 +24,9 @@ export type HttpService = Omit<ServiceMetadata, 'variables' | 'services'> &
     type: typeof HttpServiceType;
     file?: string;
     displayName?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     defaults?: HttpDefaults;
-    routes: HttpRoute[];
+    routes: HttpAnyRoute[];
     cache?: HttpCache;
     access?: HttpAccess;
     cors?: HttpCors;
@@ -39,7 +41,7 @@ export type HttpImport = ServiceMetadata & {
   description?: string;
   defaults?: HttpDefaults;
   authorization?: HttpAuthorization;
-  routes: HttpRoute[];
+  routes: HttpAnyRoute[];
 };
 
 export type HttpPreferences = {
@@ -77,6 +79,8 @@ export type HttpErrors = {
   [name: string]: number;
 };
 
+export type HttpAnyRoute = HttpRoute | McpRoute;
+
 export type HttpRoute = HttpDefaults & {
   name?: string;
   path: HttpPath;
@@ -84,6 +88,8 @@ export type HttpRoute = HttpDefaults & {
   handler: HttpHandler;
   middlewares?: ServiceMiddleware[];
   variables?: LinkedVariables;
+  labels?: DeclarationLabels;
+  permissions?: string[];
   disabled?: boolean;
   cors?: boolean;
   vpc?: boolean;
@@ -121,14 +127,22 @@ export type HttpCors = {
   maxAge?: number;
 };
 
+export const isHttpMcpRoute = (route: HttpAnyRoute): route is McpRoute => {
+  return 'tools' in route;
+};
+
+export const getHttpRoutes = (routes: HttpAnyRoute[]): HttpRoute[] => {
+  return routes.filter((route): route is HttpRoute => !isHttpMcpRoute(route));
+};
+
 export const isHttpService = (service: ServiceMetadata): service is HttpService => {
   return service.type === HttpServiceType;
 };
 
-export const createHttpService = (name: string, file?: string, description?: string) => {
+export const createHttpService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
     ...createServiceMetadata<HttpService>(HttpServiceType, name),
-    ...(description && { description }),
+    ...(labels && !isEmptyObject(labels) && { labels }),
     ...(file && { file }),
     variables: {},
     services: {}
@@ -139,10 +153,9 @@ export const isHttpImport = (service: ServiceMetadata): service is HttpImport =>
   return service.type === HttpImportType;
 };
 
-export const createHttpImport = (name: string, file?: string, description?: string) => {
+export const createHttpImport = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<HttpImport>(HttpImportType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<HttpImport>(HttpImportType, name, labels),
     ...(file && { file })
   };
 };

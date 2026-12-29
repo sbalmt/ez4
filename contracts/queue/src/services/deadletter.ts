@@ -4,7 +4,7 @@ import type { Queue } from './contract';
 /**
  * Queue dead-letter configuration.
  */
-export type QueueDeadLetter<T extends QueueMessage = QueueMessage> = QueueManagedDeadLetter | QueueCustomDeadLetter<T>;
+export type QueueDeadLetter<T extends QueueMessage = any> = QueueManagedDeadLetter | QueueCustomDeadLetter<T>;
 
 /**
  * Automatically created dead-letter queue configuration.
@@ -24,7 +24,7 @@ export interface QueueManagedDeadLetter {
 /**
  * Custom dead-letter queue configuration.
  */
-export interface QueueCustomDeadLetter<T extends QueueMessage = QueueMessage> {
+export interface QueueCustomDeadLetter<T extends QueueMessage = any> {
   /**
    * Maximum attempts for the message before it goes to the dead-letter queue.
    */

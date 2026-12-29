@@ -18,6 +18,7 @@ import { SignalType } from '../types/signals';
 
 type RequestWebPanel = {
   panel: WebviewPanel;
+  request?: AbortController;
   action: ActionInput;
   model?: ModelInput;
 };
@@ -54,7 +55,7 @@ export namespace RequestWebView {
       return;
     }
 
-    const webPanel = (ALL_PANELS[id] = {
+    const webPanel: RequestWebPanel = (ALL_PANELS[id] = {
       panel: create(context, actionInput),
       action: actionInput,
       model: modelInput
@@ -75,6 +76,9 @@ export namespace RequestWebView {
 
         case SignalType.Run:
           return run(webPanel, signal.data);
+
+        case SignalType.Cancel:
+          return webPanel.request?.abort();
       }
     });
   };
@@ -84,8 +88,6 @@ export namespace RequestWebView {
 
     if (ALL_PANELS[id] && ALL_PANELS[id].model?.index === modelInput?.index) {
       ALL_PANELS[id].panel.dispose();
-
-      delete ALL_PANELS[id];
     }
   };
 
@@ -143,6 +145,7 @@ export namespace RequestWebView {
     });
 
     panel.onDidDispose(() => {
+      ALL_PANELS[id]?.request?.abort();
       delete ALL_PANELS[id];
     });
 
@@ -190,12 +193,19 @@ export namespace RequestWebView {
   };
 
   const run = async (webPanel: RequestWebPanel, data: RunData) => {
-    const { action, host } = webPanel.action;
+    const { id, action, host } = webPanel.action;
     const { headers, parameters, query, body } = data;
     const { type, path, request } = action;
     const { webview } = webPanel.panel;
 
     const logger = LoggerService.get();
+
+    if (webPanel.request) {
+      logger.warn('A request is already in progress.');
+      return;
+    }
+
+    const controller = (webPanel.request = new AbortController());
 
     try {
       const method = type.toUpperCase();
@@ -214,6 +224,7 @@ export namespace RequestWebView {
       const start = Date.now();
 
       const response = await fetch(requestUri, {
+        signal: controller.signal,
         method,
         ...(body
           ? {
@@ -231,6 +242,9 @@ export namespace RequestWebView {
       const elapsed = Date.now() - start;
 
       const results = await response.text();
+
+      controller.signal.throwIfAborted();
+
       const success = response.ok;
 
       if (!success) {
@@ -246,16 +260,32 @@ export namespace RequestWebView {
         success,
         results
       });
-    } catch (error: any) {
-      logger.error(error);
+    } catch (error: unknown) {
+      if (controller.signal.aborted) {
+        if (ALL_PANELS[id] === webPanel) {
+          logger.info('Request cancelled.');
 
-      webview.postMessage({
-        type: SignalType.WebviewResult,
-        success: false,
-        results: JSON.stringify({
-          error: error instanceof Error ? error.message : `${error}`
-        })
-      });
+          webview.postMessage({
+            type: SignalType.WebviewResult,
+            status: 'Cancelled',
+            cancelled: true,
+            success: false,
+            results: JSON.stringify({ message: 'Request cancelled.' })
+          });
+        }
+      } else {
+        logger.error(error instanceof Error ? error : String(error));
+
+        webview.postMessage({
+          type: SignalType.WebviewResult,
+          success: false,
+          results: JSON.stringify({
+            error: error instanceof Error ? error.message : String(error)
+          })
+        });
+      }
+    } finally {
+      webPanel.request = undefined;
     }
   };
 }

@@ -76,6 +76,8 @@ Typed HTTP headers expected by the route.
 - Unknown headers are excluded unless declared.
 - Automatically validated as strings.
 
+The optional `x-trace-id` header sets the trace ID propagated to supported resources. Values longer than 128 UTF-16 code units are truncated. If omitted, each invocation generates a trace ID. Truncation can split a Unicode character or cause different trace IDs to become identical.
+
 ```ts
 headers: {
   'x-request-id': string;
@@ -88,6 +90,7 @@ headers: {
 Typed path parameters extracted from the route's URL pattern.
 
 - Must match the `{}` segments in the route path.
+- The terminal `{*}` catch-all does not create a path parameter.
 - Automatically validated as strings.
 
 ```ts

@@ -72,7 +72,20 @@ export const eventError = async (_request: AnyObject, { eventService }: AnyObjec
  * Handler to test worker exceptions.
  */
 export const exception = () => {
-  throw new TypeError('Fixture handler failed');
+  const error = new TypeError('Fixture handler failed');
+
+  Object.defineProperty(error, 'internalCode', {
+    value: 5678
+  });
+
+  Object.assign(error, {
+    code: 1234,
+    context: {
+      marker: 'test'
+    }
+  });
+
+  throw error;
 };
 
 /**

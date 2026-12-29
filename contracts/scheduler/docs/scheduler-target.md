@@ -2,6 +2,10 @@
 
 Scheduler targets define the **execution configuration** for scheduled events. The target declaration attached to `Cron.Service` controls the handler, listener, and runtime options used for each event invocation.
 
+## Target labels
+
+Target documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Target declaration
 
 A scheduler target is declared using `Cron.UseTarget` inside the scheduler service.

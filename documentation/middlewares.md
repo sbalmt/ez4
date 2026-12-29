@@ -99,6 +99,7 @@ sequenceDiagram
 - [Contracts overview](./contracts.md)
 - [Listeners overview](./listeners.md)
 - [Architecture overview](./architecture.md)
+- [Labels overview](./labels.md)
 - [Philosophy](./philosophy.md)
 
 ## License

@@ -2,6 +2,10 @@
 
 A scheduler service defines the **time-based or programmatic scheduling interface** of an application. It bundles together event schema, target configuration, shared variables, injected services, and the generated scheduler client. A `Cron.Service` is the top-level contract that EZ4 uses to generate infrastructure, type-safe clients, and runtime bindings for scheduled tasks.
 
+## Service labels
+
+Service documentation labels control generated infrastructure descriptions. `@description` is preferred, with `@summary` as fallback. See [declaration labels](../../../documentation/labels.md).
+
 ## Service declaration
 
 A scheduler service is declared by extending `Cron.Service<T>` and providing a target using `Cron.UseTarget`.

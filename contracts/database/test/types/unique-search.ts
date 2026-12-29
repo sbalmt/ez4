@@ -75,3 +75,85 @@ export const testDelete = ({ selfClient }: Service.Context<TestDatabase>) => {
     }
   });
 };
+
+export const testAdditionalFilters = ({ selfClient }: Service.Context<TestDatabase>) => {
+  selfClient.table.findOne({
+    select: {},
+    where: {
+      unique_idx: 123,
+      unique_idx_p1: {
+        gt: 0
+      },
+      id: {
+        not: 'foo'
+      }
+    }
+  });
+
+  selfClient.table.updateOne({
+    data: {
+      value: 1
+    },
+    where: {
+      id: 'foo',
+      unique_idx: {
+        not: 123
+      }
+    }
+  });
+
+  selfClient.table.upsertOne({
+    insert: {
+      id: 'foo',
+      value: 1,
+      unique_idx_p1: 2,
+      unique_idx_p2: 'bar',
+      unique_idx: 3
+    },
+    update: {
+      value: 2
+    },
+    where: {
+      unique_idx_p1: 2,
+      unique_idx_p2: 'bar',
+      unique_idx: {
+        gt: 0
+      },
+      id: {
+        not: 'other'
+      }
+    }
+  });
+
+  selfClient.table.deleteOne({
+    where: {
+      unique_idx: 123,
+      unique_idx_p1: {
+        gt: 0
+      },
+      unique_idx_p2: {
+        startsWith: 'foo'
+      }
+    }
+  });
+};
+
+export const testMissingIndex = ({ selfClient }: Service.Context<TestDatabase>) => {
+  selfClient.table.findOne({
+    select: {},
+    // @ts-expect-error A composite unique index requires every component.
+    where: { unique_idx_p1: 123 }
+  });
+
+  selfClient.table.findOne({
+    select: {},
+    // @ts-expect-error An operator on an index is not a unique key value.
+    where: { id: { not: 'foo' } }
+  });
+
+  selfClient.table.findOne({
+    select: {},
+    // @ts-expect-error Every component of the selected unique index must be a direct value.
+    where: { unique_idx_p1: { gt: 0 }, unique_idx_p2: 'foo' }
+  });
+};

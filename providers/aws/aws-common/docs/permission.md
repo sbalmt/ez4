@@ -1,5 +1,7 @@
 # EZ4: AWS Common: Permissions
 
+## Deployment permissions
+
 Ensure the user performing deployments has the permissions below:
 
 ```json
@@ -9,8 +11,14 @@ Ensure the user performing deployments has the permissions below:
     {
       "Sid": "StateManagement",
       "Effect": "Allow",
-      "Action": ["s3:CreateBucket", "s3:PutObject", "s3:GetObject"],
+      "Action": ["s3:CreateBucket"],
       "Resource": ["arn:aws:s3:::ez4-*"]
+    },
+    {
+      "Sid": "StateObjectManagement",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": ["arn:aws:s3:::ez4-*/*"]
     },
     {
       "Sid": "LockManagement",

@@ -39,6 +39,24 @@ type MyEvent = {
 
 > Less verbose, but no clear indication that the type is a strongly typed contract.
 
+## Runtime request
+
+Topic handlers receive a `Topic.Incoming<T>` request containing the validated event and publication metadata.
+
+```ts
+export async function processEvent(request: Topic.Incoming<MyEvent>) {
+  request.event;
+  request.requestId;
+  request.publishedAt;
+  request.traceId;
+}
+```
+
+- `event` is the validated topic payload.
+- `requestId` identifies the request.
+- `publishedAt` is the time representing when the event was published.
+- `traceId` can correlate work across services.
+
 ## Contract schema
 
 Request validation and transformation are powered by the rich schema system provided by the [@ez4/schema](../../../foundation/schema/) package. Schemas define the structure, validation rules, and transformations applied before the request reaches your handler.

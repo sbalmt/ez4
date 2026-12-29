@@ -3,6 +3,7 @@
     "type": "@ez4/cdn",
     "name": "TestCdn",
     "context": {},
+    "labels": {},
     "file": "test/input/output-empty-origin-header.ts",
     "defaultOrigin": {
       "domain": "example.com",

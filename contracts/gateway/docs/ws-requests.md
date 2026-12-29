@@ -2,6 +2,8 @@
 
 Gateway requests for WebSocket define the **typed shape** of all incoming WS data processed by the gateway **message** route handler (connect and disconnect handlers don't produce responses). The handler receives a fully typed object, which includes identity information and body payloads. These types are generated from the declared request type and validated at runtime.
 
+WebSocket messages generate their own trace IDs. See [Connect](./ws-service.md#connect) for connection trace ID behavior.
+
 ## Request declaration
 
 The `Ws.Request` interface represents the full structure of an incoming WebSocket request, ensuring that handlers operate on strongly typed, validated, and [reflection‑driven](../../../foundation/reflection/) request data.

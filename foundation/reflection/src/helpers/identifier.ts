@@ -25,6 +25,10 @@ export const getPropertyName = (node: Node, checker: TypeChecker): string => {
     return node.text;
   }
 
+  if (isIdentifier(node)) {
+    return node.text;
+  }
+
   return node.getText();
 };
 

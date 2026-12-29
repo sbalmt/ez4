@@ -202,6 +202,21 @@ describe('cloudfront :: rewrite function', () => {
     });
   });
 
+  it('assert :: internal rewrite supports multiple captures', async () => {
+    const rules = [
+      {
+        from: compileRewritePattern('/teams/*/files/*'),
+        to: '/assets/$1/files/$2'
+      }
+    ];
+
+    const response = await invokeRewrite(rules, {
+      uri: '/teams/blue/files/logo.png'
+    });
+
+    equal(response.uri, '/assets/blue/files/logo.png');
+  });
+
   it('assert :: order is preserved across redirects and rewrites', async () => {
     const rules = [
       {

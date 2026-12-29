@@ -39,7 +39,8 @@ export async function sqsEventEntrypoint(event: SQSEvent, context: Context): Pro
   const request = {
     requestId: context.awsRequestId,
     maxAttempts: __EZ4_MAX_ATTEMPTS,
-    attempt: Number.NaN
+    attempt: Number.NaN,
+    sentAt: new Date()
   };
 
   try {
@@ -82,6 +83,9 @@ const processAllRecords = async (request: Queue.Request, schema: MessageSchema, 
       const payload = JSON.parse(record.body);
       const message = await getJsonMessage(payload, schema, onCustomValidation);
 
+      const attempt = Number(record.attributes.ApproximateReceiveCount);
+      const sentAt = new Date(Number(record.attributes.SentTimestamp));
+
       const retry = async (options?: Queue.RetryOptions) => {
         await retryMessage(record, options?.delay);
 
@@ -94,9 +98,10 @@ const processAllRecords = async (request: Queue.Request, schema: MessageSchema, 
 
       currentRequest = {
         ...request,
-        attempt: Number(record.attributes.ApproximateReceiveCount),
+        attempt,
         traceId,
         message,
+        sentAt,
         retry
       };
 

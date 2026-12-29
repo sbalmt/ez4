@@ -56,4 +56,14 @@ describe('boolean type validation', () => {
     await assertError(1, schema, [ExpectedBooleanTypeError]);
     await assertError(0, schema, [ExpectedBooleanTypeError]);
   });
+
+  it('assert :: boolean (cast errors)', async () => {
+    const context = createValidatorContext({ cast: true });
+
+    const schema: AnySchema = {
+      type: SchemaType.Boolean
+    };
+
+    await assertError('abc', schema, [ExpectedBooleanTypeError], context);
+  });
 });

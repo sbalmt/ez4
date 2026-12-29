@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedServicesObject,
   getLinkedVariablesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   getPropertyString,
   hasHeritageType
@@ -45,7 +45,7 @@ export const getWsServicesMetadata = (reflection: ReflectionTypes, workspacePath
 
     const { file: fileName } = declaration;
 
-    const service = createWsService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createWsService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['schema', 'connect', 'disconnect', 'message']);
 
     for (const member of getModelMembers(declaration, true)) {

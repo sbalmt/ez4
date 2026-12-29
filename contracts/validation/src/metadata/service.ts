@@ -9,7 +9,7 @@ import {
   isClassDeclaration,
   getLinkedVariablesObject,
   getLinkedServicesObject,
-  getDeclarationDescription,
+  getDeclarationLabels,
   getModelMembers,
   hasHeritageType
 } from '@ez4/common/library';
@@ -39,7 +39,7 @@ export const getValidationServicesMetadata = (reflection: ReflectionTypes, works
 
     const { file: fileName } = declaration;
 
-    const service = createValidationService(declaration.name, fileName, getDeclarationDescription(declaration));
+    const service = createValidationService(declaration.name, fileName, getDeclarationLabels(declaration));
     const properties = new Set(['handler', 'schema']);
 
     for (const member of getModelMembers(declaration, true)) {

@@ -1,4 +1,4 @@
-import type { FunctionSignature } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature } from '@ez4/common/library';
 import type { ServiceMetadata } from '@ez4/project/library';
 
 import { createServiceMetadata } from '@ez4/project/library';
@@ -10,7 +10,7 @@ export type FactoryService = Omit<ServiceMetadata, 'variables' | 'services'> &
     type: typeof ServiceType;
     name: string;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     handler: FactoryHandler;
   };
 
@@ -20,10 +20,9 @@ export const isFactoryService = (service: ServiceMetadata): service is FactorySe
   return service.type === ServiceType;
 };
 
-export const createFactoryService = (name: string, file?: string, description?: string) => {
+export const createFactoryService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<FactoryService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<FactoryService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

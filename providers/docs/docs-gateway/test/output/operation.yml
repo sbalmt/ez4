@@ -8,6 +8,8 @@ paths:
   /route:
     get:
       operationId: operationName
+      summary: "Route operation summary."
+      description: "Route operation description."
       responses:
         204:
           description: "Successful response."

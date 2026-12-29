@@ -1,4 +1,4 @@
-import type { FunctionSignature } from '@ez4/common/library';
+import type { DeclarationLabels, FunctionSignature } from '@ez4/common/library';
 import type { ServiceMetadata } from '@ez4/project/library';
 import type { AnySchema } from '@ez4/schema';
 
@@ -11,7 +11,7 @@ export type ValidationService = Omit<ServiceMetadata, 'variables' | 'services'> 
     type: typeof ServiceType;
     name: string;
     file?: string;
-    description?: string;
+    labels?: DeclarationLabels;
     handler: ValidationHandler;
     schema: AnySchema;
   };
@@ -22,10 +22,9 @@ export const isValidationService = (service: ServiceMetadata): service is Valida
   return service.type === ServiceType;
 };
 
-export const createValidationService = (name: string, file?: string, description?: string) => {
+export const createValidationService = (name: string, file?: string, labels?: DeclarationLabels) => {
   return {
-    ...createServiceMetadata<ValidationService>(ServiceType, name),
-    ...(description && { description }),
+    ...createServiceMetadata<ValidationService>(ServiceType, name, labels),
     ...(file && { file }),
     variables: {},
     services: {}

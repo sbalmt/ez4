@@ -2,18 +2,21 @@
   "@options": {
     "type": "@ez4/common",
     "name": "@options",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "@variables": {
     "type": "@ez4/common",
     "name": "@variables",
-    "context": {}
+    "context": {},
+    "labels": {}
   },
   "TestValidationA": {
     "type": "@ez4/validation",
     "name": "TestValidationA",
     "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -22,6 +25,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/common/validations.ts",
+      "labels": {},
       "position": [
         11,
         1
@@ -33,6 +37,7 @@
     "name": "TestValidationB",
     "file": "test/common/validations.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {},
     "schema": {
@@ -41,6 +46,7 @@
     "handler": {
       "name": "performValidation",
       "file": "test/common/validations.ts",
+      "labels": {},
       "position": [
         11,
         1
@@ -52,6 +58,7 @@
     "name": "TestQueue",
     "file": "test/input/output-validation.ts",
     "context": {},
+    "labels": {},
     "variables": {},
     "services": {
       "@TestValidationB": {
@@ -82,6 +89,7 @@
         "handler": {
           "name": "testHandler",
           "file": "test/input/output-validation.ts",
+          "labels": {},
           "position": [
             17,
             1

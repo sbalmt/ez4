@@ -3,8 +3,8 @@ import type { WsService } from '@ez4/gateway/library';
 import type { WsProviderConnection } from '@ez4/server';
 import type { Ws } from '@ez4/gateway';
 
-import { RequestType } from '../../worker/invoker';
-import { invokeGatewayModule } from '../module';
+import { reconstructGatewayError } from '../../utils/errors';
+import { invokeGatewayModule } from '../../utils/module';
 
 export const processWsAuthorization = async (
   service: WsService,
@@ -32,15 +32,18 @@ export const processWsAuthorization = async (
       services: provider?.services,
       timeout: connect.timeout ?? defaults?.timeout,
       memory: connect.memory ?? defaults?.memory,
+      errors: reconstructGatewayError,
       variables: {
         ...service.variables,
         ...connect.variables,
         ...provider?.variables
       },
       invoker: {
-        type: RequestType.WsAuthorizer,
-        preferences: targetPreferences,
-        request: authorizer.request
+        name: 'makeWsAuthorizerInvoker',
+        options: {
+          preferences: targetPreferences,
+          request: authorizer.request
+        }
       }
     },
     {
