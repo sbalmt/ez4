@@ -30,7 +30,7 @@
           "file": "test/http/input/output-route.ts",
           "labels": {},
           "position": [
-            46,
+            51,
             1
           ],
           "response": {
@@ -52,7 +52,7 @@
           "file": "test/http/input/output-route.ts",
           "labels": {},
           "position": [
-            52,
+            57,
             1
           ],
           "response": {
@@ -69,6 +69,21 @@
         "debug": false,
         "variables": {
           "TEST_VAR": "test-literal-value"
+        }
+      },
+      {
+        "path": "GET /test-route/{*}",
+        "handler": {
+          "name": "testRoute2",
+          "file": "test/http/input/output-route.ts",
+          "labels": {},
+          "position": [
+            57,
+            1
+          ],
+          "response": {
+            "status": 204
+          }
         }
       }
     ]

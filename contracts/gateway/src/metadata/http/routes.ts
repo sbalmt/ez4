@@ -4,6 +4,7 @@ import type { HttpAnyRoute } from './types';
 import { isTypeObject, isTypeReference, isTypeTuple } from '@ez4/reflection';
 import { isModelDeclaration, getReferenceType, getTupleElements, hasHeritageType } from '@ez4/common/library';
 
+import { isCatchAllRoute } from '../../utils/route';
 import { IncorrectRouteTypeError, InvalidRoutesTypeError, InvalidRouteTypeError } from '../../errors/http/route';
 import { getMcpRouteMetadata, isMcpRouteType } from '../mcp/route';
 import { getFullTypeName } from '../utils/name';
@@ -64,6 +65,10 @@ const getRouteFromTuple = (
       routeList.push(result);
     }
   }
+
+  routeList.sort(({ path: routeA }, { path: routeB }) => {
+    return Number(isCatchAllRoute(routeA)) - Number(isCatchAllRoute(routeB));
+  });
 
   return routeList;
 };

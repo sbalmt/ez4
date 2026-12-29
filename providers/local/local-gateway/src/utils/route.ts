@@ -2,6 +2,8 @@ import type { AuthHandler, HttpHandler, HttpErrors, HttpPreferences, HttpService
 import type { DeclarationLabels, ServiceListener, ServiceMiddleware } from '@ez4/common/library';
 import type { EmulatorRequestEvent, LinkedVariables } from '@ez4/project/library';
 
+import { RouteCatchAll, isCatchAllRoute } from '@ez4/gateway/library';
+
 export const enum RouteType {
   Http = 'http',
   Mcp = 'mcp'
@@ -119,7 +121,9 @@ const matchRoutePath = (pattern: string, path: string) => {
   const patternParts = pattern.split('/').filter((part) => !!part);
   const pathParts = path.split('/').filter((part) => !!part);
 
-  if (patternParts.length !== pathParts.length) {
+  const isCatchAll = isCatchAllRoute(pattern);
+
+  if (isCatchAll ? pathParts.length < patternParts.length : patternParts.length !== pathParts.length) {
     return undefined;
   }
 
@@ -132,8 +136,7 @@ const matchRoutePath = (pattern: string, path: string) => {
     if (patternPart.startsWith('{') && patternPart.endsWith('}')) {
       const parameterName = patternPart.slice(1, -1);
 
-      // Allow AWS Gateway partial path.
-      if (parameterName.toLowerCase() !== 'proxy+') {
+      if (patternPart !== RouteCatchAll) {
         parameters[parameterName] = pathPart;
         continue;
       }

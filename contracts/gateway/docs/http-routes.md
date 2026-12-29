@@ -55,10 +55,18 @@ name: 'getUser';
 HTTP verb and path for the route.
 
 - Path parameters must be wrapped in `{}`.
+- `{*}` is a matching directive and is not exposed as a request path parameter.
+- A single `{*}` at the end of the path matches one or more remaining path segments.
+- Specific routes take precedence over catch-all routes regardless of declaration order.
 
 ```ts
 path: 'GET /users/{id}';
+
+// Catch all paths below /files without matching /files itself.
+path: 'GET /files/{*}';
 ```
+
+For example, `/files/{*}` matches `/files/images/logo.png`, but not `/files`.
 
 #### Permissions
 

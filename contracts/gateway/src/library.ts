@@ -6,6 +6,7 @@ export * from './client/authorization';
 export * from './client/operations';
 
 export * from './utils/cors';
+export * from './utils/route';
 
 export * from './metadata/auth/types';
 export * from './metadata/http/service';

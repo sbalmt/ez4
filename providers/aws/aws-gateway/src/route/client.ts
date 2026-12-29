@@ -11,7 +11,9 @@ import {
 } from '@aws-sdk/client-apigatewayv2';
 
 import { waitCreation, waitDeletion } from '@ez4/aws-common';
+
 import { getApiGatewayV2Client } from '../utils/deploy';
+import { formatRoutePath } from '../utils/route';
 
 export type CreateRequest = {
   routePath: string;
@@ -34,6 +36,7 @@ export const importRoute = async (
 ): Promise<ImportOrCreateResponse | undefined> => {
   logger.update(`Importing route`);
 
+  const routeKey = formatRoutePath(routePath);
   const client = getApiGatewayV2Client();
 
   const response = await client.send(
@@ -43,7 +46,7 @@ export const importRoute = async (
     })
   );
 
-  const route = response.Items?.find((route) => route.RouteKey === routePath);
+  const route = response.Items?.find((route) => route.RouteKey === routeKey);
 
   if (!route) {
     return undefined;
@@ -63,6 +66,7 @@ export const createRoute = async (logger: OperationLogLine, apiId: string, reque
 
   const { integrationId, authorizerId, operationName, routePath } = request;
 
+  const routeKey = formatRoutePath(routePath);
   const client = getApiGatewayV2Client();
 
   // If multiple routes are created at the same time, a conflict error occurs.
@@ -71,7 +75,7 @@ export const createRoute = async (logger: OperationLogLine, apiId: string, reque
     return client.send(
       new CreateRouteCommand({
         ApiId: apiId,
-        RouteKey: routePath,
+        RouteKey: routeKey,
         OperationName: operationName,
         Target: `integrations/${integrationId}`,
         ...(authorizerId && {
@@ -97,12 +101,13 @@ export const updateRoute = async (logger: OperationLogLine, apiId: string, route
   const { integrationId, authorizerId, operationName, routePath } = request;
 
   const authorizationType = authorizerId ? AuthorizationType.CUSTOM : AuthorizationType.NONE;
+  const routeKey = routePath && formatRoutePath(routePath);
 
   await getApiGatewayV2Client().send(
     new UpdateRouteCommand({
       ApiId: apiId,
       RouteId: routeId,
-      RouteKey: routePath,
+      RouteKey: routeKey,
       OperationName: operationName,
       AuthorizationType: authorizationType,
       AuthorizerId: authorizerId,

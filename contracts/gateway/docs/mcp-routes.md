@@ -38,6 +38,8 @@ export declare class MyServer extends Http.Service {
 
 The MCP route supports the same shared fields as an [HTTP route](./http-routes.md), including permissions, authorization, middleware, lifecycle, variables, runtime, deployment, CORS, and VPC configuration.
 
+MCP transport paths also support a terminal `{*}` catch-all with the same constraints: it must occur once, at the end of the path, and does not create a request path parameter.
+
 #### Name
 
 Stable MCP server name and generated handler identifier.

@@ -90,6 +90,7 @@ headers: {
 Typed path parameters extracted from the route's URL pattern.
 
 - Must match the `{}` segments in the route path.
+- The terminal `{*}` catch-all does not create a path parameter.
 - Automatically validated as strings.
 
 ```ts
