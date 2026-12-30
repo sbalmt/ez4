@@ -123,6 +123,9 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
               },
               requestId: {
                 type: SchemaType.String
+              },
+              traceId: {
+                type: SchemaType.String
               }
             }
           }
@@ -169,6 +172,7 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
             authorizer: {
               lambda: {
                 permissions: JSON.stringify(permissions),
+                traceId: 'cached-authorizer-trace',
                 identity: JSON.stringify({
                   user: 'test-user'
                 })
@@ -312,6 +316,12 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
       }
     });
 
+    const traceId = echoed.result.structuredContent.traceId;
+
+    equal(typeof traceId, 'string');
+    equal(traceId === 'cached-authorizer-trace', false);
+    delete echoed.result.structuredContent.traceId;
+
     deepEqual(echoed.result, {
       content: [
         {
@@ -327,6 +337,15 @@ describe('gateway mcp integration', { timeout: 60000 }, () => {
         message: 'hello'
       }
     });
+
+    const echoedAgain = await invoke(6, 'tools/call', {
+      name: 'echo',
+      arguments: {
+        message: 'hello again'
+      }
+    });
+
+    equal(echoedAgain.result.structuredContent.traceId === traceId, false);
 
     const failed = await invoke(5, 'tools/call', {
       name: 'error',
