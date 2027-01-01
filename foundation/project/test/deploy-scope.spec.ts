@@ -42,6 +42,22 @@ describe('deploy scope', () => {
     });
   });
 
+  it('assert :: preserves colons in unscoped definition identifiers', () => {
+    const entryId = 'project-a:resource:part';
+    const entry: EntryState = {
+      ...makeEntry(entryId),
+      result: {
+        secretArn: 'arn:secret'
+      }
+    };
+
+    const definitions = getDefinitionsObject([entry]);
+
+    deepEqual(definitions, {
+      __EZ4_RESOURCEPART_SECRET_ARN: '"arn:secret"'
+    });
+  });
+
   it('assert :: orders matching entries across deployments', async () => {
     const projectA: EntryStates = {
       resourceA: makeEntry('resourceA')
