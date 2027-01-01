@@ -25,7 +25,8 @@ export const tryGetCachePolicyState = (context: EventContext, policyName: string
 export const getCachePolicyId = (serviceName: string, resourceId: string, context: StepContext) => {
   const resources = context.getDependencies<CacheState>(CacheServiceType);
 
-  const cachePolicy = resources.find(({ entryId }) => entryId === resourceId);
+  // Entry ids get a `<scope>:` prefix while a deployment is applied.
+  const cachePolicy = resources.find(({ entryId }) => entryId === resourceId || entryId.endsWith(`:${resourceId}`));
 
   if (!cachePolicy?.result?.policyId) {
     throw new IncompleteResourceError(serviceName, resourceId, 'policyId');
