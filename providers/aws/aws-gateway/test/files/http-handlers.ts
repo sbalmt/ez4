@@ -29,6 +29,7 @@ export const request = (request: Http.Incoming<Request>): Http.Response => {
       path: request.path,
       encoded: request.encoded,
       requestId: request.requestId,
+      traceId: request.traceId,
       authorization: request.headers.authorization,
       parameter: request.parameters.id,
       query: request.query.count,

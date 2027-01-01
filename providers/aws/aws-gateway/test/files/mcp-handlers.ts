@@ -49,6 +49,7 @@ export const echo = (request: Http.Incoming<EchoRequest>): Http.McpResponse => {
     ],
     output: {
       requestId: request.requestId,
+      traceId: request.traceId,
       method: request.method,
       path: request.path,
       encoded: request.encoded,

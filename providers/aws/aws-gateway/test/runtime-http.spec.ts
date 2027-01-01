@@ -103,6 +103,9 @@ describe('gateway http integration', { timeout: 60000 }, () => {
           requestId: {
             type: SchemaType.String
           },
+          traceId: {
+            type: SchemaType.String
+          },
           authorization: {
             type: SchemaType.String
           },
@@ -126,46 +129,50 @@ describe('gateway http integration', { timeout: 60000 }, () => {
 
     const { httpRequestEntrypoint } = await import(pathToFileURL(bundle).href);
 
-    const response = await httpRequestEntrypoint(
-      {
-        headers: {
-          authorization: 'token'
-        },
-        pathParameters: {
-          id: 'item-1'
-        },
-        queryStringParameters: {
-          count: '2'
-        },
-        requestContext: {
-          timeEpoch: Date.now(),
-          http: {
-            method: 'POST',
-            path: '/items/item-1'
-          },
-          authorizer: {
-            lambda: {
-              identity: JSON.stringify({ user: 'user-1' }),
-              permissions: JSON.stringify(['http:write'])
-            }
-          }
-        },
-        isBase64Encoded: false,
-        body: JSON.stringify({
-          message: 'hello'
-        })
+    const requestEvent = {
+      headers: {
+        authorization: 'token'
       },
-      {
-        invokedFunctionArn: 'arn:aws:lambda:http',
-        awsRequestId: 'http-request-1',
-        getRemainingTimeInMillis: () => 5000
-      }
-    );
+      pathParameters: {
+        id: 'item-1'
+      },
+      queryStringParameters: {
+        count: '2'
+      },
+      requestContext: {
+        timeEpoch: Date.now(),
+        http: {
+          method: 'POST',
+          path: '/items/item-1'
+        },
+        authorizer: {
+          lambda: {
+            identity: JSON.stringify({ user: 'user-1' }),
+            permissions: JSON.stringify(['http:write']),
+            traceId: 'cached-authorizer-trace'
+          }
+        }
+      },
+      isBase64Encoded: false,
+      body: JSON.stringify({ message: 'hello' })
+    };
+    const requestContext = {
+      invokedFunctionArn: 'arn:aws:lambda:http',
+      awsRequestId: 'http-request-1',
+      getRemainingTimeInMillis: () => 5000
+    };
+    const response = await httpRequestEntrypoint(requestEvent, requestContext);
 
     equal(response.statusCode, 200);
     equal(response.headers['x-handler'], 'http');
 
-    deepEqual(JSON.parse(response.body), {
+    const responseBody = JSON.parse(response.body);
+    const { traceId, ...result } = responseBody;
+
+    equal(typeof traceId, 'string');
+    equal(traceId === 'cached-authorizer-trace', false);
+
+    deepEqual(result, {
       method: 'POST',
       path: '/items/item-1',
       encoded: false,
@@ -176,6 +183,12 @@ describe('gateway http integration', { timeout: 60000 }, () => {
       identity: 'user-1',
       message: 'hello'
     });
+
+    const repeatedResponse = await httpRequestEntrypoint(requestEvent, requestContext);
+    const repeatedBody = JSON.parse(repeatedResponse.body);
+
+    equal(repeatedResponse.statusCode, 200);
+    equal(repeatedBody.traceId === traceId, false);
 
     const forbidden = await httpRequestEntrypoint(
       {

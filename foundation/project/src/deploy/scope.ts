@@ -53,6 +53,20 @@ export const restoreScopedState = (state: EntryStates, scope: string, newState: 
   return projectState;
 };
 
+export const getScopedEntryId = (scope: string, entryId: string) => {
+  return `${scope}:${entryId}`;
+};
+
+export const getUnscopedEntryId = (entryId: string) => {
+  const scopeIndex = entryId.indexOf(':');
+
+  if (scopeIndex > -1) {
+    return entryId.slice(scopeIndex + 1);
+  }
+
+  return entryId;
+};
+
 const combineStateEntries = (target: EntryStates, source: EntryStates, scope: string) => {
   for (const entryId in source) {
     const candidate = source[entryId];
@@ -84,8 +98,4 @@ const scopeEntry = (entry: EntryState, scope: string): EntryState => {
     dependencies: entry.dependencies.map((entryId) => getScopedEntryId(scope, entryId)),
     connections: entry.connections?.map((entryId) => getScopedEntryId(scope, entryId))
   };
-};
-
-const getScopedEntryId = (scope: string, entryId: string) => {
-  return `${scope}:${entryId}`;
 };

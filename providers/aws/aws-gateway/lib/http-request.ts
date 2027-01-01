@@ -50,7 +50,7 @@ export async function httpRequestEntrypoint(event: RequestEvent, context: Contex
   const milliseconds = Math.max(0, context.getRemainingTimeInMillis() - 1000);
   const timeoutEvent = setTimeout(() => onTimeout(request, milliseconds), milliseconds);
 
-  const traceId = resolveTraceId(event.headers['x-trace-id'] ?? event.requestContext?.authorizer?.lambda?.traceId);
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
 
   const request: Http.Incoming<Http.Request> = {
     requestId: context.awsRequestId,

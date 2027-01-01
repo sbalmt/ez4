@@ -1,6 +1,7 @@
 import type { EntryState } from '@ez4/state';
 
 import { isAnyObject, toSnakeCase } from '@ez4/utils';
+import { getUnscopedEntryId } from '../deploy/scope';
 
 export type EntryProperties<T extends EntryState> = keyof NonNullable<T['result']>;
 
@@ -17,8 +18,8 @@ export const getDefinitionsObject = (entries: EntryState[]) => {
     }
 
     for (const property in result) {
-      const [candidateEntryId, targetEntryId = candidateEntryId] = entryId.split(':');
       const entryProperty = property as EntryProperties<EntryState>;
+      const targetEntryId = getUnscopedEntryId(entryId);
 
       const definitionName = getDefinitionName(targetEntryId, entryProperty);
 

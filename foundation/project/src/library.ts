@@ -24,6 +24,7 @@ export * from './generator/errors';
 export * from './generator/events';
 
 export * from './deploy/output';
+export * from './deploy/scope';
 
 export * from './types/trigger';
 export * from './types/service';

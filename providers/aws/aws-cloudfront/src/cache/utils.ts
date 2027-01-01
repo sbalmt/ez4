@@ -3,6 +3,7 @@ import type { EntryState, StepContext } from '@ez4/state';
 import type { CacheState } from './types';
 
 import { IncompleteResourceError } from '@ez4/aws-common';
+import { getUnscopedEntryId } from '@ez4/project/library';
 
 import { CacheServiceType } from './types';
 
@@ -25,7 +26,7 @@ export const tryGetCachePolicyState = (context: EventContext, policyName: string
 export const getCachePolicyId = (serviceName: string, resourceId: string, context: StepContext) => {
   const resources = context.getDependencies<CacheState>(CacheServiceType);
 
-  const cachePolicy = resources.find(({ entryId }) => entryId === resourceId);
+  const cachePolicy = resources.find(({ entryId }) => getUnscopedEntryId(entryId) === resourceId);
 
   if (!cachePolicy?.result?.policyId) {
     throw new IncompleteResourceError(serviceName, resourceId, 'policyId');

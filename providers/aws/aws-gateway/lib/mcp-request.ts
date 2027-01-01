@@ -57,7 +57,7 @@ declare function dispatch(event: AnyObject, context: object): Promise<void>;
 export async function mcpRequestEntrypoint(event: RequestEvent, context: Context): Promise<ResponseEvent> {
   Runtime.initialize(context.invokedFunctionArn);
 
-  const traceId = resolveTraceId(event.headers['x-trace-id'] ?? event.requestContext?.authorizer?.lambda?.traceId);
+  const traceId = resolveTraceId(event.headers['x-trace-id']);
 
   Runtime.setTraceId(traceId);
 
