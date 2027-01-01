@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 
 import { planSteps } from '@ez4/state';
 
-import { combineScopedStates, restoreScopedState } from '../src/deploy/scope';
+import { combineScopedStates, getScopedEntryId, getUnscopedEntryId, restoreScopedState } from '../src/deploy/scope';
 import { getDefinitionsObject } from '../src/utils/definitions';
 
 const makeEntry = (entryId: string, dependencies: string[] = [], connections?: string[]) => ({
@@ -18,6 +18,12 @@ const makeEntry = (entryId: string, dependencies: string[] = [], connections?: s
 });
 
 describe('deploy scope', () => {
+  it('assert :: normalizes scoped and unscoped entry identifiers', () => {
+    equal(getScopedEntryId('project-a', 'resourceA'), 'project-a:resourceA');
+    equal(getUnscopedEntryId('project-a:resourceA'), 'resourceA');
+    equal(getUnscopedEntryId('resourceA'), 'resourceA');
+  });
+
   it('assert :: normalizes scoped definition identifiers', () => {
     const entryId = '585e8eaac4e3458346f85dc56a864656';
     const scopedEntryId = `project-a:${entryId}`;
